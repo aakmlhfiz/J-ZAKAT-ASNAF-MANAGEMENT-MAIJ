@@ -165,7 +165,7 @@ return [
             'transport_description' => 'Monthly transport cost (RM).',
             'medical_description' => 'Monthly medical cost (RM).',
             'missing_input' => 'Please provide at least an income or household detail for the Had Kifayah calculation.',
-            'reply' => "Had Al-Kifayah calculation (MAIDAM):\n\n**:formula**\n\nStatus: **:status** (AI confidence: :confidence%)",
+            'reply' => "Had Al-Kifayah calculation (MAIJ):\n\n**:formula**\n\nStatus: **:status** (AI confidence: :confidence%)",
         ],
     ],
 
@@ -300,7 +300,7 @@ return [
             'Emergency' => 'Emergency',
         ],
         'documents_reply' => "Documents commonly required:\n\n• Copies of identity cards for the applicant and household members\n• Recent payslips or income statements\n• Utility bills or proof of monthly commitments\n• Supporting documents based on the assistance type (for example, medical reports for medical assistance)\n\nPlease upload clear and valid documents. :guardrail",
-        'how_to_submit_reply' => "To submit an application:\n\n1. Click \"Apply for Assistance\" on the dashboard\n2. Select the assistance type and complete the form\n3. Upload supporting documents\n4. Save as a draft or submit for review\n\nYou can also scan a completed MAIJ Assistance Form through the \"Assistance Applications\" menu.",
+        'how_to_submit_reply' => "To submit an application:\n\n1. Click \"Apply for Assistance\" on the dashboard\n2. Select the assistance type and complete the form\n3. Upload supporting documents\n4. Save as a draft or submit for review\n\nYou can also download the MAIJ Assistance Form from the Applications page, complete it and submit it to MAIJ.",
         'no_applications' => 'You do not have any applications yet. Click "Apply for Assistance" to start your first application.',
         'status_intro' => 'Here is a summary of your applications:',
         'status_line' => '• :no — :status',

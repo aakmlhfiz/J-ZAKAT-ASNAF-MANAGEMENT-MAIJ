@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Admin;
-use App\Models\Application;
 use App\Models\AuditLog;
 use App\Models\PortalUser;
 use App\Models\ProfilAsnaf;
@@ -251,32 +250,6 @@ class AuditLogger
         ]);
     }
 
-    public static function additionalDocumentsRequested(Admin $admin, ProfilAsnaf $profil, array $documents, Request $request, ?string $note = null): AuditLog
-    {
-        $agent = (new self)->parseAgent($request);
-
-        return AuditLog::create([
-            'user_id' => $admin->id,
-            'user_role' => 'admin',
-            'user_email' => $admin->email,
-            'action' => 'documents_requested',
-            'category' => 'application',
-            'description' => __('audit.logger.documents_requested', ['name' => $profil->nama, 'ic' => $profil->ic]),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'browser' => $agent['browser'],
-            'device' => $agent['device'],
-            'os' => $agent['os'],
-            'metadata' => [
-                'applicant_ic' => $profil->ic,
-                'applicant_name' => $profil->nama,
-                'documents' => $documents,
-                'note' => $note,
-                'requested_at' => now()->toIso8601String(),
-            ],
-        ]);
-    }
-
     public static function csvImported(Admin $admin, array $result, Request $request): AuditLog
     {
         $agent = (new self)->parseAgent($request);
@@ -305,72 +278,7 @@ class AuditLogger
         ]);
     }
 
-    public static function pdfImported(Admin $admin, $import, Request $request, ?float $processingSeconds = null): AuditLog
-    {
-        $agent = (new self)->parseAgent($request);
-
-        $extractedFields = is_array($import->extracted_data ?? null)
-            ? array_keys($import->extracted_data)
-            : [];
-
-        return AuditLog::create([
-            'user_id' => $admin->id,
-            'user_role' => 'admin',
-            'user_email' => $admin->email,
-            'action' => 'pdf_imported',
-            'category' => 'data',
-            'description' => __('audit.logger.pdf_imported', ['file' => $import->original_filename]),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'browser' => $agent['browser'],
-            'device' => $agent['device'],
-            'os' => $agent['os'],
-            'metadata' => [
-                'file_name' => $import->original_filename,
-                'import_id' => $import->id,
-                'status' => $import->status,
-                'overall_confidence' => $import->overall_confidence ?? null,
-                'extracted_fields' => $extractedFields,
-                'processing_time' => $processingSeconds,
-                'imported_at' => now()->toIso8601String(),
-            ],
-        ]);
-    }
-
-    public static function pdfCommitted(Admin $admin, $import, ProfilAsnaf $profil, Request $request): AuditLog
-    {
-        $agent = (new self)->parseAgent($request);
-
-        $extractedFields = is_array($import->extracted_data ?? null)
-            ? array_keys($import->extracted_data)
-            : [];
-
-        return AuditLog::create([
-            'user_id' => $admin->id,
-            'user_role' => 'admin',
-            'user_email' => $admin->email,
-            'action' => 'pdf_committed',
-            'category' => 'data',
-            'description' => __('audit.logger.pdf_committed', ['file' => $import->original_filename, 'name' => $profil->nama]),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'browser' => $agent['browser'],
-            'device' => $agent['device'],
-            'os' => $agent['os'],
-            'metadata' => [
-                'file_name' => $import->original_filename,
-                'import_id' => $import->id,
-                'status' => 'committed',
-                'overall_confidence' => $import->overall_confidence ?? null,
-                'extracted_fields' => $extractedFields,
-                'applicant_ic' => $profil->ic,
-                'applicant_name' => $profil->nama,
-                'committed_at' => now()->toIso8601String(),
-            ],
-        ]);
-    }
-
-    public static function borangScanUploaded(PortalUser $user, $import, Request $request): AuditLog
+    public static function formTemplateDownloaded(PortalUser $user, Request $request, string $file): AuditLog
     {
         $agent = (new self)->parseAgent($request);
 
@@ -378,97 +286,18 @@ class AuditLogger
             'user_id' => $user->id,
             'user_role' => 'portal',
             'user_email' => $user->email,
-            'action' => 'borang_scan_uploaded',
-            'category' => 'data',
-            'description' => __('audit.logger.borang_scan_uploaded', ['file' => $import->original_filename]),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'browser' => $agent['browser'],
-            'device' => $agent['device'],
-            'os' => $agent['os'],
-            'metadata' => [
-                'file_name' => $import->original_filename,
-                'import_id' => $import->id,
-                'document_type' => $import->document_type,
-            ],
-        ]);
-    }
-
-    public static function borangScanCommitted(PortalUser $user, $import, Application $application, ProfilAsnaf $profil, Request $request): AuditLog
-    {
-        $agent = (new self)->parseAgent($request);
-
-        return AuditLog::create([
-            'user_id' => $user->id,
-            'user_role' => 'portal',
-            'user_email' => $user->email,
-            'action' => 'borang_scan_committed',
-            'category' => 'data',
-            'description' => __('audit.logger.borang_scan_committed', ['name' => $profil->nama, 'ic' => $profil->ic]),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'browser' => $agent['browser'],
-            'device' => $agent['device'],
-            'os' => $agent['os'],
-            'metadata' => [
-                'file_name' => $import->original_filename,
-                'import_id' => $import->id,
-                'application_id' => $application->id,
-                'application_no' => $application->application_no,
-                'applicant_ic' => $profil->ic,
-                'applicant_name' => $profil->nama,
-                'ai_score' => $profil->ai_score,
-                'status_kelayakan' => $profil->status_kelayakan,
-                'overall_confidence' => $import->overall_confidence ?? null,
-                'committed_at' => now()->toIso8601String(),
-            ],
-        ]);
-    }
-
-    public static function documentAccessed($actor, $import, Request $request, string $action = 'document.viewed'): AuditLog
-    {
-        $agent = (new self)->parseAgent($request);
-        $role = $actor instanceof Admin ? 'admin' : 'portal';
-
-        return AuditLog::create([
-            'user_id' => $actor?->id,
-            'user_role' => $role,
-            'user_email' => $actor?->email,
-            'action' => $action,
+            'action' => 'form_template_downloaded',
             'category' => 'document',
-            'description' => __('document_ocr.audit.'.$action, ['file' => $import->original_filename]),
+            'description' => __('audit.logger.form_template_downloaded', ['file' => $file]),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'browser' => $agent['browser'],
             'device' => $agent['device'],
             'os' => $agent['os'],
             'metadata' => [
-                'document_import_id' => $import->id,
-                'ic_masked' => $import->maskedIc(),
-            ],
-        ]);
-    }
-
-    public static function documentUploaded(PortalUser $user, $import, Request $request): AuditLog
-    {
-        $agent = (new self)->parseAgent($request);
-
-        return AuditLog::create([
-            'user_id' => $user->id,
-            'user_role' => 'portal',
-            'user_email' => $user->email,
-            'action' => 'document_uploaded',
-            'category' => 'data',
-            'description' => __('audit.logger.document_uploaded', ['file' => $import->original_filename]),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'browser' => $agent['browser'],
-            'device' => $agent['device'],
-            'os' => $agent['os'],
-            'metadata' => [
-                'file_name' => $import->original_filename,
-                'import_id' => $import->id,
-                'document_type' => $import->document_type,
+                'file_name' => $file,
+                'form_type' => 'borang_bantuan_maij',
+                'downloaded_at' => now()->toIso8601String(),
             ],
         ]);
     }

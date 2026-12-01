@@ -4,7 +4,6 @@ import { Chart, registerables } from 'chart.js';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './echo.js';
 import './profile.js';
-import './import-pdf.js';
 
 Chart.register(...registerables);
 Chart.defaults.font.family = "'Inter', 'Segoe UI', system-ui, sans-serif";

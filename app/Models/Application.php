@@ -13,7 +13,6 @@ class Application extends Model
         'occupation', 'monthly_income', 'spouse_income', 'total_household_income',
         'income_source',         'ic_document', 'salary_document', 'supporting_documents',
         'assistance_type', 'assistance_frequency',
-        'borang_scan_id', 'borang_data',
         'status', 'admin_remarks', 'user_remarks',
         'submitted_at', 'approved_at', 'rejected_at',
         'salary_reminder_sent_at',
@@ -30,7 +29,6 @@ class Application extends Model
         'reviewed_at' => 'datetime',
         'dependents' => 'array',
         'supporting_documents' => 'array',
-        'borang_data' => 'array',
         'monthly_income' => 'decimal:2',
         'spouse_income' => 'decimal:2',
         'total_household_income' => 'decimal:2',
@@ -45,11 +43,6 @@ class Application extends Model
     public function reviewer()
     {
         return $this->belongsTo(Admin::class, 'reviewed_by');
-    }
-
-    public function borangScan()
-    {
-        return $this->belongsTo(DocumentImport::class, 'borang_scan_id');
     }
 
     protected static function booted(): void

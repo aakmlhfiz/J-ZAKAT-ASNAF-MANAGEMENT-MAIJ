@@ -77,6 +77,7 @@ class AuditLog extends Model
             'auth' => 'Pengesahan',
             'application' => 'Permohonan',
             'data' => 'Data',
+            'document' => 'Dokumen',
             'security' => 'Keselamatan',
             'system' => 'Sistem',
             'money' => 'Kewangan',

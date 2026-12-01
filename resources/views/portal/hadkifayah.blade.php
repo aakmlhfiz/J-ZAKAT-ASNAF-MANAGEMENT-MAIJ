@@ -34,6 +34,27 @@
                                 value="{{ old('pendapatan_pasangan', $validated['pendapatan_pasangan'] ?? '') }}"
                                 class="input-base w-full">
                         </div>
+                        <div>
+                            <label class="block text-small font-medium text-text mb-1.5">{{ __('portal_household.hadkifayah.fields.other_income') }}</label>
+                            <input type="number" name="pendapatan_lain" min="0" step="0.01"
+                                value="{{ old('pendapatan_lain', $validated['pendapatan_lain'] ?? '') }}"
+                                class="input-base w-full">
+                        </div>
+                        <div>
+                            <label class="block text-small font-medium text-text mb-1.5">{{ __('portal_household.hadkifayah.fields.location') }}</label>
+                            <select name="lokasi" class="input-base w-full">
+                                <option value="bandaraya" @selected(old('lokasi', $validated['lokasi'] ?? 'bandar') === 'bandaraya')>{{ __('hadkifayah.locations.bandaraya') }}</option>
+                                <option value="bandar" @selected(old('lokasi', $validated['lokasi'] ?? 'bandar') === 'bandar')>{{ __('hadkifayah.locations.bandar') }}</option>
+                                <option value="luar_bandar" @selected(old('lokasi', $validated['lokasi'] ?? 'bandar') === 'luar_bandar')>{{ __('hadkifayah.locations.luar_bandar') }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-small font-medium text-text mb-1.5">{{ __('portal_household.hadkifayah.fields.house_status') }}</label>
+                            <select name="status_rumah" class="input-base w-full">
+                                <option value="percuma" @selected(old('status_rumah', $validated['status_rumah'] ?? 'percuma') === 'percuma')>{{ __('hadkifayah.house_statuses.percuma') }}</option>
+                                <option value="berbayar" @selected(old('status_rumah', $validated['status_rumah'] ?? 'percuma') === 'berbayar')>{{ __('hadkifayah.house_statuses.berbayar') }}</option>
+                            </select>
+                        </div>
                     </div>
 
                     <p class="text-small text-secondary mt-5 mb-3">{{ __('portal_household.hadkifayah.fields.dependants') }}</p>
@@ -47,7 +68,8 @@
                             'n_ipt' => __('portal_household.hadkifayah.fields.n_ipt'),
                             'n_remaja' => __('portal_household.hadkifayah.fields.n_remaja'),
                             'n_kanak_rendah' => __('portal_household.hadkifayah.fields.n_kanak_rendah'),
-                            'n_kanak_tadika' => __('portal_household.hadkifayah.fields.n_kanak_tadika'),
+                            'n_kanak_tidak_bersekolah' => __('portal_household.hadkifayah.fields.n_kanak_tidak_bersekolah'),
+                            'n_kanak_bawah_5' => __('portal_household.hadkifayah.fields.n_kanak_bawah_5'),
                         ];
                         @endphp
                         @foreach($tanggunganFields as $field => $label)
@@ -60,34 +82,7 @@
                         @endforeach
                     </div>
 
-                    <p class="text-small text-secondary mt-5 mb-3">{{ __('portal_household.hadkifayah.fields.monthly_expenses') }}</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-small font-medium text-text mb-1.5">{{ __('portal_household.hadkifayah.fields.housing_type') }} <span class="text-danger">*</span></label>
-                            <select name="perumahan" required class="input-base w-full">
-                                <option value="sendiri" {{ old('perumahan', $validated['perumahan'] ?? 'sendiri') === 'sendiri' ? 'selected' : '' }}>{{ __('portal_household.hadkifayah.fields.own_home') }}</option>
-                                <option value="sewa" {{ old('perumahan', $validated['perumahan'] ?? '') === 'sewa' ? 'selected' : '' }}>{{ __('portal_household.hadkifayah.fields.rented_home') }}</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-small font-medium text-text mb-1.5">{{ __('portal_household.hadkifayah.fields.utilities') }}</label>
-                            <input type="number" name="utiliti_input" min="0" step="0.01"
-                                value="{{ old('utiliti_input', $validated['utiliti_input'] ?? '') }}"
-                                class="input-base w-full">
-                        </div>
-                        <div>
-                            <label class="block text-small font-medium text-text mb-1.5">{{ __('portal_household.hadkifayah.fields.transport') }}</label>
-                            <input type="number" name="pengangkutan_input" min="0" step="0.01"
-                                value="{{ old('pengangkutan_input', $validated['pengangkutan_input'] ?? '') }}"
-                                class="input-base w-full">
-                        </div>
-                        <div>
-                            <label class="block text-small font-medium text-text mb-1.5">{{ __('portal_household.hadkifayah.fields.medical') }}</label>
-                            <input type="number" name="perubatan_input" min="0" step="0.01"
-                                value="{{ old('perubatan_input', $validated['perubatan_input'] ?? '') }}"
-                                class="input-base w-full">
-                        </div>
-                    </div>
+
 
                     <div class="mt-5 flex items-center gap-3">
                         <button type="submit" class="btn btn-primary btn-md">
@@ -108,9 +103,15 @@
                     {{ __('portal_household.hadkifayah.result.title') }}
                 </h3>
                 <div class="space-y-4">
-                    <div class="text-center py-3 rounded-xl {{ $result['status'] === 'Layak' ? 'bg-success-soft' : 'bg-danger-soft' }}">
-                        <p class="text-caption {{ $result['status'] === 'Layak' ? 'text-success' : 'text-danger' }} mb-1">{{ __('portal_household.hadkifayah.result.status_label') }}</p>
-                        <p class="text-title font-bold {{ $result['status'] === 'Layak' ? 'text-success' : 'text-danger' }}">{{ match($result['status']) { 'Layak' => __('common.status.layak'), 'Tidak Layak' => __('common.status.tidak_layak'), default => $result['status'] } }}</p>
+                    @if(!$result['rates_configured'])
+                        <div class="p-3 rounded-[8px] bg-warning-soft border border-warning/20 text-small text-text">
+                            <i class="fa-solid fa-triangle-exclamation text-warning mr-1.5"></i>
+                            {{ __('portal_household.hadkifayah.fields.rates_missing') }}
+                        </div>
+                    @endif
+                    <div class="text-center py-3 rounded-xl {{ $result['status'] === 'Layak' ? 'bg-success-soft' : ($result['status'] === 'Tidak Layak' ? 'bg-danger-soft' : 'bg-warning-soft') }}">
+                        <p class="text-caption {{ $result['status'] === 'Layak' ? 'text-success' : ($result['status'] === 'Tidak Layak' ? 'text-danger' : 'text-warning') }} mb-1">{{ __('portal_household.hadkifayah.result.status_label') }}</p>
+                        <p class="text-title font-bold {{ $result['status'] === 'Layak' ? 'text-success' : ($result['status'] === 'Tidak Layak' ? 'text-danger' : 'text-warning') }}">{{ match($result['status']) { 'Layak' => __('common.status.layak'), 'Tidak Layak' => __('common.status.tidak_layak'), default => __('common.status.dalam_semakan') } }}</p>
                         @if($result['confidence'])
                         <p class="text-caption text-secondary mt-1">{{ __('portal_household.hadkifayah.result.confidence', ['value' => $result['confidence']]) }}</p>
                         @endif

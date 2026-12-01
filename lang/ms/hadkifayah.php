@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'title' => 'Kalkulator Had Al-Kifayah',
-    'subtitle' => 'Kira kelayakan mengikut metodologi MAIDAM',
+    'title' => 'Kalkulator Had Al-Kifayah MAIJ',
+    'subtitle' => 'Kira kelayakan mengikut struktur MAIJ Johor',
     'eyebrow' => 'Penilaian AI',
     'settings_button' => 'Tetapan',
 
@@ -31,8 +31,12 @@ return [
         'education_category' => 'Kategori Pendidikan',
         'higher_education' => 'Dewasa Belajar IPT',
         'teenager' => 'Remaja Sekolah Menengah',
-        'primary_school' => 'Kanak-Kanak Sekolah Rendah',
+        'primary_school' => 'Kanak-Kanak Bersekolah (5–12)',
         'kindergarten' => 'Kanak-Kanak Tadika',
+        'child_not_school' => 'Kanak-Kanak Tidak Bersekolah (<15)',
+        'child_under_5' => 'Kanak-Kanak Bawah 5',
+        'location' => 'Lokasi',
+        'house_status' => 'Status Rumah',
         'rate_per_person' => 'RM :rate / orang',
         'total_dependants' => 'Jumlah tanggungan:',
         'person_one' => 'orang',
@@ -71,6 +75,7 @@ return [
         'threshold_subtext' => 'Garis kecukupan minimum',
         'difference' => 'Perbezaan (A − C)',
         'difference_subtext' => 'Baki kelayakan',
+        'rates_missing' => 'Kadar MAIJ belum ditetapkan. Keputusan tidak boleh dibuat sehingga kadar diisi dan disahkan.',
     ],
 
     'assessment' => [
@@ -90,11 +95,14 @@ return [
         'eyebrow' => 'Sistem',
         'rates_count' => ':count kadar untuk dikonfigurasikan',
         'subcategory' => 'Subkategori',
+        'location' => 'Lokasi',
+        'house_status' => 'Status Rumah',
         'value' => 'Nilai (RM)',
         'status' => 'Status',
         'save' => 'Simpan Tetapan',
         'calculator' => 'Kalkulator',
-        'note' => 'Tetapan dikemas kini automatik oleh pentadbir MAIJ',
+        'note' => 'Kadar MAIJ perlu disahkan oleh pentadbir MAIJ',
+        'zero_warning' => 'Kadar MAIJ bermula pada RM0.00. Selagi kadar belum diisi dan disahkan, keputusan kekal “Dalam Semakan” dan bukan keputusan rasmi MAIJ.',
         'updated' => 'Tetapan Had Kifayah telah dikemas kini.',
     ],
 
@@ -106,13 +114,22 @@ return [
     'categories' => [
         'Ketua Keluarga' => 'Ketua Keluarga',
         'Dewasa' => 'Dewasa',
-        'IPT' => 'IPT',
-        'Remaja' => 'Remaja',
-        'Kanak-Kanak' => 'Kanak-Kanak',
-        'Rumah Sewa' => 'Rumah Sewa',
-        'Utiliti' => 'Utiliti',
-        'Pengangkutan' => 'Pengangkutan',
-        'Perubatan' => 'Perubatan',
+        'Dewasa Bersekolah' => 'Dewasa Bersekolah',
+        'Remaja Bersekolah' => 'Remaja Bersekolah',
+        'Kanak-Kanak Bersekolah' => 'Kanak-Kanak Bersekolah (5–12)',
+        'Kanak-Kanak Tidak Bersekolah' => 'Kanak-Kanak Tidak Bersekolah (<15)',
+        'Kanak-Kanak Bawah 5' => 'Kanak-Kanak Bawah 5',
+    ],
+
+    'locations' => [
+        'bandaraya' => 'Bandaraya',
+        'bandar' => 'Bandar',
+        'luar_bandar' => 'Luar Bandar',
+    ],
+
+    'house_statuses' => [
+        'percuma' => 'Rumah Percuma',
+        'berbayar' => 'Rumah Berbayar',
     ],
 
     'subcategories' => [
@@ -130,7 +147,7 @@ return [
         'button' => 'Cetak',
         'date' => 'Tarikh',
         'methodology' => 'Metodologi',
-        'methodology_value' => 'MAIDAM Had Al-Kifayah',
+        'methodology_value' => 'MAIJ Had Al-Kifayah',
         'income_total' => 'Jumlah Pendapatan (A)',
         'threshold_total' => 'Jumlah Had Kifayah (C)',
         'difference' => 'Perbezaan (A − C)',
@@ -158,10 +175,15 @@ return [
         'parents' => 'Ibu Bapa Tanggungan',
         'adult_unemployed' => 'Dewasa Tidak Bekerja',
         'adult_working_dependant' => 'Dewasa Bekerja Ditanggung',
-        'higher_education' => 'IPT',
-        'teenager' => 'Remaja Sekolah Menengah',
-        'primary_school' => 'Kanak-Kanak Sekolah Rendah',
+        'higher_education' => 'Dewasa Bersekolah',
+        'teenager' => 'Remaja Bersekolah (13–17)',
+        'primary_school' => 'Kanak-Kanak Bersekolah (5–12)',
         'kindergarten' => 'Kanak-Kanak Tadika',
+        'child_not_school' => 'Kanak-Kanak Tidak Bersekolah (<15)',
+        'child_under_5' => 'Kanak-Kanak Bawah 5',
+        'adult_total' => 'Dewasa',
+        'location' => 'Lokasi',
+        'house_status' => 'Status Rumah',
         'housing' => 'Perumahan',
         'utilities' => 'Utiliti',
         'transport' => 'Pengangkutan',

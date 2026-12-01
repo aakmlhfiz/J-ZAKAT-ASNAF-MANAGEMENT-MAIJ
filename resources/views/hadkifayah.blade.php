@@ -24,6 +24,10 @@
             n_remaja: 0,
             n_kanak_rendah: 0,
             n_kanak_tadika: 0,
+            n_kanak_tidak_bersekolah: 0,
+            n_kanak_bawah_5: 0,
+            lokasi: 'bandar',
+            status_rumah: 'percuma',
             perumahan: 'sendiri',
             utiliti_input: 0,
             pengangkutan_input: 0,
@@ -47,7 +51,9 @@
                      + Number(this.n_ipt || 0)
                      + Number(this.n_remaja || 0)
                      + Number(this.n_kanak_rendah || 0)
-                     + Number(this.n_kanak_tadika || 0);
+                     + Number(this.n_kanak_tadika || 0)
+                     + Number(this.n_kanak_tidak_bersekolah || 0)
+                     + Number(this.n_kanak_bawah_5 || 0);
             },
 
             get totalPerbelanjaan() {
@@ -69,6 +75,10 @@
                 this.$watch('n_remaja', () => this.schedulePreview());
                 this.$watch('n_kanak_rendah', () => this.schedulePreview());
                 this.$watch('n_kanak_tadika', () => this.schedulePreview());
+                this.$watch('n_kanak_tidak_bersekolah', () => this.schedulePreview());
+                this.$watch('n_kanak_bawah_5', () => this.schedulePreview());
+                this.$watch('lokasi', () => this.schedulePreview());
+                this.$watch('status_rumah', () => this.schedulePreview());
                 this.$watch('perumahan', () => this.schedulePreview());
                 this.$watch('utiliti_input', () => this.schedulePreview());
                 this.$watch('pengangkutan_input', () => this.schedulePreview());
@@ -96,6 +106,10 @@
                         n_remaja: this.n_remaja,
                         n_kanak_rendah: this.n_kanak_rendah,
                         n_kanak_tadika: this.n_kanak_tadika,
+                        n_kanak_tidak_bersekolah: this.n_kanak_tidak_bersekolah,
+                        n_kanak_bawah_5: this.n_kanak_bawah_5,
+                        lokasi: this.lokasi,
+                        status_rumah: this.status_rumah,
                         perumahan: this.perumahan,
                         utiliti_input: this.utiliti_input,
                         pengangkutan_input: this.pengangkutan_input,
@@ -124,16 +138,19 @@
 
             get statusVariant() {
                 if (!this.result) return 'primary';
+                if (!this.result.rates_configured) return 'warning';
                 return this.result.status === 'Layak' ? 'success' : 'danger';
             },
 
             get statusIcon() {
                 if (!this.result) return 'fa-shield-halved';
+                if (!this.result.rates_configured) return 'fa-triangle-exclamation';
                 return this.result.status === 'Layak' ? 'fa-circle-check' : 'fa-circle-xmark';
             },
 
             get statusLabel() {
                 if (!this.result) return '—';
+                if (!this.result.rates_configured) return @js(__('common.status.dalam_semakan'));
                 return this.result.status === 'Layak'
                     ? @js(__('common.status.layak'))
                     : @js(__('common.status.tidak_layak'));
@@ -158,6 +175,10 @@
                 this.n_remaja = 0;
                 this.n_kanak_rendah = 0;
                 this.n_kanak_tadika = 0;
+                this.n_kanak_tidak_bersekolah = 0;
+                this.n_kanak_bawah_5 = 0;
+                this.lokasi = 'bandar';
+                this.status_rumah = 'percuma';
                 this.perumahan = 'sendiri';
                 this.utiliti_input = 0;
                 this.pengangkutan_input = 0;
@@ -185,6 +206,10 @@
                         n_remaja: this.n_remaja,
                         n_kanak_rendah: this.n_kanak_rendah,
                         n_kanak_tadika: this.n_kanak_tadika,
+                        n_kanak_tidak_bersekolah: this.n_kanak_tidak_bersekolah,
+                        n_kanak_bawah_5: this.n_kanak_bawah_5,
+                        lokasi: this.lokasi,
+                        status_rumah: this.status_rumah,
                         perumahan: this.perumahan,
                         utiliti_input: this.utiliti_input,
                         pengangkutan_input: this.pengangkutan_input,
@@ -250,7 +275,8 @@
                             <x-app-input :label="__('hadkifayah.needs.higher_education')" name="n_ipt" type="number" min="0" max="20" step="1" x-model.number="n_ipt" placeholder="0" :hint="__('hadkifayah.needs.rate_per_person', ['rate' => number_format($rates['IPT'] ?? 0, 2)])" />
                             <x-app-input :label="__('hadkifayah.needs.teenager')" name="n_remaja" type="number" min="0" max="20" step="1" x-model.number="n_remaja" placeholder="0" :hint="__('hadkifayah.needs.rate_per_person', ['rate' => number_format($rates['Remaja'] ?? 0, 2)])" />
                             <x-app-input :label="__('hadkifayah.needs.primary_school')" name="n_kanak_rendah" type="number" min="0" max="20" step="1" x-model.number="n_kanak_rendah" placeholder="0" :hint="__('hadkifayah.needs.rate_per_person', ['rate' => number_format($rates['Kanak-Kanak']['Sekolah Rendah'] ?? 0, 2)])" />
-                            <x-app-input :label="__('hadkifayah.needs.kindergarten')" name="n_kanak_tadika" type="number" min="0" max="20" step="1" x-model.number="n_kanak_tadika" placeholder="0" :hint="__('hadkifayah.needs.rate_per_person', ['rate' => number_format($rates['Kanak-Kanak']['Tadika'] ?? 0, 2)])" />
+                            <x-app-input :label="__('hadkifayah.needs.child_not_school')" name="n_kanak_tidak_bersekolah" type="number" min="0" max="20" step="1" x-model.number="n_kanak_tidak_bersekolah" placeholder="0" />
+                            <x-app-input :label="__('hadkifayah.needs.child_under_5')" name="n_kanak_bawah_5" type="number" min="0" max="20" step="1" x-model.number="n_kanak_bawah_5" placeholder="0" />
                         </div>
                     </div>
 
@@ -263,45 +289,16 @@
             </x-form-section>
 
             <x-form-section :title="__('hadkifayah.housing.title')" :description="__('hadkifayah.housing.description')" icon="fa-house" accent="warning">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="cursor-pointer">
-                        <input type="radio" x-model="perumahan" value="sendiri" class="peer sr-only">
-                        <div class="p-4 rounded-[8px] border-2 transition-apple"
-                             :class="perumahan === 'sendiri' ? 'border-primary bg-primary-soft shadow-sm' : 'border-divider bg-card hover:border-primary/50'">
-                            <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-[12px] flex items-center justify-center" :class="perumahan === 'sendiri' ? 'bg-primary text-white' : 'bg-muted text-secondary'">
-                                    <i class="fa-solid fa-house text-[18px]"></i>
-                                </div>
-                                <div>
-                                    <p class="text-body text-text font-semibold">{{ __('hadkifayah.housing.own') }}</p>
-                                    <p class="text-small text-secondary">{{ __('hadkifayah.housing.own_description') }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" x-model="perumahan" value="sewa" class="peer sr-only">
-                        <div class="p-4 rounded-[8px] border-2 transition-apple"
-                             :class="perumahan === 'sewa' ? 'border-primary bg-primary-soft shadow-sm' : 'border-divider bg-card hover:border-primary/50'">
-                            <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-[12px] flex items-center justify-center" :class="perumahan === 'sewa' ? 'bg-primary text-white' : 'bg-muted text-secondary'">
-                                    <i class="fa-solid fa-key text-[18px]"></i>
-                                </div>
-                                <div>
-                                    <p class="text-body text-text font-semibold">{{ __('hadkifayah.housing.rent') }}</p>
-                                    <p class="text-small text-secondary">{{ __('hadkifayah.housing.rent_description') }} <span class="text-text font-medium">+ RM {{ number_format($rates['Rumah Sewa'] ?? 0, 2) }}</span></p>
-                                </div>
-                            </div>
-                        </div>
-                    </label>
-                </div>
-            </x-form-section>
-
-            <x-form-section :title="__('hadkifayah.expenses.title')" :description="__('hadkifayah.expenses.description')" icon="fa-receipt" accent="info">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <x-app-input :label="__('hadkifayah.expenses.utilities')" name="utiliti_input" type="number" step="0.01" min="0" x-model.number="utiliti_input" placeholder="0.00" icon="fa-bolt" />
-                    <x-app-input :label="__('hadkifayah.expenses.transport')" name="pengangkutan_input" type="number" step="0.01" min="0" x-model.number="pengangkutan_input" placeholder="0.00" icon="fa-bus" />
-                    <x-app-input :label="__('hadkifayah.expenses.medical')" name="perubatan_input" type="number" step="0.01" min="0" x-model.number="perubatan_input" placeholder="0.00" icon="fa-briefcase-medical" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <x-app-select :label="__('hadkifayah.needs.location')" name="lokasi" x-model="lokasi">
+                        <option value="bandaraya">{{ __('hadkifayah.locations.bandaraya') }}</option>
+                        <option value="bandar">{{ __('hadkifayah.locations.bandar') }}</option>
+                        <option value="luar_bandar">{{ __('hadkifayah.locations.luar_bandar') }}</option>
+                    </x-app-select>
+                    <x-app-select :label="__('hadkifayah.needs.house_status')" name="status_rumah" x-model="status_rumah">
+                        <option value="percuma">{{ __('hadkifayah.house_statuses.percuma') }}</option>
+                        <option value="berbayar">{{ __('hadkifayah.house_statuses.berbayar') }}</option>
+                    </x-app-select>
                 </div>
             </x-form-section>
 
@@ -320,6 +317,10 @@
 
             <x-result-card :label="__('hadkifayah.result.threshold_total')" :subtext="__('hadkifayah.result.threshold_subtext')" icon="fa-calculator" status="primary" accent="success">
                 <p class="text-metric text-text mt-1 tabular-nums" x-text="result ? 'RM ' + Number(result.had_kifayah_total).toFixed(2) : 'RM 0.00'"></p>
+                <div x-show="result && !result.rates_configured" x-cloak class="mt-3 p-3 rounded-[8px] bg-warning-soft border border-warning/20 text-small text-text">
+                    <i class="fa-solid fa-triangle-exclamation text-warning mr-1.5"></i>
+                    {{ __('hadkifayah.result.rates_missing') }}
+                </div>
                 <div class="mt-3 pt-3 border-t border-divider space-y-1.5 text-small" x-show="result">
                     <template x-for="row in (result ? result.breakdown : [])" :key="row.label">
                         <div class="flex justify-between gap-2">

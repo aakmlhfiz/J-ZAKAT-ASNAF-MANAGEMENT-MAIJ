@@ -241,11 +241,11 @@
                     </div>
                     <span>{{ __('applications.portal.quick_apply') }}</span>
                 </a>
-                <a href="{{ route('user.applications.scan.index') }}" class="flex items-center gap-3 p-3 rounded-lg bg-muted text-secondary hover:bg-divider transition-apple text-body font-medium w-full text-left">
+                <a href="{{ route('user.forms.borang-bantuan') }}" class="flex items-center gap-3 p-3 rounded-lg bg-muted text-secondary hover:bg-divider transition-apple text-body font-medium w-full text-left">
                     <div class="w-8 h-8 rounded-lg bg-divider flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-scanner text-[14px]"></i>
+                        <i class="fa-solid fa-download text-[14px]"></i>
                     </div>
-                    <span>{{ __('applications.portal.quick_scan') }}</span>
+                    <span>{{ __('forms.borang_bantuan.download') }}</span>
                 </a>
                 <a href="{{ route('user.hadkifayah') }}" class="flex items-center gap-3 p-3 rounded-lg bg-muted text-secondary hover:bg-divider transition-apple text-body font-medium w-full text-left">
                     <div class="w-8 h-8 rounded-lg bg-divider flex items-center justify-center shrink-0">

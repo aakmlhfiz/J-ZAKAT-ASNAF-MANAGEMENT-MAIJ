@@ -51,7 +51,7 @@ class AuditLogController extends Controller
         ];
 
         $users = Admin::orderBy('name')->get(['id', 'name', 'email']);
-        $categories = ['auth', 'application', 'data', 'security', 'system', 'money', 'audit'];
+        $categories = ['auth', 'application', 'data', 'document', 'security', 'system', 'money', 'audit'];
         $roles = ['admin', 'portal', 'system'];
         $actions = AuditLog::select('action')->distinct()->orderBy('action')->pluck('action');
 

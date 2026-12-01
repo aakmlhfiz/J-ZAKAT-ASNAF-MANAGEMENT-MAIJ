@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'title' => 'Had Al-Kifayah Calculator',
-    'subtitle' => 'Calculate eligibility using the MAIDAM methodology',
+    'title' => 'MAIJ Had Al-Kifayah Calculator',
+    'subtitle' => 'Calculate eligibility using the MAIJ Johor structure',
     'eyebrow' => 'AI Assessment',
     'settings_button' => 'Settings',
 
@@ -31,8 +31,12 @@ return [
         'education_category' => 'Education Category',
         'higher_education' => 'Adults in Higher Education',
         'teenager' => 'Secondary School Teenagers',
-        'primary_school' => 'Primary School Children',
+        'primary_school' => 'Children in School (5–12)',
         'kindergarten' => 'Kindergarten Children',
+        'child_not_school' => 'Children Not in School (<15)',
+        'child_under_5' => 'Children Under 5',
+        'location' => 'Location',
+        'house_status' => 'House Status',
         'rate_per_person' => 'RM :rate / person',
         'total_dependants' => 'Total dependants:',
         'person_one' => 'person',
@@ -71,6 +75,7 @@ return [
         'threshold_subtext' => 'Minimum sufficiency line',
         'difference' => 'Difference (A − C)',
         'difference_subtext' => 'Eligibility balance',
+        'rates_missing' => 'MAIJ rates are not configured. A decision cannot be made until the rates are entered and verified.',
     ],
 
     'assessment' => [
@@ -90,11 +95,14 @@ return [
         'eyebrow' => 'System',
         'rates_count' => ':count rates to configure',
         'subcategory' => 'Subcategory',
+        'location' => 'Location',
+        'house_status' => 'House Status',
         'value' => 'Value (RM)',
         'status' => 'Status',
         'save' => 'Save Settings',
         'calculator' => 'Calculator',
-        'note' => 'Settings are updated automatically by MAIJ administrators',
+        'note' => 'MAIJ rates must be verified by MAIJ administrators',
+        'zero_warning' => 'MAIJ rates start at RM0.00. Until rates are entered and verified, the result remains “Under Review” and is not an official MAIJ decision.',
         'updated' => 'Had Kifayah settings have been updated.',
     ],
 
@@ -106,13 +114,22 @@ return [
     'categories' => [
         'Ketua Keluarga' => 'Head of Household',
         'Dewasa' => 'Adults',
-        'IPT' => 'IPT',
-        'Remaja' => 'Teenagers',
-        'Kanak-Kanak' => 'Children',
-        'Rumah Sewa' => 'Rented Home',
-        'Utiliti' => 'Utilities',
-        'Pengangkutan' => 'Transport',
-        'Perubatan' => 'Medical',
+        'Dewasa Bersekolah' => 'Adults in Education',
+        'Remaja Bersekolah' => 'Teenagers in School',
+        'Kanak-Kanak Bersekolah' => 'Children in School (5–12)',
+        'Kanak-Kanak Tidak Bersekolah' => 'Children Not in School (<15)',
+        'Kanak-Kanak Bawah 5' => 'Children Under 5',
+    ],
+
+    'locations' => [
+        'bandaraya' => 'City',
+        'bandar' => 'Urban',
+        'luar_bandar' => 'Rural',
+    ],
+
+    'house_statuses' => [
+        'percuma' => 'Free Housing',
+        'berbayar' => 'Paid Housing',
     ],
 
     'subcategories' => [
@@ -130,7 +147,7 @@ return [
         'button' => 'Print',
         'date' => 'Date',
         'methodology' => 'Methodology',
-        'methodology_value' => 'MAIDAM Had Al-Kifayah',
+        'methodology_value' => 'MAIJ Had Al-Kifayah',
         'income_total' => 'Total Income (A)',
         'threshold_total' => 'Total Had Kifayah (C)',
         'difference' => 'Difference (A − C)',
@@ -158,10 +175,15 @@ return [
         'parents' => 'Dependant Parents',
         'adult_unemployed' => 'Unemployed Adults',
         'adult_working_dependant' => 'Working Dependant Adults',
-        'higher_education' => 'Higher Education',
-        'teenager' => 'Secondary School Teenagers',
-        'primary_school' => 'Primary School Children',
+        'higher_education' => 'Adults in Education',
+        'teenager' => 'Teenagers in School (13–17)',
+        'primary_school' => 'Children in School (5–12)',
         'kindergarten' => 'Kindergarten Children',
+        'child_not_school' => 'Children Not in School (<15)',
+        'child_under_5' => 'Children Under 5',
+        'adult_total' => 'Adults',
+        'location' => 'Location',
+        'house_status' => 'House Status',
         'housing' => 'Housing',
         'utilities' => 'Utilities',
         'transport' => 'Transport',

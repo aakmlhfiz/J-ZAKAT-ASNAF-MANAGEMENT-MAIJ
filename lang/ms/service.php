@@ -17,6 +17,7 @@ return [
         'recommendation' => [
             'eligible' => 'Pemohon disyorkan layak menerima bantuan zakat.',
             'not_eligible' => 'Pendapatan melebihi garis Had Kifayah. Pemohon belum layak pada masa ini.',
+            'rates_missing' => 'Kadar MAIJ belum ditetapkan. Sila tetapkan kadar di Tetapan Had Kifayah.',
         ],
 
         'reasoning' => [
@@ -28,6 +29,7 @@ return [
             'gap_small' => '○ Jurang keperluan kecil (-:gap)',
             'expenses_recorded' => '✓ Perbelanjaan tetap direkodkan (RM :amount)',
             'expenses_none' => '○ Tiada perbelanjaan tetap direkodkan',
+            'rates_missing' => '○ Kadar MAIJ belum ditetapkan — keputusan belum boleh dibuat.',
         ],
 
         'breakdown' => [

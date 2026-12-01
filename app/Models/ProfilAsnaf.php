@@ -33,6 +33,8 @@ class ProfilAsnaf extends Model
         'parlimen',
 
         'pendapatan',
+        'pendapatan_pasangan',
+        'pendapatan_lain',
         'bilangan_tanggungan',
 
         'sewa',
@@ -46,11 +48,14 @@ class ProfilAsnaf extends Model
         'n_remaja',
         'n_kanak_rendah',
         'n_kanak_tadika',
+        'n_kanak_tidak_bersekolah',
+        'n_kanak_bawah_5',
         'perumahan',
+        'lokasi',
+        'status_rumah',
         'pengangkutan_input',
         'perubatan_input',
         'sebab_memohon',
-        'borang_data',
 
         'had_kifayah',
         'ai_score',
@@ -60,10 +65,6 @@ class ProfilAsnaf extends Model
         'approved_by',
         'approved_at',
         'approval_remarks',
-        'documents_requested_list',
-        'documents_request_note',
-        'documents_requested_at',
-        'documents_requested_by',
         'letter_path',
         'letter_type',
         'letter_generated_at',
@@ -164,6 +165,8 @@ class ProfilAsnaf extends Model
     {
         return [
             'pendapatan' => 'decimal:2',
+            'pendapatan_pasangan' => 'decimal:2',
+            'pendapatan_lain' => 'decimal:2',
             'bilangan_tanggungan' => 'integer',
             'sewa' => 'decimal:2',
             'utiliti' => 'decimal:2',
@@ -179,13 +182,12 @@ class ProfilAsnaf extends Model
             'n_remaja' => 'integer',
             'n_kanak_rendah' => 'integer',
             'n_kanak_tadika' => 'integer',
+            'n_kanak_tidak_bersekolah' => 'integer',
+            'n_kanak_bawah_5' => 'integer',
             'merokok' => 'boolean',
             'approved_at' => 'datetime',
             'letter_generated_at' => 'datetime',
             'letter_sent_at' => 'datetime',
-            'documents_requested_list' => 'array',
-            'documents_requested_at' => 'datetime',
-            'borang_data' => 'array',
         ];
     }
 }

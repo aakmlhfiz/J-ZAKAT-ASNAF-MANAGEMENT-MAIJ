@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Application;
 use App\Models\PortalUser;
-use App\Models\ProfilAsnaf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -47,7 +46,7 @@ class PortalApplicationTest extends TestCase
         $this->get(route('user.applications.status'))->assertRedirect(route('user.login'));
     }
 
-    public function test_status_and_show_pages_render_with_documents_requested(): void
+    public function test_status_and_show_pages_render(): void
     {
         $user = PortalUser::factory()->create(['ic_no' => '900101011234']);
 
@@ -62,16 +61,8 @@ class PortalApplicationTest extends TestCase
             'assistance_type' => 'Sara Hidup',
         ]);
 
-        ProfilAsnaf::create([
-            'nama' => 'Ali Bin Abu',
-            'ic' => '900101011234',
-            'documents_requested_at' => now(),
-            'documents_requested_list' => ['Slip Gaji'],
-        ]);
-
         $this->actingAs($user, 'portal')->get(route('user.applications.status'))
-            ->assertOk()
-            ->assertSee('Dokumen tambahan diperlukan');
+            ->assertOk();
 
         $this->actingAs($user, 'portal')->get(route('user.applications.show', $application->id))
             ->assertOk();

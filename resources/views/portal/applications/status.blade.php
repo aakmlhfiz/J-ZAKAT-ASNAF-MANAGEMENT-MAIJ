@@ -40,7 +40,6 @@
                     'approved' => 'success', 'rejected' => 'danger', 'incomplete' => 'warning',
                     default => 'secondary',
                 };
-                $documentsRequested = \App\Models\ProfilAsnaf::where('ic', $app->ic_no)->whereNotNull('documents_requested_at')->exists();
             @endphp
             <x-app-card class="p-6" :hover="false">
                 <div class="flex items-start justify-between gap-3 flex-wrap mb-5">
@@ -65,19 +64,6 @@
                 </div>
 
                 <x-application-timeline :application="$app" />
-
-                @if(!empty($documentsRequested) && in_array($app->status, ['submitted', 'under_review']))
-                    <div class="mt-5 p-4 rounded-[8px] bg-warning-soft/40 border border-warning/20 flex items-start gap-3">
-                        <i class="fa-solid fa-triangle-exclamation text-warning mt-0.5"></i>
-                        <div class="flex-1">
-                            <p class="text-body font-semibold text-text">{{ __('applications.tracking.documents_requested_title') }}</p>
-                            <p class="text-small text-secondary mt-0.5">{{ __('applications.tracking.documents_requested_desc') }}</p>
-                            <a href="{{ route('user.documents.index') }}" class="btn btn-sm btn-primary mt-2">
-                                <i class="fa-solid fa-cloud-arrow-up text-[11px]"></i> {{ __('applications.tracking.upload_documents') }}
-                            </a>
-                        </div>
-                    </div>
-                @endif
             </x-app-card>
         @endforeach
     </div>

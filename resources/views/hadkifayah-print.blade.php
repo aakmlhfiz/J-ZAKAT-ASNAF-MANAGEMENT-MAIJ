@@ -125,18 +125,14 @@
             <tr><td>{{ __('hadkifayah.fields.spouse_income') }}</td><td class="num">RM {{ number_format((float)($input['pendapatan_pasangan'] ?? 0), 2) }}</td></tr>
             <tr><td>{{ __('hadkifayah.fields.child_income') }}</td><td class="num">RM {{ number_format((float)($input['pendapatan_anak'] ?? 0), 2) }}</td></tr>
             <tr><td>{{ __('hadkifayah.fields.other_income') }}</td><td class="num">RM {{ number_format((float)($input['pendapatan_lain'] ?? 0), 2) }}</td></tr>
-            <tr><td>{{ __('hadkifayah.fields.spouse') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_isteri_suami'] ?? 0)) }}</td></tr>
-            <tr><td>{{ __('hadkifayah.fields.parents') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_ibu_bapa'] ?? 0)) }}</td></tr>
-            <tr><td>{{ __('hadkifayah.fields.adult_unemployed') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_dewasa_tidak_bekerja'] ?? 0)) }}</td></tr>
-            <tr><td>{{ __('hadkifayah.fields.adult_working_dependant') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_dewasa_bekerja_tanggung'] ?? 0)) }}</td></tr>
+            <tr><td>{{ __('hadkifayah.fields.location') }}</td><td class="num">{{ __('hadkifayah.locations.'.($input['lokasi'] ?? 'bandar')) }}</td></tr>
+            <tr><td>{{ __('hadkifayah.fields.house_status') }}</td><td class="num">{{ __('hadkifayah.house_statuses.'.($input['status_rumah'] ?? 'percuma')) }}</td></tr>
+            <tr><td>{{ __('hadkifayah.fields.adult_total') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_isteri_suami'] ?? 0) + (int)($input['n_ibu_bapa'] ?? 0) + (int)($input['n_dewasa_tidak_bekerja'] ?? 0) + (int)($input['n_dewasa_bekerja_tanggung'] ?? 0)) }}</td></tr>
             <tr><td>{{ __('hadkifayah.fields.higher_education') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_ipt'] ?? 0)) }}</td></tr>
             <tr><td>{{ __('hadkifayah.fields.teenager') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_remaja'] ?? 0)) }}</td></tr>
-            <tr><td>{{ __('hadkifayah.fields.primary_school') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_kanak_rendah'] ?? 0)) }}</td></tr>
-            <tr><td>{{ __('hadkifayah.fields.kindergarten') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_kanak_tadika'] ?? 0)) }}</td></tr>
-            <tr><td>{{ __('hadkifayah.fields.housing') }}</td><td class="num">{{ ($input['perumahan'] ?? 'sendiri') === 'sewa' ? __('hadkifayah.housing.rent_value') : __('hadkifayah.housing.own_value') }}</td></tr>
-            <tr><td>{{ __('hadkifayah.fields.utilities') }}</td><td class="num">RM {{ number_format((float)($input['utiliti_input'] ?? 0), 2) }}</td></tr>
-            <tr><td>{{ __('hadkifayah.fields.transport') }}</td><td class="num">RM {{ number_format((float)($input['pengangkutan_input'] ?? 0), 2) }}</td></tr>
-            <tr><td>{{ __('hadkifayah.fields.medical') }}</td><td class="num">RM {{ number_format((float)($input['perubatan_input'] ?? 0), 2) }}</td></tr>
+            <tr><td>{{ __('hadkifayah.fields.primary_school') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_kanak_rendah'] ?? 0) + (int)($input['n_kanak_tadika'] ?? 0)) }}</td></tr>
+            <tr><td>{{ __('hadkifayah.fields.child_not_school') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_kanak_tidak_bersekolah'] ?? 0)) }}</td></tr>
+            <tr><td>{{ __('hadkifayah.fields.child_under_5') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_kanak_bawah_5'] ?? 0)) }}</td></tr>
         </tbody>
     </table>
 

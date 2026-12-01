@@ -33,9 +33,6 @@ class RedesignSmokeTest extends TestCase
             '/app/hadkifayah/settings',
             '/app/ai-assessment',
             '/app/ai',
-            '/app/import-data',
-            '/app/import-pdf',
-            '/app/import-pdf/history',
             '/app/reports',
             '/app/settings',
             '/app/profile',
@@ -46,6 +43,16 @@ class RedesignSmokeTest extends TestCase
             $res = $this->actingAs($admin, 'web')->get($url);
             $this->assertLessThan(500, $res->status(), "Admin page errored: {$url} ({$res->status()})");
         }
+    }
+
+    public function test_profilasnaf_preliminary_assessment_starts_blank(): void
+    {
+        $admin = Admin::factory()->create();
+
+        $this->actingAs($admin, 'web')
+            ->get('/app/profilasnaf')
+            ->assertOk()
+            ->assertDontSee('RM 1,200.00');
     }
 
     public function test_portal_pages_do_not_error(): void
@@ -59,11 +66,9 @@ class RedesignSmokeTest extends TestCase
             '/user/applications',
             '/user/applications/create',
             '/user/applications/status',
-            '/user/applications/scan',
             '/user/household',
             '/user/household/finance',
             '/user/household/assistance',
-            '/user/documents',
             '/user/letters',
             '/user/notifications',
             '/user/ai',

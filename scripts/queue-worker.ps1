@@ -1,7 +1,7 @@
 # queue-worker.ps1
-# Starts (or stops) a background Laravel queue worker. The portal scan
-# ("Imbas Borang Bantuan MAIJ") processes OCR asynchronously via the queue,
-# so a worker MUST be running or uploads stay stuck at "processing".
+# Starts (or stops) a background Laravel queue worker for queued jobs such as
+# notifications and scheduled mail. A worker MUST be running for queued jobs
+# to be processed.
 #
 # Usage:
 #   powershell -File scripts/queue-worker.ps1          # start (or no-op if already running)
@@ -51,7 +51,7 @@ if (Test-Path $pidFile) {
 
 $args = @(
     'artisan', 'queue:work',
-    '--queue=ocr,default',
+    '--queue=default',
     "--tries=$Tries",
     "--timeout=$Timeout",
     '--sleep=1',

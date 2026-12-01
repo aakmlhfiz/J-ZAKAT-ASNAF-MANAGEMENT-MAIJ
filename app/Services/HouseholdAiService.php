@@ -122,21 +122,26 @@ class HouseholdAiService
 
     private function calculateHadKifayah($members): float
     {
-        $total = 0;
+        $total = HadAlKifayahService::getRate(
+            HadAlKifayahService::CATEGORY_HEAD,
+            'bandar',
+            'percuma',
+        );
+
         foreach ($members as $member) {
-            $total += match ($member->hubungan) {
-                'Ketua Isi Rumah' => 1316.00,
-                'Isteri', 'Suami' => 162.00,
-                'Ibu', 'Bapa', 'Ibu Bapa' => 156.00,
-                'Anak' => match ($member->pendidikan) {
-                    'IPT' => 600.00,
-                    'Sekolah Menengah' => 304.00,
-                    'Sekolah Rendah' => 254.00,
-                    'Tadika' => 185.00,
-                    default => 254.00,
-                },
-                default => 254.00,
+            if ($member->hubungan === 'Ketua Isi Rumah') {
+                continue;
+            }
+
+            $category = match (true) {
+                (int) ($member->umur ?? 0) < 5 => HadAlKifayahService::CATEGORY_CHILD_UNDER_5,
+                (int) ($member->umur ?? 0) < 13 => HadAlKifayahService::CATEGORY_CHILD_SCHOOL,
+                (int) ($member->umur ?? 0) < 18 => HadAlKifayahService::CATEGORY_TEEN,
+                $member->pendidikan === 'IPT' => HadAlKifayahService::CATEGORY_ADULT_STUDY,
+                default => HadAlKifayahService::CATEGORY_ADULT,
             };
+
+            $total += HadAlKifayahService::getRate($category, 'bandar', 'percuma');
         }
 
         return $total;

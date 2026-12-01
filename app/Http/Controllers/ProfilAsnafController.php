@@ -2,31 +2,55 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\DocumentType;
-use App\Mail\AdditionalDocumentsRequestedMail;
-use App\Models\Application;
-use App\Models\PortalUser;
 use App\Models\ProfilAsnaf;
 use App\Services\AuditLogger;
 use App\Services\EligibilityService;
+use App\Services\HadAlKifayahService;
 use App\Services\NotificationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProfilAsnafController extends Controller
 {
     public function index(): View
     {
-        return view('profilasnaf');
+        return view('profilasnaf', [
+            'rates' => HadAlKifayahService::ratesMap(),
+        ]);
     }
 
     public function create(): View
     {
-        return view('profilasnaf');
+        return view('profilasnaf', [
+            'rates' => HadAlKifayahService::ratesMap(),
+        ]);
+    }
+
+    public function preview(Request $request): JsonResponse
+    {
+        $data = $request->validate($this->financialRules());
+
+        $result = HadAlKifayahService::calculate([
+            'pendapatan_pemohon' => (float) ($data['pendapatan'] ?? 0),
+            'pendapatan_pasangan' => (float) ($data['pendapatan_pasangan'] ?? 0),
+            'pendapatan_lain' => (float) ($data['pendapatan_lain'] ?? 0),
+            'lokasi' => $data['lokasi'] ?? 'bandar',
+            'status_rumah' => $data['status_rumah'] ?? 'percuma',
+            'n_dewasa' => (int) ($data['n_isteri_suami'] ?? 0)
+                + (int) ($data['n_ibu_bapa'] ?? 0)
+                + (int) ($data['n_dewasa_tidak_bekerja'] ?? 0)
+                + (int) ($data['n_dewasa_bekerja_tanggung'] ?? 0),
+            'n_dewasa_bersekolah' => (int) ($data['n_ipt'] ?? 0),
+            'n_remaja_bersekolah' => (int) ($data['n_remaja'] ?? 0),
+            'n_kanak_bersekolah' => (int) ($data['n_kanak_rendah'] ?? 0)
+                + (int) ($data['n_kanak_tadika'] ?? 0),
+            'n_kanak_tidak_bersekolah' => (int) ($data['n_kanak_tidak_bersekolah'] ?? 0),
+            'n_kanak_bawah_5' => (int) ($data['n_kanak_bawah_5'] ?? 0),
+        ]);
+
+        return response()->json($result);
     }
 
     public function store(Request $request): RedirectResponse
@@ -66,7 +90,11 @@ class ProfilAsnafController extends Controller
     {
         $profil = ProfilAsnaf::where('ic', $ic)->firstOrFail();
 
-        return view('profilasnaf', ['profil' => $profil, 'mode' => 'edit']);
+        return view('profilasnaf', [
+            'profil' => $profil,
+            'mode' => 'edit',
+            'rates' => HadAlKifayahService::ratesMap(),
+        ]);
     }
 
     public function update(Request $request, string $ic): RedirectResponse
@@ -114,81 +142,6 @@ class ProfilAsnafController extends Controller
         return redirect()->route('viewprofile.index')->with('success', __('asnaf.flash.bulk_deleted', ['count' => $count]));
     }
 
-    public function requestDocuments(Request $request, string $ic): RedirectResponse
-    {
-        $request->validate([
-            'documents' => 'required|array|min:1',
-            'documents.*' => ['required', 'string', Rule::enum(DocumentType::class)],
-            'note' => 'nullable|string|max:1000',
-        ]);
-
-        $profil = ProfilAsnaf::where('ic', $ic)->firstOrFail();
-        $admin = auth('web')->user();
-
-        $profil->update([
-            'documents_requested_list' => $request->documents,
-            'documents_request_note' => $request->note,
-            'documents_requested_at' => now(),
-            'documents_requested_by' => $admin->id,
-        ]);
-
-        $portalUser = PortalUser::where('ic_no', $ic)->first();
-
-        if ($portalUser) {
-            $portalApp = Application::where('ic_no', $ic)->whereIn('status', ['submitted', 'under_review'])->latest('id')->first();
-
-            if ($portalApp) {
-                $portalApp->update([
-                    'status' => 'incomplete',
-                    'admin_remarks' => $request->note,
-                ]);
-            }
-
-            if ($portalUser->email) {
-                try {
-                    Mail::to($portalUser->email)->send(new AdditionalDocumentsRequestedMail(
-                        $profil,
-                        $request->documents,
-                        $request->note,
-                        $portalUser->language,
-                    ));
-                } catch (\Throwable $e) {
-                    Log::warning('Gagal menghantar emel dokumen tambahan.', [
-                        'portal_user_id' => $portalUser->id,
-                        'error' => $e->getMessage(),
-                    ]);
-                }
-            }
-
-            NotificationService::notifyUsers(
-                [$portalUser->id],
-                'documents_requested_user',
-                __('asnaf.notifications.documents_requested_title'),
-                __('asnaf.notifications.documents_requested_user_body'),
-                'fa-solid fa-file-circle-plus',
-                'warning',
-                route('user.applications.index'),
-            );
-        }
-
-        AuditLogger::additionalDocumentsRequested($admin, $profil, $request->documents, $request, $request->note);
-
-        NotificationService::notifyRoles(
-            ['admin', 'pegawai'],
-            'documents_requested',
-            __('asnaf.notifications.documents_requested_title'),
-            __('asnaf.notifications.documents_requested_roles_body', [
-                'name' => $profil->nama,
-                'count' => count($request->documents),
-            ]),
-            'fa-solid fa-file-circle-plus',
-            'warning',
-            route('viewprofile', $profil->ic)
-        );
-
-        return back()->with('success', __('asnaf.flash.documents_requested'));
-    }
-
     private function statusLabel(ProfilAsnaf $profil): string
     {
         $key = 'common.status.'.str_replace('-', '_', $profil->statusSlug());
@@ -210,6 +163,10 @@ class ProfilAsnafController extends Controller
             'telefon' => 'nullable|string|max:255',
             'alamat' => 'nullable|string',
             'pendapatan' => 'nullable|numeric|min:0',
+            'pendapatan_pasangan' => 'nullable|numeric|min:0',
+            'pendapatan_lain' => 'nullable|numeric|min:0',
+            'lokasi' => 'nullable|in:bandaraya,bandar,luar_bandar',
+            'status_rumah' => 'nullable|in:percuma,berbayar',
             'bilangan_tanggungan' => 'nullable|integer|min:0',
             'sewa' => 'nullable|numeric|min:0',
             'utiliti' => 'nullable|numeric|min:0',
@@ -221,6 +178,8 @@ class ProfilAsnafController extends Controller
             'n_remaja' => 'nullable|integer|min:0|max:20',
             'n_kanak_rendah' => 'nullable|integer|min:0|max:20',
             'n_kanak_tadika' => 'nullable|integer|min:0|max:20',
+            'n_kanak_tidak_bersekolah' => 'nullable|integer|min:0|max:20',
+            'n_kanak_bawah_5' => 'nullable|integer|min:0|max:20',
             'perumahan' => 'nullable|in:sendiri,sewa',
             'pengangkutan_input' => 'nullable|numeric|min:0',
             'perubatan_input' => 'nullable|numeric|min:0',
@@ -230,9 +189,12 @@ class ProfilAsnafController extends Controller
     private function withDefaults(array $data): array
     {
         $defaults = [
+            'pendapatan_pasangan' => 0, 'pendapatan_lain' => 0,
+            'lokasi' => 'bandar', 'status_rumah' => 'percuma',
             'n_isteri_suami' => 0, 'n_ibu_bapa' => 0,
             'n_dewasa_tidak_bekerja' => 0, 'n_dewasa_bekerja_tanggung' => 0,
             'n_ipt' => 0, 'n_remaja' => 0, 'n_kanak_rendah' => 0, 'n_kanak_tadika' => 0,
+            'n_kanak_tidak_bersekolah' => 0, 'n_kanak_bawah_5' => 0,
             'perumahan' => 'sendiri',
             'pengangkutan_input' => 0, 'perubatan_input' => 0,
         ];
@@ -241,5 +203,26 @@ class ProfilAsnafController extends Controller
         }
 
         return $data;
+    }
+
+    private function financialRules(): array
+    {
+        return [
+            'pendapatan' => 'nullable|numeric|min:0',
+            'pendapatan_pasangan' => 'nullable|numeric|min:0',
+            'pendapatan_lain' => 'nullable|numeric|min:0',
+            'lokasi' => 'nullable|in:bandaraya,bandar,luar_bandar',
+            'status_rumah' => 'nullable|in:percuma,berbayar',
+            'n_isteri_suami' => 'nullable|integer|min:0|max:20',
+            'n_ibu_bapa' => 'nullable|integer|min:0|max:20',
+            'n_dewasa_tidak_bekerja' => 'nullable|integer|min:0|max:20',
+            'n_dewasa_bekerja_tanggung' => 'nullable|integer|min:0|max:20',
+            'n_ipt' => 'nullable|integer|min:0|max:20',
+            'n_remaja' => 'nullable|integer|min:0|max:20',
+            'n_kanak_rendah' => 'nullable|integer|min:0|max:20',
+            'n_kanak_tadika' => 'nullable|integer|min:0|max:20',
+            'n_kanak_tidak_bersekolah' => 'nullable|integer|min:0|max:20',
+            'n_kanak_bawah_5' => 'nullable|integer|min:0|max:20',
+        ];
     }
 }

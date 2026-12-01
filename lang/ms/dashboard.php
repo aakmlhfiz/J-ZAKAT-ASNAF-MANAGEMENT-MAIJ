@@ -61,7 +61,7 @@ return [
         'register' => 'Daftar Pemohon',
         'register_desc' => 'Tambah profil baharu',
         'calculate' => 'Kira Had Kifayah',
-        'calculate_desc' => 'Kalkulator MAIDAM',
+        'calculate_desc' => 'Kalkulator MAIJ',
         'ai' => 'AI Assistant',
         'ai_desc' => 'Bertanya dengan AI',
         'import' => 'Import CSV',

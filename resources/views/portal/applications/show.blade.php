@@ -94,20 +94,6 @@
         <x-application-timeline :application="$application" />
     </x-app-card>
 
-    @php $documentsRequested = \App\Models\ProfilAsnaf::where('ic', $application->ic_no)->whereNotNull('documents_requested_at')->exists(); @endphp
-    @if(!empty($documentsRequested) && in_array($application->status, ['submitted', 'under_review']))
-        <div class="mb-5 p-4 rounded-[8px] bg-warning-soft/40 border border-warning/20 flex items-start gap-3">
-            <i class="fa-solid fa-triangle-exclamation text-warning mt-0.5"></i>
-            <div class="flex-1">
-                <p class="text-body font-semibold text-text">{{ __('applications.show.documents_requested_title') }}</p>
-                <p class="text-small text-secondary mt-0.5">{{ __('applications.show.documents_requested_desc') }}</p>
-                <a href="{{ route('user.documents.index') }}" class="btn btn-sm btn-primary mt-2">
-                    <i class="fa-solid fa-cloud-arrow-up text-[11px]"></i> {{ __('applications.show.upload_documents') }}
-                </a>
-            </div>
-        </div>
-    @endif
-
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <x-app-card class="p-5">
             <h3 class="text-h3 text-text mb-4 flex items-center gap-2">

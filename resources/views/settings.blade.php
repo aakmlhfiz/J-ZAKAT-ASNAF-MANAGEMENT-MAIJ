@@ -49,7 +49,7 @@
             <div class="flex-1 min-w-0">
                 <p class="text-eyebrow text-success">Konfigurasi</p>
                 <h2 class="text-h3 text-text mt-0.5">Had Kifayah</h2>
-                <p class="text-small text-secondary mt-1">Kadar MAIDAM mengikut kategori tanggungan.</p>
+                <p class="text-small text-secondary mt-1">Kadar MAIJ mengikut kategori tanggungan.</p>
             </div>
         </div>
         <x-app-button variant="primary" size="md" icon="fa-arrow-right" href="{{ route('hadkifayah.settings') }}">Buka Tetapan</x-app-button>

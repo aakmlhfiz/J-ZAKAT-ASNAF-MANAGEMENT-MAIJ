@@ -11,31 +11,37 @@ class HadKifayahSettingSeeder extends Seeder
     {
         $now = now();
 
-        $rows = [
-            ['kategori' => 'Ketua Keluarga', 'subkategori' => null,                                            'nilai' => 1316.00],
-            ['kategori' => 'Dewasa',          'subkategori' => 'Isteri / Suami',                                 'nilai' => 162.00],
-            ['kategori' => 'Dewasa',          'subkategori' => 'Ibu Bapa Tanggungan',                            'nilai' => 156.00],
-            ['kategori' => 'Dewasa',          'subkategori' => 'Dewasa Tidak Bekerja',                           'nilai' => 0.00],
-            ['kategori' => 'Dewasa',          'subkategori' => 'Dewasa Bekerja Tetapi Masih Ditanggung',         'nilai' => 0.00],
-            ['kategori' => 'IPT',             'subkategori' => null,                                            'nilai' => 600.00],
-            ['kategori' => 'Remaja',          'subkategori' => null,                                            'nilai' => 304.00],
-            ['kategori' => 'Kanak-Kanak',     'subkategori' => 'Sekolah Rendah',                                'nilai' => 254.00],
-            ['kategori' => 'Kanak-Kanak',     'subkategori' => 'Tadika',                                        'nilai' => 185.00],
-            ['kategori' => 'Rumah Sewa',      'subkategori' => null,                                            'nilai' => 0.00],
-            ['kategori' => 'Utiliti',         'subkategori' => null,                                            'nilai' => 0.00],
-            ['kategori' => 'Pengangkutan',    'subkategori' => null,                                            'nilai' => 0.00],
-            ['kategori' => 'Perubatan',       'subkategori' => null,                                            'nilai' => 0.00],
+        $categories = [
+            'Ketua Keluarga',
+            'Dewasa',
+            'Dewasa Bersekolah',
+            'Remaja Bersekolah',
+            'Kanak-Kanak Bersekolah',
+            'Kanak-Kanak Tidak Bersekolah',
+            'Kanak-Kanak Bawah 5',
         ];
+        $locations = ['bandaraya', 'bandar', 'luar_bandar'];
+        $houseStatuses = ['percuma', 'berbayar'];
 
-        foreach ($rows as $row) {
-            DB::table('had_kifayah_settings')->updateOrInsert(
-                ['kategori' => $row['kategori'], 'subkategori' => $row['subkategori']],
-                array_merge($row, [
-                    'status' => 'active',
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ])
-            );
+        foreach ($categories as $category) {
+            foreach ($locations as $location) {
+                foreach ($houseStatuses as $houseStatus) {
+                    DB::table('had_kifayah_settings')->updateOrInsert(
+                        [
+                            'kategori' => $category,
+                            'lokasi' => $location,
+                            'status_rumah' => $houseStatus,
+                        ],
+                        [
+                            'subkategori' => null,
+                            'nilai' => 0,
+                            'status' => 'active',
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]
+                    );
+                }
+            }
         }
     }
 }

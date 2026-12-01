@@ -165,7 +165,7 @@ return [
             'transport_description' => 'Kos pengangkutan bulanan (RM).',
             'medical_description' => 'Kos perubatan bulanan (RM).',
             'missing_input' => 'Sila berikan sekurang-kurangnya pendapatan atau maklumat isi rumah untuk pengiraan Had Kifayah.',
-            'reply' => "Pengiraan Had Al-Kifayah (MAIDAM):\n\n**:formula**\n\nStatus: **:status** (keyakinan AI: :confidence%)",
+            'reply' => "Pengiraan Had Al-Kifayah (MAIJ):\n\n**:formula**\n\nStatus: **:status** (keyakinan AI: :confidence%)",
         ],
     ],
 
@@ -300,7 +300,7 @@ return [
             'Emergency' => 'Kecemasan',
         ],
         'documents_reply' => "Dokumen yang lazimnya diperlukan:\n\n• Salinan Kad Pengenalan pemohon dan ahli isi rumah\n• Slip gaji atau penyata pendapatan terkini\n• Bil utiliti atau bukti komitmen bulanan\n• Dokumen sokongan mengikut jenis bantuan (contoh: laporan perubatan untuk bantuan perubatan)\n\nSila muat naik dokumen yang jelas dan sah. :guardrail",
-        'how_to_submit_reply' => "Untuk menghantar permohonan:\n\n1. Klik \"Mohon Bantuan\" pada dashboard\n2. Pilih jenis bantuan dan lengkapkan borang\n3. Muat naik dokumen sokongan\n4. Simpan sebagai draf atau hantar terus untuk semakan\n\nAnda juga boleh mengimbas Borang Bantuan MAIJ yang telah diisi melalui menu \"Permohonan Bantuan\".",
+        'how_to_submit_reply' => "Untuk menghantar permohonan:\n\n1. Klik \"Mohon Bantuan\" pada dashboard\n2. Pilih jenis bantuan dan lengkapkan borang\n3. Muat naik dokumen sokongan\n4. Simpan sebagai draf atau hantar terus untuk semakan\n\nAnda juga boleh memuat turun Borang Bantuan MAIJ melalui halaman \"Permohonan\" untuk diisi dan dihantar kepada MAIJ.",
         'no_applications' => 'Anda belum mempunyai sebarang permohonan. Klik "Mohon Bantuan" untuk memulakan permohonan pertama anda.',
         'status_intro' => 'Berikut ringkasan permohonan anda:',
         'status_line' => '• :no — :status',

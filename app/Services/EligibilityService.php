@@ -12,7 +12,7 @@ class EligibilityService
 
     /**
      * Legacy signature — preserved for any external caller (e.g. chat tool).
-     * Delegates to the MAIDAM-style engine. Tanggungan is approximated
+     * Delegates to the MAIJ-style engine. Tanggungan is approximated
      * as `n_remaja`; the other per-kategori counts are 0.
      *
      * @return array{had_kifayah: float, status_kelayakan: string, ai_score: float}
@@ -47,7 +47,7 @@ class EligibilityService
 
     /**
      * Apply the calculation to a ProfilAsnaf model. Delegates to the
-     * MAIDAM-style engine; uses every per-kategori field on the model.
+     * MAIJ-style engine; uses every per-kategori field on the model.
      */
     public static function apply(ProfilAsnaf $p): ProfilAsnaf
     {

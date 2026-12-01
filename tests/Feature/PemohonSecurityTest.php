@@ -2,13 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Mail\AdditionalDocumentsRequestedMail;
 use App\Mail\ApplicationApprovedMail;
 use App\Mail\ApplicationReceivedMail;
 use App\Mail\ResetPasswordMail;
 use App\Models\Admin;
 use App\Models\Application;
-use App\Models\DocumentImport;
 use App\Models\PortalUser;
 use App\Models\ProfilAsnaf;
 use App\Services\ApprovalService;
@@ -105,23 +103,6 @@ class PemohonSecurityTest extends TestCase
             ->assertSessionHasErrors(['code' => 'Terlalu banyak percubaan. Sila log masuk semula.']);
     }
 
-    // ---- S6: scan-commit ownership ----
-
-    private function makeBorangImport(PortalUser $user, string $ic, string $status = 'extracted'): DocumentImport
-    {
-        return DocumentImport::create([
-            'portal_user_id' => $user->id,
-            'original_filename' => 'borang.pdf',
-            'stored_path' => 'ocr/test.pdf',
-            'mime_type' => 'application/pdf',
-            'file_size' => 1000,
-            'file_hash' => sha1('test-'.$user->id.'-'.$ic),
-            'document_type' => 'borang_bantuan_maij',
-            'status' => $status,
-            'progress' => 100,
-        ]);
-    }
-
     private function makeApplication(PortalUser $user, string $ic, string $status = 'submitted'): Application
     {
         return Application::create([
@@ -135,57 +116,6 @@ class PemohonSecurityTest extends TestCase
             'status' => $status,
             'submitted_at' => now(),
         ]);
-    }
-
-    private function commitData(string $ic): array
-    {
-        return [
-            'full_name' => 'Ali Bin Abu',
-            'ic_no' => $ic,
-            'phone' => '0123456789',
-            'email' => 'ali@test.com',
-            'household_count' => 2,
-            'monthly_income' => 1200,
-            'confirm' => '1',
-        ];
-    }
-
-    public function test_scan_commit_rejects_ic_mismatching_account(): void
-    {
-        $user = PortalUser::factory()->create(['ic_no' => '111111111111']);
-        $import = $this->makeBorangImport($user, '111111111111');
-
-        $response = $this->actingAs($user, 'portal')
-            ->post("/user/applications/scan/{$import->id}/commit", $this->commitData('222222222222'));
-
-        $response->assertSessionHas('error');
-        $this->assertDatabaseMissing('applications', ['ic_no' => '222222222222']);
-    }
-
-    public function test_scan_commit_rejects_ic_used_by_another_applicant(): void
-    {
-        $user = PortalUser::factory()->create(['ic_no' => null]);
-        ProfilAsnaf::create(['nama' => 'Lain Orang', 'ic' => '333333333333', 'hubungan' => 'Ketua Keluarga']);
-
-        $import = $this->makeBorangImport($user, '333333333333');
-
-        $response = $this->actingAs($user, 'portal')
-            ->post("/user/applications/scan/{$import->id}/commit", $this->commitData('333333333333'));
-
-        $response->assertSessionHas('error');
-        $this->assertDatabaseMissing('applications', ['ic_no' => '333333333333']);
-    }
-
-    public function test_scan_commit_rejects_short_ic(): void
-    {
-        $user = PortalUser::factory()->create(['ic_no' => null]);
-        $import = $this->makeBorangImport($user, '123456');
-
-        $response = $this->actingAs($user, 'portal')
-            ->post("/user/applications/scan/{$import->id}/commit", $this->commitData('123456'));
-
-        $response->assertSessionHas('error');
-        $this->assertDatabaseMissing('applications', ['ic_no' => '123456']);
     }
 
     // ---- B1: portal reset link ----
@@ -277,40 +207,6 @@ class PemohonSecurityTest extends TestCase
     }
 
     // ---- B5: status wiring ----
-
-    public function test_request_documents_marks_application_incomplete(): void
-    {
-        Mail::fake();
-
-        $admin = Admin::factory()->create();
-        $this->actingAs($admin, 'web');
-
-        $portalUser = PortalUser::factory()->create(['ic_no' => '900101011234', 'email' => 'applicant-b@test.com']);
-
-        $this->makeApplication($portalUser, '900101011234');
-
-        ProfilAsnaf::create(['nama' => 'Ali Bin Abu', 'ic' => '900101011234', 'hubungan' => 'Ketua Keluarga']);
-
-        $response = $this->post('/app/profilasnaf/900101011234/request-documents', [
-            'documents' => ['ic', 'salary_slip'],
-            'note' => 'Sila hantar dokumen sokongan.',
-        ]);
-
-        $response->assertSessionHas('success');
-
-        $this->assertDatabaseHas('applications', [
-            'ic_no' => '900101011234',
-            'status' => 'incomplete',
-            'admin_remarks' => 'Sila hantar dokumen sokongan.',
-        ]);
-
-        $this->assertDatabaseHas('notifications', [
-            'user_id' => $portalUser->id,
-            'type' => 'documents_requested_user',
-        ]);
-
-        Mail::assertSent(AdditionalDocumentsRequestedMail::class);
-    }
 
     public function test_admin_view_marks_submitted_application_under_review(): void
     {

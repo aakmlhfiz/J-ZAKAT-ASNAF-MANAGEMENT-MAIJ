@@ -12,6 +12,8 @@ class HadKifayahSetting extends Model
     protected $fillable = [
         'kategori',
         'subkategori',
+        'lokasi',
+        'status_rumah',
         'nilai',
         'status',
     ];

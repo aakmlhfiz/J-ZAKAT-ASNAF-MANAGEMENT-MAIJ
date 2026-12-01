@@ -13,7 +13,7 @@ class HadKifayahSettingController extends Controller
 {
     public function index(): View
     {
-        $settings = HadKifayahSetting::orderBy('kategori')->orderBy('id')->get();
+        $settings = HadKifayahSetting::orderBy('kategori')->orderBy('lokasi')->orderBy('status_rumah')->get();
         $grouped = $settings->groupBy('kategori');
 
         return view('hadkifayah-settings', [
@@ -72,16 +72,6 @@ class HadKifayahSettingController extends Controller
      */
     private function kategoriOrder(): array
     {
-        return [
-            'Ketua Keluarga',
-            'Dewasa',
-            'IPT',
-            'Remaja',
-            'Kanak-Kanak',
-            'Rumah Sewa',
-            'Utiliti',
-            'Pengangkutan',
-            'Perubatan',
-        ];
+        return HadAlKifayahService::categories();
     }
 }

@@ -5,9 +5,9 @@ Sistem pengurusan kelayakan asnaf pintar untuk **Majlis Agama Islam Johor (MAIJ)
 ## Ciri-ciri Utama
 
 - **Profil Asnaf** — Pengurusan CRUD pemohon, carian, penapisan, dan padam pukal
-- **Had Kifayah** — Kalkulator MAIDAM-style dengan kadar boleh konfigurasikan setiap kategori
+- **Had Kifayah** - Kalkulator berstruktur MAIJ dengan kadar boleh konfigurasikan mengikut lokasi dan status rumah
 - **Penilaian AI** - Pembantu AI dengan Groq (function calling) dan fallback Mock; OpenAI, Gemini dan Ollama masih stub
-- **Import PDF/OCR** — Ekstrak data dari dokumen IC dan slip gaji menggunakan Tesseract/pdfparser
+- **Borang Bantuan MAIJ** — Muat turun borang kosong melalui portal pemohon
 - **Surat Kelulusan** — Jana PDF kelulusan/penolakan dan hantar emel automatik
 - **Audit Log** — Log masuk, log aktiviti, log keselamatan dengan 3-tier audit
 - **Audit Kewangan** — Ledger transaksi bantuan + jejak audit kewangan
@@ -26,14 +26,12 @@ Sistem pengurusan kelayakan asnaf pintar untuk **Majlis Agama Islam Johor (MAIJ)
 | **Real-time** | Laravel Reverb + Pusher protocol |
 | **PDF** | barryvdh/laravel-dompdf |
 | **Excel** | maatwebsite/excel |
-| **OCR** | tesseract_ocr + smalot/pdfparser |
 
 ## Prasyarat
 
-- PHP 8.3+ dengan extensions: `pdo_sqlite` atau `pdo_mysql`, `mbstring`, `gd`, `imagick`
+- PHP 8.3+ dengan extensions: `pdo_sqlite` atau `pdo_mysql`, `mbstring`, `gd`
 - Composer 2.x
 - Node.js 20+ dan npm
-- (Pilihan) [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) untuk import PDF/imej
 
 ## Pemasangan
 
@@ -110,7 +108,6 @@ php artisan pail
 | `REVERB_APP_ID`/`KEY`/`SECRET` | Kredensial Reverb | dijana automatik |
 | `AI_PROVIDER` | `mock` / `groq` / `openai` / `gemini` / `ollama` | `mock` |
 | `AI_GROQ_API_KEY` | API key Groq untuk pembantu AI | - |
-| `OCR_DRIVER` | `tesseract` / `pdfparser` / `hybrid` | `hybrid` |
 | `MAIL_MAILER` | `smtp` / `log` / `array` | `smtp` |
 | `FIREBASE_*` | Kredensial Firebase Auth | — |
 
@@ -159,9 +156,8 @@ Kedua-dua `admin` dan `user` connection adalah alias kepada pangkalan data yang 
 
 ### Service Layer
 Logik perniagaan terkapsul dalam `app/Services/`:
-- `HadAlKifayahService` — Pengiraan Had Kifayah MAIDAM-style
+- `HadAlKifayahService` - Pengiraan Had Kifayah berstruktur MAIJ
 - `ApprovalService` — Jana surat kelulusan/penolakan
-- `OcrService` — Orkestrasi OCR dengan fallback berbilang pemandu
 - `AiService` - Dispatcher untuk Groq/OpenAI/Gemini/Ollama/Mock
 - `TwoFactorService` — TOTP generation & verification
 - `NotificationService` — Notifikasi role-scoped & user-specific
@@ -200,11 +196,7 @@ tests/
 php artisan test
 ```
 
-Cakupan semasa:
-- `HadAlKifayahService::calculate()` — 6 ujian
-- `TwoFactorService` — 6 ujian (secret generation, TOTP verification)
-- `LoginTest` — 7 ujian (auth, 2FA challenge, logout)
-- `ApprovalTest` — 3 ujian (approve/reject, PDF generation)
+Cakupan semasa merangkumi ujian unit Had Kifayah, 2FA dan peringatan gaji, serta ujian feature untuk pengesahan, portal pemohon, kelulusan, laporan dan audit. Jalankan arahan di atas untuk keputusan terkini.
 
 ## Lesen
 

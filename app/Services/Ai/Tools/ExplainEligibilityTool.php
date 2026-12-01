@@ -42,7 +42,8 @@ class ExplainEligibilityTool extends AbstractTool
         $totalKandungan = (int) $p->n_isteri_suami + (int) $p->n_ibu_bapa
             + (int) $p->n_dewasa_tidak_bekerja + (int) $p->n_dewasa_bekerja_tanggung
             + (int) $p->n_ipt + (int) $p->n_remaja
-            + (int) $p->n_kanak_rendah + (int) $p->n_kanak_tadika;
+            + (int) $p->n_kanak_rendah + (int) $p->n_kanak_tadika
+            + (int) ($p->n_kanak_tidak_bersekolah ?? 0) + (int) ($p->n_kanak_bawah_5 ?? 0);
         $totalPerbelanjaan = (float) $p->utiliti + (float) $p->pengangkutan_input + (float) $p->perubatan_input;
 
         $items = [];
@@ -70,7 +71,7 @@ class ExplainEligibilityTool extends AbstractTool
         } else {
             $items[] = __('ai.tools.explain_eligibility.no_expenses');
         }
-        if ($p->perumahan === 'sewa') {
+        if ($p->perumahan === 'sewa' || $p->status_rumah === 'berbayar') {
             $items[] = __('ai.tools.explain_eligibility.rental');
         }
 

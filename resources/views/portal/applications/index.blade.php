@@ -54,10 +54,10 @@
             <x-app-button
                 variant="outline"
                 size="md"
-                icon="fa-file-contract"
-                :href="route('user.applications.scan.index')"
+                icon="fa-download"
+                :href="route('user.forms.borang-bantuan')"
             >
-                {{ __('applications.index.scan_form') }}
+                {{ __('forms.borang_bantuan.download') }}
             </x-app-button>
             <x-app-button
                 variant="primary"

@@ -49,7 +49,7 @@ class ApplicationController extends Controller
     {
         $user = auth('portal')->user();
 
-        $maxSize = (int) config('ocr.max_file_size_kb', 10240);
+        $maxSize = (int) config('portal.max_upload_kb', 10240);
 
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],

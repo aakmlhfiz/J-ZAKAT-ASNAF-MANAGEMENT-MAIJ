@@ -17,6 +17,7 @@ return [
         'recommendation' => [
             'eligible' => 'The applicant is recommended as eligible to receive zakat assistance.',
             'not_eligible' => 'Income exceeds the Had Kifayah line. The applicant is not yet eligible at this time.',
+            'rates_missing' => 'MAIJ rates are not configured. Please set the rates in Had Kifayah Settings.',
         ],
 
         'reasoning' => [
@@ -28,6 +29,7 @@ return [
             'gap_small' => '○ Small needs gap (-:gap)',
             'expenses_recorded' => '✓ Fixed expenses recorded (RM :amount)',
             'expenses_none' => '○ No fixed expenses recorded',
+            'rates_missing' => '○ MAIJ rates are not configured — a decision cannot be made yet.',
         ],
 
         'breakdown' => [

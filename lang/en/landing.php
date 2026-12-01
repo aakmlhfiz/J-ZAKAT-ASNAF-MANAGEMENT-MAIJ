@@ -52,11 +52,11 @@ return [
         ],
         'kifayah' => [
             'title' => 'Had Kifayah Calculation',
-            'desc' => 'Had Al-Kifayah calculation using the MAIDAM methodology with a complete category breakdown.',
+            'desc' => 'Had Al-Kifayah calculation using the MAIJ methodology with a complete category breakdown.',
         ],
         'application' => [
             'title' => 'Online Applications',
-            'desc' => 'Submit zakat assistance applications online, including scans of the MAIJ Assistance Form.',
+            'desc' => 'Submit zakat assistance applications online and download the MAIJ Assistance Form.',
         ],
         'tracking' => [
             'title' => 'Application Tracking',
@@ -89,7 +89,7 @@ return [
             ],
             'complete' => [
                 'title' => 'Complete the application',
-                'desc' => 'Fill in the online application form or scan a completed MAIJ Assistance Form.',
+                'desc' => 'Fill in the online application form or download the MAIJ Assistance Form to complete.',
             ],
             'review' => [
                 'title' => 'Review & verification',

@@ -52,11 +52,11 @@ return [
         ],
         'kifayah' => [
             'title' => 'Kiraan Had Kifayah',
-            'desc' => 'Pengiraan Had Al-Kifayah mengikut metodologi MAIDAM dengan pecahan kategori lengkap.',
+            'desc' => 'Pengiraan Had Al-Kifayah mengikut metodologi MAIJ dengan pecahan kategori lengkap.',
         ],
         'application' => [
             'title' => 'Permohonan Online',
-            'desc' => 'Hantar permohonan bantuan zakat dalam talian, termasuk imbasan Borang Bantuan MAIJ.',
+            'desc' => 'Hantar permohonan bantuan zakat dalam talian dan muat turun Borang Bantuan MAIJ.',
         ],
         'tracking' => [
             'title' => 'Penjejakan Permohonan',
@@ -89,7 +89,7 @@ return [
             ],
             'complete' => [
                 'title' => 'Lengkapkan permohonan',
-                'desc' => 'Isi borang permohonan dalam talian atau imbas Borang Bantuan MAIJ yang telah lengkap diisi.',
+                'desc' => 'Isi borang permohonan dalam talian atau muat turun Borang Bantuan MAIJ untuk diisi.',
             ],
             'review' => [
                 'title' => 'Semakan & pengesahan',

@@ -6,7 +6,8 @@
 @section('content')
     @php
         $categoryLabels = __('hadkifayah.categories');
-        $subcategoryLabels = __('hadkifayah.subcategories');
+        $locationLabels = __('hadkifayah.locations');
+        $houseStatusLabels = __('hadkifayah.house_statuses');
     @endphp
 
     @if (session('success'))
@@ -19,6 +20,11 @@
     @endif
 
     <x-page-header :title="__('hadkifayah.settings.title')" :subtitle="__('hadkifayah.settings.subtitle')" :eyebrow="__('hadkifayah.settings.eyebrow')" icon="fa-sliders" />
+
+    <div class="mb-5 p-4 rounded-[10px] border border-warning/25 bg-warning-soft/40 flex items-start gap-3">
+        <i class="fa-solid fa-triangle-exclamation text-warning mt-0.5"></i>
+        <p class="text-small text-text">{{ __('hadkifayah.settings.zero_warning') }}</p>
+    </div>
 
     <form method="POST" action="{{ route('hadkifayah.settings.update') }}">
         @csrf
@@ -44,7 +50,8 @@
                             <table class="app-table is-compact">
                                 <thead>
                                     <tr>
-                                        <th>{{ __('hadkifayah.settings.subcategory') }}</th>
+                                        <th>{{ __('hadkifayah.settings.location') }}</th>
+                                        <th>{{ __('hadkifayah.settings.house_status') }}</th>
                                         <th class="text-right">{{ __('hadkifayah.settings.value') }}</th>
                                         <th class="text-center">{{ __('hadkifayah.settings.status') }}</th>
                                     </tr>
@@ -53,7 +60,10 @@
                                     @foreach ($rows as $row)
                                         <tr>
                                             <td>
-                                                <span class="text-body text-text font-medium">{{ $subcategoryLabels[$row->subkategori] ?? ($row->subkategori ?? '—') }}</span>
+                                                <span class="text-body text-text font-medium">{{ $locationLabels[$row->lokasi] ?? $row->lokasi }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="text-body text-text">{{ $houseStatusLabels[$row->status_rumah] ?? $row->status_rumah }}</span>
                                             </td>
                                             <td class="text-right">
                                                 <div class="inline-flex items-center gap-2 justify-end">

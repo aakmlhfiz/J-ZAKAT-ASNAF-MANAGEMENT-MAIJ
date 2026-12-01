@@ -61,7 +61,7 @@ return [
         'register' => 'Register Applicant',
         'register_desc' => 'Add a new profile',
         'calculate' => 'Calculate Had Kifayah',
-        'calculate_desc' => 'MAIDAM calculator',
+        'calculate_desc' => 'MAIJ calculator',
         'ai' => 'AI Assistant',
         'ai_desc' => 'Ask the AI',
         'import' => 'Import CSV',

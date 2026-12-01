@@ -14,12 +14,12 @@
         Penilaian Asnaf<br><span class="text-primary">yang lebih pantas</span><br>untuk MAIJ.
     </h1>
     <p class="text-body text-secondary mt-5 max-w-md leading-relaxed">
-        Sistem digital untuk menguruskan permohonan bantuan zakat dengan metodologi MAIDAM dan analisis kelayakan yang menyeluruh.
+        Sistem digital untuk menguruskan permohonan bantuan zakat dengan metodologi MAIJ dan analisis kelayakan yang menyeluruh.
     </p>
 
     <ul class="mt-8 space-y-3 text-body text-text w-full max-w-md">
         <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-success-soft text-success flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[11px]"></i></span>Penilaian kelayakan &amp; skor keyakinan</li>
-        <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-success-soft text-success flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[11px]"></i></span>Pengiraan Had Kifayah MAIDAM</li>
+        <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-success-soft text-success flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[11px]"></i></span>Pengiraan Had Kifayah MAIJ</li>
         <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-success-soft text-success flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[11px]"></i></span>Pengurusan pemohon menyeluruh</li>
         <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-success-soft text-success flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[11px]"></i></span>Analitik &amp; laporan masa nyata</li>
     </ul>

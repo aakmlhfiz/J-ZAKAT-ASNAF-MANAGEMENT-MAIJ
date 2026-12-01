@@ -13,23 +13,18 @@ use App\Http\Controllers\Auth\PortalNewPasswordController;
 use App\Http\Controllers\Auth\PortalPasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DocumentImportController;
-use App\Http\Controllers\DocumentImportStatusController;
 use App\Http\Controllers\HadKifayahController;
 use App\Http\Controllers\HadKifayahSettingController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\HouseholdController;
-use App\Http\Controllers\ImportDataController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MoneyAuditController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\OcrManagementController;
 use App\Http\Controllers\Portal\AiController as PortalAiController;
 use App\Http\Controllers\Portal\ApplicationController as PortalApplicationController;
 use App\Http\Controllers\Portal\AuthController as PortalAuthController;
-use App\Http\Controllers\Portal\BantuanScanController as PortalBantuanScanController;
 use App\Http\Controllers\Portal\DashboardController as PortalDashboardController;
-use App\Http\Controllers\Portal\DocumentController as PortalDocumentController;
+use App\Http\Controllers\Portal\FormController as PortalFormController;
 use App\Http\Controllers\Portal\HadKifayahController as PortalHadKifayahController;
 use App\Http\Controllers\Portal\HouseholdController as PortalHouseholdController;
 use App\Http\Controllers\Portal\LetterController as PortalLetterController;
@@ -126,6 +121,7 @@ Route::middleware(['auth:web'])->prefix('app')->group(function () {
 
     Route::get('/profilasnaf', [ProfilAsnafController::class, 'index'])->name('profilasnaf');
     Route::post('/profil-asnaf', [ProfilAsnafController::class, 'store'])->name('profil-asnaf.store');
+    Route::post('/profilasnaf/preview', [ProfilAsnafController::class, 'preview'])->name('profilasnaf.preview');
 
     Route::get('/profilasnaf/{ic}/edit', [ProfilAsnafController::class, 'edit'])->name('profilasnaf.edit');
     Route::put('/profilasnaf/{ic}', [ProfilAsnafController::class, 'update'])->name('profilasnaf.update');
@@ -147,32 +143,6 @@ Route::middleware(['auth:web'])->prefix('app')->group(function () {
     Route::post('/viewprofile/{ic}/approve', [ViewProfileController::class, 'approve'])->name('viewprofile.approve');
     Route::post('/viewprofile/{ic}/reject', [ViewProfileController::class, 'reject'])->name('viewprofile.reject');
     Route::get('/viewprofile/{ic}/letter', [ViewProfileController::class, 'downloadLetter'])->name('viewprofile.letter');
-
-    Route::get('/import-data', [ImportDataController::class, 'index'])->name('import-data');
-
-    Route::get('/import-pdf', [DocumentImportController::class, 'index'])->name('import-pdf.index');
-    Route::get('/import-pdf/template', [DocumentImportController::class, 'template'])->name('import-pdf.template');
-    Route::post('/import-pdf/upload', [DocumentImportController::class, 'upload'])->middleware('throttle:pdf-upload')->name('import-pdf.upload');
-    Route::get('/import-pdf/status/{id}', [DocumentImportStatusController::class, 'show'])->name('import-pdf.status');
-    Route::get('/import-pdf/preflight', [DocumentImportController::class, 'preflight'])->name('import-pdf.preflight');
-    Route::get('/import-pdf/review/{id}', [DocumentImportController::class, 'review'])->name('import-pdf.review');
-    Route::post('/import-pdf/reprocess/{id}', [DocumentImportController::class, 'reprocess'])->name('import-pdf.reprocess');
-    Route::get('/import-pdf/preview/{id}', [DocumentImportController::class, 'preview'])->name('import-pdf.preview');
-    Route::post('/import-pdf/validate/{id}', [DocumentImportController::class, 'validate'])->name('import-pdf.validate');
-    Route::get('/api/household/lookup', [DocumentImportController::class, 'householdLookup'])->name('api.household.lookup');
-    Route::post('/import-pdf/commit/{id}', [DocumentImportController::class, 'commit'])->name('import-pdf.commit');
-    Route::get('/import-pdf/history', [DocumentImportController::class, 'history'])->name('import-pdf.history');
-    Route::get('/import-pdf/{id}', [DocumentImportController::class, 'show'])->name('import-pdf.show');
-    Route::get('/import-pdf/{id}/file', [DocumentImportController::class, 'file'])->name('import-pdf.file');
-    Route::delete('/import-pdf/{id}', [DocumentImportController::class, 'destroy'])->name('import-pdf.destroy');
-
-    Route::get('/ocr', [OcrManagementController::class, 'index'])->name('ocr.index');
-    Route::get('/ocr/{id}', [OcrManagementController::class, 'show'])->name('ocr.show');
-    Route::get('/ocr/{id}/page/{page}', [OcrManagementController::class, 'page'])->name('ocr.page');
-    Route::get('/ocr/{id}/file', [OcrManagementController::class, 'file'])->name('ocr.file');
-    Route::post('/ocr/{id}/verify', [OcrManagementController::class, 'verify'])->name('ocr.verify');
-    Route::post('/ocr/{id}/reject', [OcrManagementController::class, 'reject'])->name('ocr.reject');
-    Route::post('/ocr/{id}/reprocess', [OcrManagementController::class, 'reprocess'])->name('ocr.reprocess');
 
     Route::get('/hadkifayah', [HadKifayahController::class, 'index'])->name('hadkifayah');
     Route::post('/hadkifayah/preview', [HadKifayahController::class, 'preview'])->name('hadkifayah.preview');
@@ -207,9 +177,6 @@ Route::middleware(['auth:web'])->prefix('app')->group(function () {
     Route::post('/admin-invitations/{invitation}/deactivate', [AdminInvitationController::class, 'deactivate'])->name('admin.invitations.deactivate');
     Route::post('/admin-invitations/{invitation}/reactivate', [AdminInvitationController::class, 'reactivate'])->name('admin.invitations.reactivate');
 
-    Route::post('/profilasnaf/{ic}/request-documents', [ProfilAsnafController::class, 'requestDocuments'])
-        ->name('profilasnaf.request-documents');
-
     Route::middleware('super.admin')->prefix('admin')->group(function () {
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('admin.audit-logs.index');
         Route::get('/audit-logs/export', [AuditLogController::class, 'export'])->name('admin.audit-logs.export');
@@ -233,12 +200,7 @@ Route::middleware(['auth:portal', 'portal.active'])->prefix('user')->name('user.
     Route::get('/applications/create', [PortalApplicationController::class, 'create'])->name('applications.create');
     Route::post('/applications', [PortalApplicationController::class, 'store'])->name('applications.store');
 
-    Route::get('/applications/scan', [PortalBantuanScanController::class, 'index'])->name('applications.scan.index');
-    Route::post('/applications/scan', [PortalBantuanScanController::class, 'upload'])->middleware('throttle:pdf-upload')->name('applications.scan.upload');
-    Route::get('/applications/scan/{id}', [PortalBantuanScanController::class, 'preview'])->name('applications.scan.preview');
-    Route::get('/applications/scan/{id}/status', [PortalBantuanScanController::class, 'status'])->name('applications.scan.status');
-    Route::post('/applications/scan/{id}/reprocess', [PortalBantuanScanController::class, 'reprocess'])->name('applications.scan.reprocess');
-    Route::post('/applications/scan/{id}/commit', [PortalBantuanScanController::class, 'commit'])->name('applications.scan.commit');
+    Route::get('/forms/borang-bantuan', [PortalFormController::class, 'borangBantuan'])->name('forms.borang-bantuan');
 
     Route::get('/applications/status', [PortalApplicationController::class, 'status'])->name('applications.status');
     Route::get('/applications/{id}', [PortalApplicationController::class, 'show'])->name('applications.show');
@@ -249,16 +211,6 @@ Route::middleware(['auth:portal', 'portal.active'])->prefix('user')->name('user.
     Route::get('/household', [PortalHouseholdController::class, 'show'])->name('household');
     Route::get('/household/assistance', [PortalHouseholdController::class, 'assistance'])->name('household.assistance');
     Route::get('/household/finance', [PortalHouseholdController::class, 'finance'])->name('household.finance');
-
-    Route::get('/documents', [PortalDocumentController::class, 'index'])->name('documents.index');
-    Route::post('/documents', [PortalDocumentController::class, 'store'])->name('documents.store');
-    Route::get('/documents/{id}/review', [PortalDocumentController::class, 'review'])->name('documents.review');
-    Route::post('/documents/{id}/verify', [PortalDocumentController::class, 'verify'])->name('documents.verify');
-    Route::get('/documents/{id}/status', [PortalDocumentController::class, 'status'])->name('documents.status');
-    Route::get('/documents/{id}/page/{page}', [PortalDocumentController::class, 'page'])->name('documents.page');
-    Route::post('/documents/{id}/replace', [PortalDocumentController::class, 'replace'])->name('documents.replace');
-    Route::get('/documents/{id}/download', [PortalDocumentController::class, 'download'])->name('documents.download');
-    Route::post('/documents/{id}/reprocess', [PortalDocumentController::class, 'reprocess'])->name('documents.reprocess');
 
     Route::get('/letters', [PortalLetterController::class, 'index'])->name('letters.index');
 
@@ -273,7 +225,6 @@ Route::redirect('/dashboard', '/app/dashboard');
 Route::redirect('/profilasnaf', '/app/profilasnaf');
 Route::redirect('/profil-asnaf', '/app/profilasnaf');
 Route::redirect('/history', '/app/history');
-Route::redirect('/import-pdf', '/app/import-data');
 Route::redirect('/hadkifayah', '/app/hadkifayah');
 Route::redirect('/settings', '/app/settings');
 Route::redirect('/ai-assessment', '/app/ai-assessment');
