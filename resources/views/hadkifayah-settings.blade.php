@@ -19,6 +19,15 @@
         </div>
     @endif
 
+    @if (session('error'))
+        <div class="mb-6 p-4 surface flex items-center gap-3 animate-fade-in" style="background-color: var(--color-danger-soft);">
+            <div class="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style="background-color: rgba(255, 59, 48, 0.15); color: var(--color-danger);">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <p class="text-body text-text font-medium flex-1">{{ session('error') }}</p>
+        </div>
+    @endif
+
     <x-page-header :title="__('hadkifayah.settings.title')" :subtitle="__('hadkifayah.settings.subtitle')" :eyebrow="__('hadkifayah.settings.eyebrow')" icon="fa-sliders" />
 
     <div class="mb-5 p-4 rounded-[10px] border border-warning/25 bg-warning-soft/40 flex items-start gap-3">
@@ -33,6 +42,58 @@
                 'name' => $lastUpdated->updatedBy?->name ?? '—',
                 'time' => $lastUpdated->updated_at?->locale(app()->getLocale())->translatedFormat('d M Y, h:i A') ?? '—',
             ]) }}
+        </div>
+    @endif
+
+    @if(is_array($recalculateProgress))
+        @php
+            $progressStatus = $recalculateProgress['status'] ?? 'queued';
+            $progressTotal = max(1, (int) ($recalculateProgress['total'] ?? 0));
+            $progressProcessed = (int) ($recalculateProgress['processed'] ?? 0);
+            $progressPercent = min(100, (int) round(($progressProcessed / $progressTotal) * 100));
+            $progressTone = match ($progressStatus) {
+                'completed' => 'success',
+                'failed' => 'danger',
+                'running' => 'primary',
+                default => 'warning',
+            };
+            $progressClasses = match ($progressStatus) {
+                'completed' => ['border' => 'border-success/25', 'bg' => 'bg-success-soft/40', 'text' => 'text-success', 'bar' => 'bg-success'],
+                'failed' => ['border' => 'border-danger/25', 'bg' => 'bg-danger-soft/40', 'text' => 'text-danger', 'bar' => 'bg-danger'],
+                'running' => ['border' => 'border-primary/25', 'bg' => 'bg-primary-soft/40', 'text' => 'text-primary', 'bar' => 'bg-primary'],
+                default => ['border' => 'border-warning/25', 'bg' => 'bg-warning-soft/40', 'text' => 'text-warning', 'bar' => 'bg-warning'],
+            };
+        @endphp
+        <div class="mb-5 p-4 rounded-[10px] border {{ $progressClasses['border'] }} {{ $progressClasses['bg'] }}">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-rotate {{ $progressClasses['text'] }}"></i>
+                    <p class="text-body font-semibold text-text">{{ __('hadkifayah.settings.recalculate_progress') }}</p>
+                </div>
+                <x-status-badge :status="$progressTone">
+                    {{ __('hadkifayah.settings.recalculate_status.'.$progressStatus) }}
+                </x-status-badge>
+            </div>
+
+            <div class="mt-3 h-2 rounded-full bg-muted overflow-hidden">
+                <div class="h-full rounded-full {{ $progressClasses['bar'] }} transition-all" style="width: {{ $progressPercent }}%"></div>
+            </div>
+
+            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-secondary">
+                <span>{{ __('hadkifayah.settings.recalculate_processed', ['processed' => $progressProcessed, 'total' => (int) ($recalculateProgress['total'] ?? 0)]) }}</span>
+                <span>·</span>
+                <span>{{ __('hadkifayah.settings.recalculate_changed', ['changed' => (int) ($recalculateProgress['changed'] ?? 0)]) }}</span>
+                @if(in_array($progressStatus, ['queued', 'running'], true))
+                    <span>·</span>
+                    <span>{{ __('hadkifayah.settings.recalculate_refresh') }}</span>
+                @endif
+            </div>
+
+            @if($progressStatus === 'failed' && !empty($recalculateProgress['error']))
+                <p class="mt-2 text-small text-danger">{{ $recalculateProgress['error'] }}</p>
+            @endif
+
+            <p class="mt-2 text-small text-tertiary">{{ __('hadkifayah.settings.recalculate_queue_note') }}</p>
         </div>
     @endif
 

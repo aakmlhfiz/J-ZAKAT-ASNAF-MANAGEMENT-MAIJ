@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\RecalculateHadKifayahProfiles;
 use App\Models\HadKifayahSetting;
 use App\Models\ProfilAsnaf;
 use App\Services\AuditLogger;
@@ -9,6 +10,8 @@ use App\Services\HadAlKifayahService;
 use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class HadKifayahSettingController extends Controller
@@ -28,6 +31,7 @@ class HadKifayahSettingController extends Controller
             'order' => $this->kategoriOrder(),
             'lastUpdated' => $lastUpdated,
             'isSuperAdmin' => $this->isSuperAdmin(),
+            'recalculateProgress' => Cache::get(RecalculateHadKifayahProfiles::PROGRESS_KEY),
         ]);
     }
 
@@ -116,39 +120,40 @@ class HadKifayahSettingController extends Controller
     {
         $this->ensureSuperAdmin();
 
+        $progress = Cache::get(RecalculateHadKifayahProfiles::PROGRESS_KEY);
+        $status = $progress['status'] ?? null;
+        $startedAt = isset($progress['started_at']) ? Carbon::parse($progress['started_at']) : null;
+        $staleAfter = $status === 'running' ? 120 : 15;
+
+        if (in_array($status, ['queued', 'running'], true)
+            && $startedAt
+            && $startedAt->gt(now()->subMinutes($staleAfter))) {
+            return redirect()
+                ->route('hadkifayah.settings')
+                ->with('error', __('hadkifayah.settings.recalculate_running'));
+        }
+
         HadAlKifayahService::bustCache();
 
-        $processed = 0;
-        $changed = 0;
+        Cache::put(RecalculateHadKifayahProfiles::PROGRESS_KEY, [
+            'status' => 'queued',
+            'total' => ProfilAsnaf::query()->count(),
+            'processed' => 0,
+            'changed' => 0,
+            'started_at' => now()->toIso8601String(),
+            'finished_at' => null,
+            'error' => null,
+        ], now()->addDay());
 
-        ProfilAsnaf::query()
-            ->orderBy('id')
-            ->chunkById(100, function ($profiles) use (&$processed, &$changed) {
-                foreach ($profiles as $profile) {
-                    HadAlKifayahService::apply($profile);
-
-                    if ($profile->isDirty()) {
-                        $profile->save();
-                        $changed++;
-                    }
-
-                    $processed++;
-                }
-            });
-
-        AuditLogger::hadKifayahProfilesRecalculated(
-            auth('web')->user(),
-            $processed,
-            $changed,
-            $request,
+        RecalculateHadKifayahProfiles::dispatch(
+            (int) auth('web')->id(),
+            $request->ip(),
+            $request->userAgent(),
         );
 
         return redirect()
             ->route('hadkifayah.settings')
-            ->with('success', __('hadkifayah.settings.recalculated', [
-                'processed' => $processed,
-                'changed' => $changed,
-            ]));
+            ->with('success', __('hadkifayah.settings.recalculate_queued'));
     }
 
     private function kategoriOrder(): array

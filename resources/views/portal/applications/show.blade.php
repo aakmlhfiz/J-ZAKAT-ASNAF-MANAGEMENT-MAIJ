@@ -196,6 +196,42 @@
                 </dl>
             </x-app-card>
 
+            <x-app-card class="p-5">
+                <h3 class="text-h3 text-text mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-people-group text-tertiary text-[14px]"></i>
+                    {{ __('applications.show.maij_section') }}
+                </h3>
+                <dl class="space-y-3">
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-small text-secondary">{{ __('applications.show.field.lokasi') }}</dt>
+                        <dd class="text-body text-text font-medium text-right">{{ __('hadkifayah.locations.'.($application->lokasi ?: 'bandar')) }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-small text-secondary">{{ __('applications.show.field.status_rumah') }}</dt>
+                        <dd class="text-body text-text font-medium text-right">{{ __('hadkifayah.house_statuses.'.($application->status_rumah ?: 'percuma')) }}</dd>
+                    </div>
+                    @foreach([
+                        'n_isteri_suami' => __('applications.create.n_isteri_suami'),
+                        'n_ibu_bapa' => __('applications.create.n_ibu_bapa'),
+                        'n_dewasa_tidak_bekerja' => __('applications.create.n_dewasa_tidak_bekerja'),
+                        'n_dewasa_bekerja_tanggung' => __('applications.create.n_dewasa_bekerja_tanggung'),
+                        'n_ipt' => __('applications.create.n_ipt'),
+                        'n_remaja' => __('applications.create.n_remaja'),
+                        'n_kanak_rendah' => __('applications.create.n_kanak_rendah'),
+                        'n_kanak_tadika' => __('applications.create.n_kanak_tadika'),
+                        'n_kanak_tidak_bersekolah' => __('applications.create.n_kanak_tidak_bersekolah'),
+                        'n_kanak_bawah_5' => __('applications.create.n_kanak_bawah_5'),
+                    ] as $key => $label)
+                        @if((int) $application->{$key} > 0)
+                            <div class="flex justify-between gap-2">
+                                <dt class="text-small text-secondary">{{ $label }}</dt>
+                                <dd class="text-body text-text font-medium text-right">{{ (int) $application->{$key} }}</dd>
+                            </div>
+                        @endif
+                    @endforeach
+                </dl>
+            </x-app-card>
+
             @if($application->had_kifayah_result)
             <x-app-card class="p-5">
                 <h3 class="text-h3 text-text mb-4 flex items-center gap-2">

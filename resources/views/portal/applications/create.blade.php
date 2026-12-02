@@ -118,10 +118,22 @@
                         @error('marital_status') <p class="text-small text-danger mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-small font-medium text-text mb-1.5">{{ __('applications.create.household_count') }} <span class="text-danger">*</span></label>
-                        <input type="number" name="household_count" x-model="form.household_count" required min="1" max="20"
-                            class="input-base w-full @error('household_count') input-error @enderror">
-                        @error('household_count') <p class="text-small text-danger mt-1">{{ $message }}</p> @enderror
+                        <label class="block text-small font-medium text-text mb-1.5">{{ __('applications.create.lokasi') }} <span class="text-danger">*</span></label>
+                        <select name="lokasi" x-model="form.lokasi" required class="input-base w-full @error('lokasi') input-error @enderror">
+                            @foreach(__('hadkifayah.locations') as $key => $label)
+                                <option value="{{ $key }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('lokasi') <p class="text-small text-danger mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-small font-medium text-text mb-1.5">{{ __('applications.create.status_rumah') }} <span class="text-danger">*</span></label>
+                        <select name="status_rumah" x-model="form.status_rumah" required class="input-base w-full @error('status_rumah') input-error @enderror">
+                            @foreach(__('hadkifayah.house_statuses') as $key => $label)
+                                <option value="{{ $key }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('status_rumah') <p class="text-small text-danger mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-small font-medium text-text mb-1.5">{{ __('applications.create.occupation') }}</label>
@@ -152,6 +164,42 @@
                         <input type="number" name="spouse_income" x-model="form.spouse_income" min="0" step="0.01"
                             class="input-base w-full @error('spouse_income') input-error @enderror">
                         @error('spouse_income') <p class="text-small text-danger mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    @php
+                        $maijFields = [
+                            'n_isteri_suami' => __('applications.create.n_isteri_suami'),
+                            'n_ibu_bapa' => __('applications.create.n_ibu_bapa'),
+                            'n_dewasa_tidak_bekerja' => __('applications.create.n_dewasa_tidak_bekerja'),
+                            'n_dewasa_bekerja_tanggung' => __('applications.create.n_dewasa_bekerja_tanggung'),
+                            'n_ipt' => __('applications.create.n_ipt'),
+                            'n_remaja' => __('applications.create.n_remaja'),
+                            'n_kanak_rendah' => __('applications.create.n_kanak_rendah'),
+                            'n_kanak_tadika' => __('applications.create.n_kanak_tadika'),
+                            'n_kanak_tidak_bersekolah' => __('applications.create.n_kanak_tidak_bersekolah'),
+                            'n_kanak_bawah_5' => __('applications.create.n_kanak_bawah_5'),
+                        ];
+                    @endphp
+
+                    <div class="sm:col-span-2 pt-3 border-t border-divider">
+                        <p class="text-body font-semibold text-text">{{ __('applications.create.maij_section') }}</p>
+                        <p class="text-small text-secondary mt-1">{{ __('applications.create.maij_hint') }}</p>
+                    </div>
+
+                    @foreach($maijFields as $key => $label)
+                        <div>
+                            <label class="block text-small font-medium text-text mb-1.5">{{ $label }}</label>
+                            <input type="number" name="{{ $key }}" x-model.number="form.{{ $key }}" required min="0" max="20"
+                                class="input-base w-full @error($key) input-error @enderror">
+                            @error($key) <p class="text-small text-danger mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    @endforeach
+
+                    <div class="sm:col-span-2">
+                        <div class="soft-panel p-3 flex items-center justify-between gap-3">
+                            <span class="text-small text-secondary">{{ __('applications.create.household_total') }}</span>
+                            <span class="text-body font-semibold text-text"><span x-text="householdTotal"></span> {{ __('applications.create.people') }}</span>
+                        </div>
                     </div>
 
                     <div class="sm:col-span-2 pt-3 border-t border-divider">
@@ -202,8 +250,10 @@
                     <div><span class="text-secondary">{{ __('applications.create.review.district') }}</span> <span class="font-medium" x-text="form.district || '-'"></span></div>
                     <div><span class="text-secondary">{{ __('applications.create.review.state') }}</span> <span class="font-medium" x-text="form.state || '-'"></span></div>
                     <div class="pt-3 border-t border-divider sm:col-span-2"></div>
-                    <div><span class="text-secondary">{{ __('applications.create.review.households') }}</span> <span class="font-medium" x-text="form.household_count || '1'"></span></div>
+                    <div><span class="text-secondary">{{ __('applications.create.review.households') }}</span> <span class="font-medium" x-text="householdTotal"></span></div>
                     <div><span class="text-secondary">{{ __('applications.create.review.status') }}</span> <span class="font-medium" x-text="form.marital_status || '-'"></span></div>
+                    <div><span class="text-secondary">{{ __('applications.create.review.lokasi') }}</span> <span class="font-medium" x-text="form.lokasi || '-'"></span></div>
+                    <div><span class="text-secondary">{{ __('applications.create.review.status_rumah') }}</span> <span class="font-medium" x-text="form.status_rumah || '-'"></span></div>
                     <div><span class="text-secondary">{{ __('applications.create.review.income') }}</span> <span class="font-medium">RM <span x-text="parseFloat(form.monthly_income || 0).toFixed(2)"></span></span></div>
                     <div><span class="text-secondary">{{ __('applications.create.review.spouse_income') }}</span> <span class="font-medium">RM <span x-text="parseFloat(form.spouse_income || 0).toFixed(2)"></span></span></div>
                     <div><span class="text-secondary">{{ __('applications.create.review.assistance_type') }}</span> <span class="font-medium" x-text="form.assistance_type || '-'"></span></div>
@@ -257,13 +307,40 @@
                 state: @json(old('state', $user->state)),
                 postcode: @json(old('postcode', $user->postcode)),
                 marital_status: @json(old('marital_status')),
-                household_count: @json(old('household_count', 1)),
+                lokasi: @json(old('lokasi', 'bandar')),
+                status_rumah: @json(old('status_rumah', 'percuma')),
+                n_isteri_suami: @json(old('n_isteri_suami', 0)),
+                n_ibu_bapa: @json(old('n_ibu_bapa', 0)),
+                n_dewasa_tidak_bekerja: @json(old('n_dewasa_tidak_bekerja', 0)),
+                n_dewasa_bekerja_tanggung: @json(old('n_dewasa_bekerja_tanggung', 0)),
+                n_ipt: @json(old('n_ipt', 0)),
+                n_remaja: @json(old('n_remaja', 0)),
+                n_kanak_rendah: @json(old('n_kanak_rendah', 0)),
+                n_kanak_tadika: @json(old('n_kanak_tadika', 0)),
+                n_kanak_tidak_bersekolah: @json(old('n_kanak_tidak_bersekolah', 0)),
+                n_kanak_bawah_5: @json(old('n_kanak_bawah_5', 0)),
                 occupation: @json(old('occupation')),
                 income_source: @json(old('income_source')),
                 monthly_income: @json(old('monthly_income', 0)),
                 spouse_income: @json(old('spouse_income', 0)),
                 assistance_type: @json(old('assistance_type')),
                 assistance_frequency: @json(old('assistance_frequency')),
+            },
+            get householdTotal() {
+                const keys = [
+                    'n_isteri_suami',
+                    'n_ibu_bapa',
+                    'n_dewasa_tidak_bekerja',
+                    'n_dewasa_bekerja_tanggung',
+                    'n_ipt',
+                    'n_remaja',
+                    'n_kanak_rendah',
+                    'n_kanak_tadika',
+                    'n_kanak_tidak_bersekolah',
+                    'n_kanak_bawah_5',
+                ];
+
+                return 1 + keys.reduce((total, key) => total + (parseInt(this.form[key], 10) || 0), 0);
             },
             nextStep() {
                 if (this.step === 0) {
@@ -273,7 +350,7 @@
                     }
                 }
                 if (this.step === 1) {
-                    if (!this.form.household_count || this.form.monthly_income === '') {
+                    if (!this.form.lokasi || !this.form.status_rumah || this.form.monthly_income === '') {
                         alert(@json(__('applications.create.required_fields')));
                         return;
                     }

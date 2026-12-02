@@ -112,11 +112,26 @@ return [
         'recalculate_button' => 'Kira Semula',
         'recalculate_confirm' => 'Kira semula semua profil menggunakan kadar semasa? Tindakan ini akan mengemas kini status kelayakan yang tersimpan.',
         'recalculated' => 'Pengiraan semula selesai: :processed profil diproses, :changed dikemas kini.',
+        'recalculate_queued' => 'Pengiraan semula telah dimasukkan ke dalam queue. Status akan dikemas kini selepas queue worker selesai.',
+        'recalculate_running' => 'Pengiraan semula sedang berjalan. Sila tunggu sehingga ia selesai.',
+        'recalculate_progress' => 'Kemajuan pengiraan semula',
+        'recalculate_status' => [
+            'queued' => 'Menunggu queue worker',
+            'running' => 'Sedang diproses',
+            'completed' => 'Selesai',
+            'failed' => 'Gagal',
+        ],
+        'recalculate_processed' => ':processed daripada :total profil diproses',
+        'recalculate_changed' => ':changed profil dikemas kini',
+        'recalculate_refresh' => 'Muat semula halaman untuk melihat kemajuan terkini.',
+        'recalculate_queue_note' => 'Pastikan queue worker berjalan: php artisan queue:work',
     ],
 
     'notification' => [
         'updated_title' => 'Had Kifayah dikemas kini',
         'updated_body' => 'Ketua Keluarga: RM :value · :time',
+        'recalculated_title' => 'Kira semula Had Kifayah selesai',
+        'recalculated_body' => ':processed profil diproses, :changed dikemas kini.',
     ],
 
     'categories' => [

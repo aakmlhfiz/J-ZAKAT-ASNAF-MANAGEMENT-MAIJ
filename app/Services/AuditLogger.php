@@ -322,7 +322,7 @@ class AuditLogger
         ]);
     }
 
-    public static function hadKifayahProfilesRecalculated(Admin $admin, int $processed, int $changed, Request $request): AuditLog
+    public static function hadKifayahProfilesRecalculated(Admin $admin, int $processed, int $changed, ?Request $request = null): AuditLog
     {
         $agent = (new self)->parseAgent($request);
 
@@ -336,8 +336,8 @@ class AuditLogger
                 'processed' => $processed,
                 'changed' => $changed,
             ]),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
+            'ip_address' => $request?->ip(),
+            'user_agent' => $request?->userAgent(),
             'browser' => $agent['browser'],
             'device' => $agent['device'],
             'os' => $agent['os'],

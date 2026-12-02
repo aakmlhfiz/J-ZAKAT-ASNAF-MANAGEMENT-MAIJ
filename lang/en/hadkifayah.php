@@ -112,11 +112,26 @@ return [
         'recalculate_button' => 'Recalculate',
         'recalculate_confirm' => 'Recalculate all profiles using the current rates? This will update stored eligibility statuses.',
         'recalculated' => 'Recalculation complete: :processed profiles processed, :changed updated.',
+        'recalculate_queued' => 'Recalculation has been queued. The status will update when the queue worker finishes.',
+        'recalculate_running' => 'Recalculation is already running. Please wait for it to finish.',
+        'recalculate_progress' => 'Recalculation progress',
+        'recalculate_status' => [
+            'queued' => 'Waiting for queue worker',
+            'running' => 'Processing',
+            'completed' => 'Completed',
+            'failed' => 'Failed',
+        ],
+        'recalculate_processed' => ':processed of :total profiles processed',
+        'recalculate_changed' => ':changed profiles updated',
+        'recalculate_refresh' => 'Refresh the page to see the latest progress.',
+        'recalculate_queue_note' => 'Make sure the queue worker is running: php artisan queue:work',
     ],
 
     'notification' => [
         'updated_title' => 'Had Kifayah updated',
         'updated_body' => 'Head of Household: RM :value · :time',
+        'recalculated_title' => 'Had Kifayah recalculation completed',
+        'recalculated_body' => ':processed profiles processed, :changed updated.',
     ],
 
     'categories' => [

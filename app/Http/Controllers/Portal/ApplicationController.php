@@ -10,6 +10,7 @@ use App\Models\Application;
 use App\Models\AssistanceHistory;
 use App\Models\ProfilAsnaf;
 use App\Services\AuditLogger;
+use App\Services\HadAlKifayahService;
 use App\Services\NotificationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -63,7 +64,19 @@ class ApplicationController extends Controller
             'state' => ['nullable', 'string', 'max:50'],
             'postcode' => ['nullable', 'string', 'max:5'],
             'marital_status' => ['nullable', 'in:single,married,divorced,widowed'],
-            'household_count' => ['required', 'integer', 'min:1', 'max:20'],
+            'household_count' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'lokasi' => ['required', 'in:bandaraya,bandar,luar_bandar'],
+            'status_rumah' => ['required', 'in:percuma,berbayar'],
+            'n_isteri_suami' => ['required', 'integer', 'min:0', 'max:20'],
+            'n_ibu_bapa' => ['required', 'integer', 'min:0', 'max:20'],
+            'n_dewasa_tidak_bekerja' => ['required', 'integer', 'min:0', 'max:20'],
+            'n_dewasa_bekerja_tanggung' => ['required', 'integer', 'min:0', 'max:20'],
+            'n_ipt' => ['required', 'integer', 'min:0', 'max:20'],
+            'n_remaja' => ['required', 'integer', 'min:0', 'max:20'],
+            'n_kanak_rendah' => ['required', 'integer', 'min:0', 'max:20'],
+            'n_kanak_tadika' => ['required', 'integer', 'min:0', 'max:20'],
+            'n_kanak_tidak_bersekolah' => ['required', 'integer', 'min:0', 'max:20'],
+            'n_kanak_bawah_5' => ['required', 'integer', 'min:0', 'max:20'],
             'occupation' => ['nullable', 'string', 'max:255'],
             'monthly_income' => ['required', 'numeric', 'min:0'],
             'spouse_income' => ['nullable', 'numeric', 'min:0'],
@@ -74,10 +87,14 @@ class ApplicationController extends Controller
             'salary_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:'.$maxSize],
         ]);
 
+        $maijCounts = $this->maijCounts($validated);
+
         $validated['user_id'] = $user->id;
         $validated['status'] = 'draft';
         $validated['spouse_income'] = $validated['spouse_income'] ?? 0;
         $validated['total_household_income'] = $validated['monthly_income'] + $validated['spouse_income'];
+        $validated['household_count'] = 1 + array_sum($maijCounts);
+        $validated = array_merge($validated, $maijCounts);
         $validated['ic_document'] = $this->storeUpload($request, 'ic_document');
         $validated['salary_document'] = $this->storeUpload($request, 'salary_document');
 
@@ -94,6 +111,32 @@ class ApplicationController extends Controller
         }
 
         return $request->file($key)->store('applications', 'local');
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function maijCounts(array $data): array
+    {
+        $keys = [
+            'n_isteri_suami',
+            'n_ibu_bapa',
+            'n_dewasa_tidak_bekerja',
+            'n_dewasa_bekerja_tanggung',
+            'n_ipt',
+            'n_remaja',
+            'n_kanak_rendah',
+            'n_kanak_tadika',
+            'n_kanak_tidak_bersekolah',
+            'n_kanak_bawah_5',
+        ];
+
+        $counts = [];
+        foreach ($keys as $key) {
+            $counts[$key] = max(0, (int) ($data[$key] ?? 0));
+        }
+
+        return $counts;
     }
 
     public function show($id)
@@ -126,7 +169,20 @@ class ApplicationController extends Controller
             'submitted_at' => now(),
         ]);
 
-        ProfilAsnaf::firstOrCreate(
+        $maijCounts = $this->maijCounts($application->only([
+            'n_isteri_suami',
+            'n_ibu_bapa',
+            'n_dewasa_tidak_bekerja',
+            'n_dewasa_bekerja_tanggung',
+            'n_ipt',
+            'n_remaja',
+            'n_kanak_rendah',
+            'n_kanak_tadika',
+            'n_kanak_tidak_bersekolah',
+            'n_kanak_bawah_5',
+        ]));
+
+        $profil = ProfilAsnaf::firstOrCreate(
             ['ic' => $application->ic_no],
             [
                 'nama' => $application->full_name,
@@ -134,25 +190,37 @@ class ApplicationController extends Controller
                 'hubungan' => null,
                 'telefon' => $application->phone,
                 'alamat' => $application->address,
-                'pendapatan' => (float) $application->monthly_income,
-                'bilangan_tanggungan' => (int) $application->household_count,
-                'sewa' => 0,
-                'utiliti' => 0,
-                'n_isteri_suami' => 0,
-                'n_ibu_bapa' => 0,
-                'n_dewasa_tidak_bekerja' => 0,
-                'n_dewasa_bekerja_tanggung' => 0,
-                'n_ipt' => 0,
-                'n_remaja' => 0,
-                'n_kanak_rendah' => 0,
-                'n_kanak_tadika' => 0,
-                'perumahan' => 'sendiri',
-                'pengangkutan_input' => 0,
-                'perubatan_input' => 0,
-                'status_kelayakan' => 'Dalam Semakan',
+                'status_kelayakan' => HadAlKifayahService::STATUS_DALAM_SEMAKAN,
                 'approval_status' => 'pending',
             ]
         );
+
+        $profil->fill([
+            'nama' => $application->full_name,
+            'telefon' => $application->phone,
+            'alamat' => $application->address,
+            'pendapatan' => (float) $application->monthly_income,
+            'pendapatan_pasangan' => (float) $application->spouse_income,
+            'bilangan_tanggungan' => array_sum($maijCounts),
+            'lokasi' => $application->lokasi ?? 'bandar',
+            'status_rumah' => $application->status_rumah ?? 'percuma',
+            'perumahan' => ($application->status_rumah ?? 'percuma') === 'berbayar' ? 'sewa' : 'sendiri',
+        ] + $maijCounts);
+
+        $profil->save();
+
+        HadAlKifayahService::apply($profil);
+        $profil->save();
+
+        $application->update([
+            'had_kifayah_result' => $profil->had_kifayah,
+            'ai_score' => $profil->ai_score,
+            'ai_recommendation' => match ($profil->status_kelayakan) {
+                HadAlKifayahService::STATUS_LAYAK => 'approve',
+                HadAlKifayahService::STATUS_TIDAK_LAYAK => 'reject',
+                default => 'review',
+            },
+        ]);
 
         AuditLogger::applicationSubmitted($user, $application, request());
 
