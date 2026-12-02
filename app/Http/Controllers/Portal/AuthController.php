@@ -76,10 +76,10 @@ class AuthController extends Controller
         }
 
         if ($request->wantsJson()) {
-            return response()->json(['redirect' => route('user.dashboard')]);
+            return response()->json(['redirect' => route('user.applications.index')]);
         }
 
-        return redirect()->route('user.dashboard')
+        return redirect()->route('user.applications.index')
             ->with('success', __('auth.errors.welcome_portal'));
     }
 }

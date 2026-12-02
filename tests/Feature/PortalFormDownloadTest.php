@@ -45,13 +45,12 @@ class PortalFormDownloadTest extends TestCase
             ->assertSee(route('user.forms.borang-bantuan'));
     }
 
-    public function test_portal_dashboard_shows_blank_form_download_link(): void
+    public function test_portal_dashboard_redirects_to_applications(): void
     {
         $user = PortalUser::factory()->create();
 
         $this->actingAs($user, 'portal')
             ->get(route('user.dashboard'))
-            ->assertOk()
-            ->assertSee(route('user.forms.borang-bantuan'));
+            ->assertRedirect(route('user.applications.index'));
     }
 }

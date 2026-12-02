@@ -111,7 +111,7 @@ class LoginTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertRedirect(route('user.dashboard'));
+        $response->assertRedirect(route('user.applications.index'));
         $this->assertAuthenticated('portal');
     }
 

@@ -60,7 +60,6 @@ class RedesignSmokeTest extends TestCase
         $user = PortalUser::factory()->create(['status' => 'active']);
 
         $urls = [
-            '/user/dashboard',
             '/user/profile',
             '/user/hadkifayah',
             '/user/applications',

@@ -23,7 +23,6 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Portal\AiController as PortalAiController;
 use App\Http\Controllers\Portal\ApplicationController as PortalApplicationController;
 use App\Http\Controllers\Portal\AuthController as PortalAuthController;
-use App\Http\Controllers\Portal\DashboardController as PortalDashboardController;
 use App\Http\Controllers\Portal\FormController as PortalFormController;
 use App\Http\Controllers\Portal\HadKifayahController as PortalHadKifayahController;
 use App\Http\Controllers\Portal\HouseholdController as PortalHouseholdController;
@@ -190,7 +189,7 @@ Route::middleware(['auth:web'])->prefix('app')->group(function () {
 
 // Portal (User — perlu login via portal guard)
 Route::middleware(['auth:portal', 'portal.active'])->prefix('user')->name('user.')->group(function () {
-    Route::get('/dashboard', [PortalDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', fn () => redirect()->route('user.applications.index'))->name('dashboard');
     Route::get('/profile', [PortalProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [PortalProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [PortalProfileController::class, 'updatePassword'])->name('profile.password.update');

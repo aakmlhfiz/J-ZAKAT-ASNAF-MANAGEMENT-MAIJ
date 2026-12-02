@@ -17,7 +17,6 @@
         'reports'           => [['label' => __('navigation.breadcrumbs.data_management'), 'href' => null], ['label' => __('navigation.breadcrumbs.reports'), 'href' => null]],
         'profile'           => [['label' => __('navigation.breadcrumbs.system'), 'href' => null], ['label' => __('navigation.breadcrumbs.my_profile'), 'href' => null]],
         'settings'          => [['label' => __('navigation.breadcrumbs.system'), 'href' => null], ['label' => __('navigation.breadcrumbs.settings'), 'href' => null]],
-        'user.dashboard'         => [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.dashboard'), 'href' => null]],
         'user.applications.index'=> [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.my_applications'), 'href' => null]],
         'user.applications.create'=>[['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.my_applications'), 'href' => route('user.applications.index')], ['label' => __('navigation.breadcrumbs.new_application'), 'href' => null]],
         'user.applications.show' => [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.my_applications'), 'href' => route('user.applications.index')], ['label' => __('navigation.breadcrumbs.details'), 'href' => null]],

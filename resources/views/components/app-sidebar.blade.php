@@ -6,9 +6,7 @@
     $isActive = fn($route) => request()->routeIs($route);
 
     if ($isPortal) {
-        $singleItems = [
-            ['route' => 'user.dashboard', 'icon' => 'layout-dashboard', 'label' => __('navigation.sidebar.dashboard')],
-        ];
+        $singleItems = [];
         $groups = [
             'permohonan' => ['label' => __('navigation.sidebar.groups.applications'), 'items' => [
                 ['route' => 'user.applications.create', 'icon' => 'file-plus', 'label' => __('navigation.sidebar.items.apply')],
@@ -72,7 +70,7 @@
         }
     }
 
-    $homeRoute = $isPortal ? 'user.dashboard' : 'dashboard';
+    $homeRoute = $isPortal ? 'user.applications.index' : 'dashboard';
     $brandSubtitle = $isPortal ? __('navigation.brand.portal') : __('navigation.brand.admin');
     $roleLabel = $isPortal ? __('navigation.role.applicant') : __('navigation.role.administrator');
 @endphp

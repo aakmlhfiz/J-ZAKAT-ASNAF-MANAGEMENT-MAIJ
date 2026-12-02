@@ -58,10 +58,10 @@ class PortalLoginController extends Controller
             AuditLogger::authLogin($user, $request);
 
             if ($request->wantsJson()) {
-                return response()->json(['redirect' => route('user.dashboard')]);
+                return response()->json(['redirect' => route('user.applications.index')]);
             }
 
-            return redirect()->intended(route('user.dashboard'));
+            return redirect()->intended(route('user.applications.index'));
         }
 
         if ($request->wantsJson()) {
@@ -129,7 +129,7 @@ class PortalLoginController extends Controller
 
         AuditLogger::authLogin($user, $request);
 
-        return redirect()->intended(route('user.dashboard'));
+        return redirect()->intended(route('user.applications.index'));
     }
 
     public function cancelChallenge(Request $request)
