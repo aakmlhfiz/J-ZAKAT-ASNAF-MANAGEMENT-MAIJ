@@ -26,6 +26,23 @@
         <p class="text-small text-text">{{ __('hadkifayah.settings.zero_warning') }}</p>
     </div>
 
+    @if($lastUpdated)
+        <div class="mb-5 p-3 rounded-[8px] bg-muted text-small text-secondary flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-tertiary text-[12px]"></i>
+            {{ __('hadkifayah.settings.last_updated', [
+                'name' => $lastUpdated->updatedBy?->name ?? '—',
+                'time' => $lastUpdated->updated_at?->locale(app()->getLocale())->translatedFormat('d M Y, h:i A') ?? '—',
+            ]) }}
+        </div>
+    @endif
+
+    @unless($isSuperAdmin)
+        <div class="mb-5 p-4 rounded-[10px] border border-info/20 bg-info-soft/40 text-small text-text flex items-start gap-3">
+            <i class="fa-solid fa-lock text-info mt-0.5"></i>
+            <p>{{ __('hadkifayah.settings.super_admin_only') }}</p>
+        </div>
+    @endunless
+
     <form method="POST" action="{{ route('hadkifayah.settings.update') }}">
         @csrf
 
@@ -75,13 +92,20 @@
                                                         step="0.01"
                                                         min="0"
                                                         class="input-base w-24 sm:w-32 text-right tabular-nums py-2 text-[14px]"
+                                                        @disabled(!$isSuperAdmin)
                                                         required
                                                     >
                                                 </div>
                                                 <input type="hidden" name="rows[{{ $row->id }}][id]" value="{{ $row->id }}">
                                             </td>
                                             <td class="text-center">
-                                                <x-toggle-switch name="rows[{{ $row->id }}][status]" :checked="$row->status === 'active'" on-value="active" off-value="inactive" />
+                                                @if($isSuperAdmin)
+                                                    <x-toggle-switch name="rows[{{ $row->id }}][status]" :checked="$row->status === 'active'" on-value="active" off-value="inactive" />
+                                                @else
+                                                    <x-status-badge :status="$row->status === 'active' ? 'success' : 'secondary'">
+                                                        {{ $row->status === 'active' ? __('common.status.active') : __('common.status.inactive') }}
+                                                    </x-status-badge>
+                                                @endif
                                             </td>
                                         </tr>
                                     @endforeach
@@ -92,11 +116,34 @@
                 @endif
             @endforeach
 
-            <div class="sticky bottom-0 -mx-6 md:-mx-10 -mb-6 md:-mb-8 px-6 md:px-10 py-4 bg-bg border-t border-divider flex items-center gap-3 flex-wrap">
-                <x-app-button type="submit" variant="primary" size="lg" icon="fa-floppy-disk">{{ __('hadkifayah.settings.save') }}</x-app-button>
-                <x-app-button variant="outline" size="lg" icon="fa-calculator" href="{{ route('hadkifayah') }}">{{ __('hadkifayah.settings.calculator') }}</x-app-button>
-                <span class="ml-auto text-small text-tertiary">{{ __('hadkifayah.settings.note') }}</span>
-            </div>
+            @if($isSuperAdmin)
+                <div class="sticky bottom-0 -mx-6 md:-mx-10 -mb-6 md:-mb-8 px-6 md:px-10 py-4 bg-bg border-t border-divider flex items-center gap-3 flex-wrap">
+                    <x-app-button type="submit" variant="primary" size="lg" icon="fa-floppy-disk">{{ __('hadkifayah.settings.save') }}</x-app-button>
+                    <x-app-button variant="outline" size="lg" icon="fa-calculator" href="{{ route('hadkifayah') }}">{{ __('hadkifayah.settings.calculator') }}</x-app-button>
+                    <span class="ml-auto text-small text-tertiary">{{ __('hadkifayah.settings.note') }}</span>
+                </div>
+            @endif
         </div>
     </form>
+
+    @if($isSuperAdmin)
+        <form method="POST" action="{{ route('hadkifayah.settings.recalculate') }}" class="mt-6"
+              onsubmit="return confirm(@js(__('hadkifayah.settings.recalculate_confirm')))">
+            @csrf
+            <x-app-card class="p-5" :hover="false">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <div class="w-11 h-11 rounded-[8px] bg-warning-soft text-warning flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-rotate text-[15px]"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-body font-semibold text-text">{{ __('hadkifayah.settings.recalculate') }}</p>
+                        <p class="text-small text-secondary mt-0.5">{{ __('hadkifayah.settings.recalculate_description') }}</p>
+                    </div>
+                    <x-app-button type="submit" variant="outline" size="md" icon="fa-rotate">
+                        {{ __('hadkifayah.settings.recalculate_button') }}
+                    </x-app-button>
+                </div>
+            </x-app-card>
+        </form>
+    @endif
 @endsection

@@ -302,6 +302,52 @@ class AuditLogger
         ]);
     }
 
+    public static function hadKifayahRatesUpdated(Admin $admin, array $changes, Request $request): AuditLog
+    {
+        $agent = (new self)->parseAgent($request);
+
+        return AuditLog::create([
+            'user_id' => $admin->id,
+            'user_role' => 'admin',
+            'user_email' => $admin->email,
+            'action' => 'hadkifayah_rates_updated',
+            'category' => 'system',
+            'description' => __('audit.logger.hadkifayah_rates_updated', ['count' => count($changes)]),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'browser' => $agent['browser'],
+            'device' => $agent['device'],
+            'os' => $agent['os'],
+            'metadata' => ['changes' => $changes],
+        ]);
+    }
+
+    public static function hadKifayahProfilesRecalculated(Admin $admin, int $processed, int $changed, Request $request): AuditLog
+    {
+        $agent = (new self)->parseAgent($request);
+
+        return AuditLog::create([
+            'user_id' => $admin->id,
+            'user_role' => 'admin',
+            'user_email' => $admin->email,
+            'action' => 'hadkifayah_recalculated',
+            'category' => 'system',
+            'description' => __('audit.logger.hadkifayah_recalculated', [
+                'processed' => $processed,
+                'changed' => $changed,
+            ]),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'browser' => $agent['browser'],
+            'device' => $agent['device'],
+            'os' => $agent['os'],
+            'metadata' => [
+                'processed' => $processed,
+                'changed' => $changed,
+            ],
+        ]);
+    }
+
     public static function aiAssessmentRun(Admin $admin, ProfilAsnaf $profil, Request $request, string $version = '1.0'): AuditLog
     {
         $agent = (new self)->parseAgent($request);

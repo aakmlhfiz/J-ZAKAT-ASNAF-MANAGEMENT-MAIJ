@@ -142,6 +142,8 @@ return [
         'application_submitted' => 'Permohonan baharu dihantar oleh pemohon: :name',
         'csv_imported' => 'Import CSV: :success berjaya, :failed gagal (:total jumlah)',
         'form_template_downloaded' => 'Borang Bantuan MAIJ dimuat turun: :file',
+        'hadkifayah_rates_updated' => 'Kadar Had Kifayah MAIJ dikemas kini: :count kadar',
+        'hadkifayah_recalculated' => 'Pengiraan semula Had Kifayah: :processed profil, :changed berubah',
         'ai_assessment' => 'Penilaian AI dijalankan: :name (:ic)',
         'money_created' => 'Transaksi bantuan direkod: :type RM :amount',
         'money_updated' => 'Transaksi bantuan dikemaskini: :type RM :amount',

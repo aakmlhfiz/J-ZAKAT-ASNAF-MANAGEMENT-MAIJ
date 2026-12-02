@@ -104,6 +104,14 @@ return [
         'note' => 'Kadar MAIJ perlu disahkan oleh pentadbir MAIJ',
         'zero_warning' => 'Kadar MAIJ bermula pada RM0.00. Selagi kadar belum diisi dan disahkan, keputusan kekal “Dalam Semakan” dan bukan keputusan rasmi MAIJ.',
         'updated' => 'Tetapan Had Kifayah telah dikemas kini.',
+        'no_changes' => 'Tiada perubahan kadar untuk disimpan.',
+        'last_updated' => 'Kemas kini terakhir: :name · :time',
+        'super_admin_only' => 'Hanya Super Admin boleh mengubah kadar Had Kifayah. Paparan ini adalah baca sahaja.',
+        'recalculate' => 'Kira Semula Semua Profil',
+        'recalculate_description' => 'Kemas kini semula had_kifayah dan status kelayakan semua profil menggunakan kadar semasa.',
+        'recalculate_button' => 'Kira Semula',
+        'recalculate_confirm' => 'Kira semula semua profil menggunakan kadar semasa? Tindakan ini akan mengemas kini status kelayakan yang tersimpan.',
+        'recalculated' => 'Pengiraan semula selesai: :processed profil diproses, :changed dikemas kini.',
     ],
 
     'notification' => [

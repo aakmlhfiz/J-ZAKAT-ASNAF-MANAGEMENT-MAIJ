@@ -16,6 +16,7 @@ class HadKifayahSetting extends Model
         'status_rumah',
         'nilai',
         'status',
+        'updated_by_admin_id',
     ];
 
     protected $casts = [
@@ -25,5 +26,10 @@ class HadKifayahSetting extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(Admin::class, 'updated_by_admin_id');
     }
 }

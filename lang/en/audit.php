@@ -142,6 +142,8 @@ return [
         'application_submitted' => 'New application submitted by applicant: :name',
         'csv_imported' => 'CSV import: :success successful, :failed failed (:total total)',
         'form_template_downloaded' => 'MAIJ Assistance Form downloaded: :file',
+        'hadkifayah_rates_updated' => 'MAIJ Had Kifayah rates updated: :count rates',
+        'hadkifayah_recalculated' => 'Had Kifayah recalculation: :processed profiles, :changed changed',
         'ai_assessment' => 'AI assessment run: :name (:ic)',
         'money_created' => 'Assistance transaction recorded: :type RM :amount',
         'money_updated' => 'Assistance transaction updated: :type RM :amount',

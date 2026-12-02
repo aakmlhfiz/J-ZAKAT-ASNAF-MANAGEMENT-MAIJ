@@ -148,7 +148,10 @@ Route::middleware(['auth:web'])->prefix('app')->group(function () {
     Route::post('/hadkifayah/preview', [HadKifayahController::class, 'preview'])->name('hadkifayah.preview');
     Route::post('/hadkifayah/print', [HadKifayahController::class, 'print'])->name('hadkifayah.print');
     Route::get('/hadkifayah/settings', [HadKifayahSettingController::class, 'index'])->name('hadkifayah.settings');
-    Route::post('/hadkifayah/settings', [HadKifayahSettingController::class, 'update'])->name('hadkifayah.settings.update');
+    Route::post('/hadkifayah/settings/recalculate', [HadKifayahSettingController::class, 'recalculate'])
+        ->middleware('super.admin')->name('hadkifayah.settings.recalculate');
+    Route::post('/hadkifayah/settings', [HadKifayahSettingController::class, 'update'])
+        ->middleware('super.admin')->name('hadkifayah.settings.update');
 
     Route::get('/ai-assessment', [AiAssessmentController::class, 'index'])->name('ai-assessment');
     Route::post('/ai-assessment/run', [AiAssessmentController::class, 'run'])->name('ai-assessment.run');

@@ -104,6 +104,14 @@ return [
         'note' => 'MAIJ rates must be verified by MAIJ administrators',
         'zero_warning' => 'MAIJ rates start at RM0.00. Until rates are entered and verified, the result remains “Under Review” and is not an official MAIJ decision.',
         'updated' => 'Had Kifayah settings have been updated.',
+        'no_changes' => 'No rate changes to save.',
+        'last_updated' => 'Last updated: :name · :time',
+        'super_admin_only' => 'Only a Super Admin can change Had Kifayah rates. This view is read-only.',
+        'recalculate' => 'Recalculate All Profiles',
+        'recalculate_description' => 'Recompute the stored had_kifayah and eligibility status for all profiles using the current rates.',
+        'recalculate_button' => 'Recalculate',
+        'recalculate_confirm' => 'Recalculate all profiles using the current rates? This will update stored eligibility statuses.',
+        'recalculated' => 'Recalculation complete: :processed profiles processed, :changed updated.',
     ],
 
     'notification' => [
