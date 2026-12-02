@@ -7,6 +7,7 @@ use App\Services\AuditLogger;
 use App\Services\EligibilityService;
 use App\Services\HadAlKifayahService;
 use App\Services\NotificationService;
+use App\Services\RealtimeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,6 +64,9 @@ class ProfilAsnafController extends Controller
         EligibilityService::apply($profil);
         $profil->save();
 
+        RealtimeService::profile('created', $profil->id);
+        RealtimeService::dashboard();
+
         AuditLogger::applicationCreated(auth('web')->user(), $profil, $request);
 
         NotificationService::notifyRoles(
@@ -109,6 +113,9 @@ class ProfilAsnafController extends Controller
         EligibilityService::apply($profil);
         $profil->save();
 
+        RealtimeService::profile('updated', $profil->id);
+        RealtimeService::dashboard();
+
         AuditLogger::applicationUpdated(auth('web')->user(), $profil, $request);
 
         return redirect()
@@ -124,6 +131,9 @@ class ProfilAsnafController extends Controller
         $profil = ProfilAsnaf::where('ic', $ic)->firstOrFail();
         $profil->delete();
 
+        RealtimeService::profile('deleted', $profil->id);
+        RealtimeService::dashboard();
+
         return redirect()
             ->route('viewprofile.index')
             ->with('success', __('asnaf.flash.deleted', ['name' => $profil->nama]));
@@ -138,6 +148,9 @@ class ProfilAsnafController extends Controller
         }
 
         $count = ProfilAsnaf::destroy($ids);
+
+        RealtimeService::profile('bulk_deleted', 0);
+        RealtimeService::dashboard();
 
         return redirect()->route('viewprofile.index')->with('success', __('asnaf.flash.bulk_deleted', ['count' => $count]));
     }

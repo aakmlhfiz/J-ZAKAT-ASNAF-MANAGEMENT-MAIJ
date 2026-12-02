@@ -196,3 +196,11 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        window.realtimeReloadOn?.(['profile', 'application', 'dashboard']);
+    });
+</script>
+@endpush

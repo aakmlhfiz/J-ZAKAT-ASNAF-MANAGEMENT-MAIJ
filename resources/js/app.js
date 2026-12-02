@@ -3,6 +3,7 @@ import Alpine from 'alpinejs';
 import { Chart, registerables } from 'chart.js';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './echo.js';
+import './realtime.js';
 import './profile.js';
 
 Chart.register(...registerables);

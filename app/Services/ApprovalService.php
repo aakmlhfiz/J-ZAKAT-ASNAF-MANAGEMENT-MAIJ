@@ -47,7 +47,15 @@ class ApprovalService
             'letter_generated_at' => $now,
         ]);
 
-        $this->syncPortalApplication($p, 'approved', $now, null);
+        $portalApp = $this->syncPortalApplication($p, 'approved', $now, null);
+
+        if ($portalApp) {
+            RealtimeService::application('approved', $portalApp->id, $portalApp->user_id, [
+                'status' => 'approved',
+            ]);
+        }
+        RealtimeService::profile('updated', $p->id);
+        RealtimeService::dashboard();
 
         $this->notifyPortalUser($p, 'approved');
 
@@ -97,7 +105,15 @@ class ApprovalService
             'letter_generated_at' => $now,
         ]);
 
-        $this->syncPortalApplication($p, 'rejected', $now, $remarks);
+        $portalApp = $this->syncPortalApplication($p, 'rejected', $now, $remarks);
+
+        if ($portalApp) {
+            RealtimeService::application('rejected', $portalApp->id, $portalApp->user_id, [
+                'status' => 'rejected',
+            ]);
+        }
+        RealtimeService::profile('updated', $p->id);
+        RealtimeService::dashboard();
 
         $this->notifyPortalUser($p, 'rejected', $remarks);
 
@@ -113,12 +129,12 @@ class ApprovalService
         ];
     }
 
-    private function syncPortalApplication(ProfilAsnaf $p, string $outcome, $timestamp, ?string $remarks): void
+    private function syncPortalApplication(ProfilAsnaf $p, string $outcome, $timestamp, ?string $remarks): ?Application
     {
         $portalApp = Application::where('ic_no', $p->ic)->latest('id')->first();
 
         if (! $portalApp) {
-            return;
+            return null;
         }
 
         $update = [
@@ -138,6 +154,8 @@ class ApprovalService
         }
 
         $portalApp->update($update);
+
+        return $portalApp;
     }
 
     private function notifyPortalUser(ProfilAsnaf $p, string $type, ?string $remarks = null): void

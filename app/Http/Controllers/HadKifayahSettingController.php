@@ -8,6 +8,7 @@ use App\Models\ProfilAsnaf;
 use App\Services\AuditLogger;
 use App\Services\HadAlKifayahService;
 use App\Services\NotificationService;
+use App\Services\RealtimeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -91,6 +92,8 @@ class HadKifayahSettingController extends Controller
 
         AuditLogger::hadKifayahRatesUpdated($admin, $changes, $request);
 
+        RealtimeService::hadKifayah('rates_updated', ['changed' => count($changes)]);
+
         $ketuaKeluargaChange = collect($changes)->first(fn ($change) => $change['kategori'] === HadAlKifayahService::CATEGORY_HEAD);
         $nilaiKetua = $ketuaKeluargaChange
             ? number_format((float) $ketuaKeluargaChange['new_nilai'], 2)
@@ -135,7 +138,7 @@ class HadKifayahSettingController extends Controller
 
         HadAlKifayahService::bustCache();
 
-        Cache::put(RecalculateHadKifayahProfiles::PROGRESS_KEY, [
+        $progress = [
             'status' => 'queued',
             'total' => ProfilAsnaf::query()->count(),
             'processed' => 0,
@@ -143,7 +146,10 @@ class HadKifayahSettingController extends Controller
             'started_at' => now()->toIso8601String(),
             'finished_at' => null,
             'error' => null,
-        ], now()->addDay());
+        ];
+
+        Cache::put(RecalculateHadKifayahProfiles::PROGRESS_KEY, $progress, now()->addDay());
+        RealtimeService::recalculationProgress($progress, (int) auth('web')->id());
 
         RecalculateHadKifayahProfiles::dispatch(
             (int) auth('web')->id(),

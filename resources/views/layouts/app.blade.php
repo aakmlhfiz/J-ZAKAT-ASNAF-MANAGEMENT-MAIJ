@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#F5F7FA">
     <meta name="description" content="J-ZAKAT — {{ __('common.footer.platform') }} · Majlis Agama Islam Johor">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="user-role" content="{{ auth('web')->user()?->role ?? '' }}">
+    <meta name="user-role" content="{{ auth('web')->check() ? 'admin' : '' }}">
     <meta name="user-id" content="{{ auth('web')->id() ?? '' }}">
     <meta name="user-guard" content="web">
     <meta name="user-dark-mode" content="{{ auth('web')->user()?->dark_mode === 'dark' ? 'dark' : 'light' }}">

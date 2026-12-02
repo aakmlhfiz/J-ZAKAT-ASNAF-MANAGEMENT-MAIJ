@@ -3,8 +3,8 @@
 namespace App\Events;
 
 use App\Models\Notification;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
@@ -22,11 +22,11 @@ class NotificationCreated implements ShouldBroadcast
         $channels = [];
 
         if ($this->notification->user_id) {
-            $channels[] = new Channel("user.{$this->notification->user_id}");
+            $channels[] = new PrivateChannel("portal-user.{$this->notification->user_id}");
         }
 
         if ($this->notification->role) {
-            $channels[] = new Channel("role.{$this->notification->role}");
+            $channels[] = new PrivateChannel("role.{$this->notification->role}");
         }
 
         return $channels;

@@ -12,6 +12,7 @@ use App\Models\ProfilAsnaf;
 use App\Services\AuditLogger;
 use App\Services\HadAlKifayahService;
 use App\Services\NotificationService;
+use App\Services\RealtimeService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -99,6 +100,10 @@ class ApplicationController extends Controller
         $validated['salary_document'] = $this->storeUpload($request, 'salary_document');
 
         $application = Application::create($validated);
+
+        RealtimeService::application('created', $application->id, $user->id, [
+            'status' => $application->status,
+        ]);
 
         return redirect()->route('user.applications.show', $application->id)
             ->with('success', __('applications.messages.created'));
@@ -221,6 +226,12 @@ class ApplicationController extends Controller
                 default => 'review',
             },
         ]);
+
+        RealtimeService::application('submitted', $application->id, $user->id, [
+            'status' => $application->status,
+        ]);
+        RealtimeService::profile('updated', $profil->id);
+        RealtimeService::dashboard();
 
         AuditLogger::applicationSubmitted($user, $application, request());
 

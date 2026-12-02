@@ -7,6 +7,7 @@ use App\Models\ProfilAsnaf;
 use App\Services\AuditLogger;
 use App\Services\HadAlKifayahService;
 use App\Services\NotificationService;
+use App\Services\RealtimeService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -96,6 +97,9 @@ class RecalculateHadKifayahProfiles implements ShouldQueue
                 'error' => null,
             ]);
 
+            RealtimeService::profile('recalculated', 0);
+            RealtimeService::dashboard();
+
             $admin = Admin::query()->find($this->adminId);
 
             if ($admin) {
@@ -156,5 +160,7 @@ class RecalculateHadKifayahProfiles implements ShouldQueue
     private function writeProgress(array $progress): void
     {
         Cache::put(self::PROGRESS_KEY, $progress, now()->addDay());
+
+        RealtimeService::recalculationProgress($progress, $this->adminId);
     }
 }

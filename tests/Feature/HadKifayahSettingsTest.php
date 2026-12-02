@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Events\HadKifayahRecalculationProgress;
+use App\Events\RealtimeResourceChanged;
 use App\Models\Admin;
 use App\Models\HadKifayahSetting;
 use App\Models\ProfilAsnaf;
 use App\Services\HadAlKifayahService;
 use Database\Seeders\HadKifayahSettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 class HadKifayahSettingsTest extends TestCase
@@ -29,6 +32,8 @@ class HadKifayahSettingsTest extends TestCase
 
     public function test_super_admin_can_update_rates_with_audit_and_updated_by(): void
     {
+        Event::fake([RealtimeResourceChanged::class]);
+
         $admin = $this->superAdmin();
         $setting = HadKifayahSetting::where('kategori', HadAlKifayahService::CATEGORY_HEAD)
             ->where('lokasi', 'bandar')
@@ -59,6 +64,10 @@ class HadKifayahSettingsTest extends TestCase
             ->get(route('hadkifayah.settings'))
             ->assertOk()
             ->assertSee($admin->name);
+
+        Event::assertDispatched(RealtimeResourceChanged::class, function (RealtimeResourceChanged $event) {
+            return $event->resource === 'hadkifayah' && $event->action === 'rates_updated';
+        });
     }
 
     public function test_normal_admin_cannot_update_rates(): void
@@ -77,6 +86,8 @@ class HadKifayahSettingsTest extends TestCase
 
     public function test_super_admin_can_recalculate_all_profiles(): void
     {
+        Event::fake([HadKifayahRecalculationProgress::class]);
+
         $admin = $this->superAdmin();
 
         foreach (HadAlKifayahService::categories() as $category) {
@@ -112,5 +123,9 @@ class HadKifayahSettingsTest extends TestCase
             'action' => 'hadkifayah_recalculated',
             'category' => 'system',
         ]);
+
+        Event::assertDispatched(HadKifayahRecalculationProgress::class, function (HadKifayahRecalculationProgress $event) {
+            return ($event->progress['status'] ?? null) === 'completed';
+        });
     }
 }

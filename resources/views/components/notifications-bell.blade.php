@@ -85,12 +85,12 @@ document.addEventListener('alpine:init', () => {
 
             if (window.Echo && this.userId) {
                 const channel = (this.userGuard === 'portal' ? 'portal-user.' : 'user.') + this.userId;
-                window.Echo.channel(channel)
+                window.Echo.private(channel)
                     .listen('.NotificationCreated', (data) => this.handleNewNotification(data));
             }
 
             if (window.Echo && this.userRole) {
-                window.Echo.channel('role.' + this.userRole)
+                window.Echo.private('role.' + this.userRole)
                     .listen('.NotificationCreated', (data) => this.handleNewNotification(data));
             }
         },

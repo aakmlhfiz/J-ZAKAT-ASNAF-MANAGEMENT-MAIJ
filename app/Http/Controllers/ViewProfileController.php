@@ -9,6 +9,7 @@ use App\Services\ApprovalService;
 use App\Services\AuditLogger;
 use App\Services\HadAlKifayahService;
 use App\Services\NotificationService;
+use App\Services\RealtimeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -70,6 +71,10 @@ class ViewProfileController extends Controller
                     route('user.applications.show', $pendingPortalApp->id),
                 );
             }
+
+            RealtimeService::application('under_review', $pendingPortalApp->id, $owner?->id, [
+                'status' => 'under_review',
+            ]);
         }
 
         $confidence = $profil->confidenceScore();

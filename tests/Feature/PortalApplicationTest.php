@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Events\RealtimeResourceChanged;
 use App\Models\Application;
 use App\Models\HadKifayahSetting;
 use App\Models\PortalUser;
@@ -10,6 +11,7 @@ use App\Services\HadAlKifayahService;
 use Database\Seeders\HadKifayahSettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -112,6 +114,35 @@ class PortalApplicationTest extends TestCase
         $this->assertEquals(4, $profile->bilangan_tanggungan);
         $this->assertGreaterThan(0, (float) $profile->had_kifayah);
         $this->assertEquals($profile->had_kifayah, $application->had_kifayah_result);
+    }
+
+    public function test_submit_broadcasts_realtime_application_update(): void
+    {
+        Event::fake([RealtimeResourceChanged::class]);
+
+        $user = PortalUser::factory()->create(['ic_no' => '900101011234']);
+        $application = Application::create([
+            'user_id' => $user->id,
+            'full_name' => 'Ali Bin Abu',
+            'ic_no' => '900101011234',
+            'phone' => '0123456789',
+            'email' => $user->email,
+            'lokasi' => 'bandar',
+            'status_rumah' => 'percuma',
+            'household_count' => 1,
+            'monthly_income' => 800,
+            'status' => 'draft',
+        ]);
+
+        $this->actingAs($user, 'portal')
+            ->post(route('user.applications.submit', $application->id))
+            ->assertRedirect(route('user.applications.show', $application->id));
+
+        Event::assertDispatched(RealtimeResourceChanged::class, function (RealtimeResourceChanged $event) use ($user) {
+            return $event->resource === 'application'
+                && $event->action === 'submitted'
+                && $event->portalUserId === $user->id;
+        });
     }
 
     public function test_status_page_requires_authentication(): void

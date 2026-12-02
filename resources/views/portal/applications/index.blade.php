@@ -340,3 +340,11 @@
 @endpush
 @endsection
 
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        window.realtimeReloadOn?.(['application']);
+    });
+</script>
+@endpush
+

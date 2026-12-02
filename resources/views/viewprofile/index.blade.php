@@ -143,3 +143,11 @@
     <x-pagination :paginator="$items" />
 </x-app-card>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        window.realtimeReloadOn?.(['profile', 'application', 'dashboard']);
+    });
+</script>
+@endpush
