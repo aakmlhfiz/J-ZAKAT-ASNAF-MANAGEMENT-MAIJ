@@ -49,6 +49,10 @@
         </div>
         <div class="ml-auto flex items-center gap-2">
             @if($application->status === 'draft')
+            <a href="{{ route('user.applications.edit', $application->id) }}" class="btn btn-outline btn-sm">
+                <i class="fa-solid fa-pen text-[12px]"></i>
+                <span>{{ __('applications.show.edit') }}</span>
+            </a>
             <form method="POST" action="{{ route('user.applications.submit', $application->id) }}" onsubmit="return confirm(@js(__('applications.show.confirm_submit')))">
                 @csrf
                 <button type="submit" class="btn btn-primary btn-sm">
@@ -222,10 +226,10 @@
                         'n_kanak_tidak_bersekolah' => __('applications.create.n_kanak_tidak_bersekolah'),
                         'n_kanak_bawah_5' => __('applications.create.n_kanak_bawah_5'),
                     ] as $key => $label)
-                        @if((int) $application->{$key} > 0)
+                        @if((int) data_get($application, $key) > 0)
                             <div class="flex justify-between gap-2">
                                 <dt class="text-small text-secondary">{{ $label }}</dt>
-                                <dd class="text-body text-text font-medium text-right">{{ (int) $application->{$key} }}</dd>
+                                <dd class="text-body text-text font-medium text-right">{{ (int) data_get($application, $key) }}</dd>
                             </div>
                         @endif
                     @endforeach
@@ -244,6 +248,29 @@
                     <p class="text-small text-secondary mt-1">{{ __('applications.show.ai_score', ['score' => $application->ai_score]) }}</p>
                     @endif
                 </div>
+            </x-app-card>
+            @endif
+
+            @if((float) $application->kos_sebut_harga_perubatan > 0)
+            <x-app-card class="p-5">
+                <h3 class="text-h3 text-text mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-stethoscope text-tertiary text-[14px]"></i>
+                    {{ __('applications.show.medical_assistance') }}
+                </h3>
+                <dl class="space-y-3">
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-small text-secondary">{{ __('applications.show.field.medical_cost') }}</dt>
+                        <dd class="text-body text-text font-medium text-right">RM {{ number_format((float) $application->kos_sebut_harga_perubatan, 2) }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-small text-secondary">{{ __('applications.show.field.medical_value') }}</dt>
+                        <dd class="text-body text-text font-medium text-right">{{ $application->jumlah_nilai_perubatan !== null ? 'RM '.number_format((float) $application->jumlah_nilai_perubatan, 2) : '—' }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-2 pt-3 border-t border-divider">
+                        <dt class="text-body text-text font-semibold">{{ __('applications.show.field.medical_aid') }}</dt>
+                        <dd class="text-body font-bold text-danger text-right">RM {{ number_format((float) $application->bantuan_perubatan, 2) }}</dd>
+                    </div>
+                </dl>
             </x-app-card>
             @endif
 

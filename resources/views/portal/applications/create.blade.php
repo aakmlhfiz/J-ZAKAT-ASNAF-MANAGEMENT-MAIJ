@@ -1,14 +1,19 @@
 @extends('portal.layouts.app')
-@section('title', __('applications.create.title'))
-@section('page-title', __('applications.create.page_title'))
+@section('title', isset($application) ? __('applications.create.edit_title') : __('applications.create.title'))
+@section('page-title', isset($application) ? __('applications.create.edit_page_title') : __('applications.create.page_title'))
 
 @section('content')
-@php $user = auth('portal')->user(); @endphp
+@php
+    $user = auth('portal')->user();
+    $isEdit = isset($application);
+    $app = $application ?? null;
+    $old = fn (string $key, $default = null) => old($key, $app ? ($app->{$key} ?? $default) : $default);
+@endphp
 
 <div class="max-w-2xl" x-data="applicationForm()">
     <div class="mb-6">
-        <h1 class="text-title text-text">{{ __('applications.create.heading') }}</h1>
-        <p class="text-body text-secondary mt-1">{{ __('applications.create.subtitle') }}</p>
+        <h1 class="text-title text-text">{{ $isEdit ? __('applications.create.edit_heading') : __('applications.create.heading') }}</h1>
+        <p class="text-body text-secondary mt-1">{{ $isEdit ? __('applications.create.edit_subtitle') : __('applications.create.subtitle') }}</p>
     </div>
 
     <x-app-card class="p-6 mb-5">
@@ -28,8 +33,11 @@
             </template>
         </div>
 
-        <form method="POST" action="{{ route('user.applications.store') }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ $isEdit ? route('user.applications.update', $application->id) : route('user.applications.store') }}" enctype="multipart/form-data">
             @csrf
+            @if($isEdit)
+                @method('PUT')
+            @endif
 
             {{-- Step 1: Maklumat Peribadi --}}
             <div x-show="step === 0">
@@ -165,6 +173,13 @@
                             class="input-base w-full @error('spouse_income') input-error @enderror">
                         @error('spouse_income') <p class="text-small text-danger mt-1">{{ $message }}</p> @enderror
                     </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-small font-medium text-text mb-1.5">{{ __('applications.create.medical_cost') }}</label>
+                        <input type="number" name="kos_sebut_harga_perubatan" x-model.number="form.kos_sebut_harga_perubatan" min="0" step="0.01"
+                            class="input-base w-full @error('kos_sebut_harga_perubatan') input-error @enderror">
+                        <p class="text-small text-secondary mt-1">{{ __('applications.create.medical_hint') }}</p>
+                        @error('kos_sebut_harga_perubatan') <p class="text-small text-danger mt-1">{{ $message }}</p> @enderror
+                    </div>
 
                     @php
                         $maijFields = [
@@ -256,6 +271,7 @@
                     <div><span class="text-secondary">{{ __('applications.create.review.status_rumah') }}</span> <span class="font-medium" x-text="form.status_rumah || '-'"></span></div>
                     <div><span class="text-secondary">{{ __('applications.create.review.income') }}</span> <span class="font-medium">RM <span x-text="parseFloat(form.monthly_income || 0).toFixed(2)"></span></span></div>
                     <div><span class="text-secondary">{{ __('applications.create.review.spouse_income') }}</span> <span class="font-medium">RM <span x-text="parseFloat(form.spouse_income || 0).toFixed(2)"></span></span></div>
+                    <div><span class="text-secondary">{{ __('applications.create.review.medical_cost') }}</span> <span class="font-medium">RM <span x-text="parseFloat(form.kos_sebut_harga_perubatan || 0).toFixed(2)"></span></span></div>
                     <div><span class="text-secondary">{{ __('applications.create.review.assistance_type') }}</span> <span class="font-medium" x-text="form.assistance_type || '-'"></span></div>
                     <div><span class="text-secondary">{{ __('applications.create.review.frequency') }}</span> <span class="font-medium" x-text="form.assistance_frequency || '-'"></span></div>
                 </div>
@@ -276,7 +292,7 @@
                     </button>
                     <button type="submit" class="btn btn-primary btn-md" x-show="step === 2">
                         <i class="fa-solid fa-paper-plane text-[13px]"></i>
-                        <span>{{ __('applications.create.submit') }}</span>
+                        <span>{{ $isEdit ? __('applications.create.save_changes') : __('applications.create.submit') }}</span>
                     </button>
                 </div>
             </div>
@@ -296,35 +312,36 @@
                 @json(__('applications.create.steps.review')),
             ],
             form: {
-                full_name: @json(old('full_name', $user->name)),
-                ic_no: @json(old('ic_no', $user->ic_no)),
-                date_of_birth: @json(old('date_of_birth', $user->date_of_birth?->format('Y-m-d'))),
-                gender: @json(old('gender', $user->gender)),
-                phone: @json(old('phone', $user->phone)),
-                email: @json(old('email', $user->email)),
-                address: @json(old('address', $user->address)),
-                district: @json(old('district', $user->district)),
-                state: @json(old('state', $user->state)),
-                postcode: @json(old('postcode', $user->postcode)),
-                marital_status: @json(old('marital_status')),
-                lokasi: @json(old('lokasi', 'bandar')),
-                status_rumah: @json(old('status_rumah', 'percuma')),
-                n_isteri_suami: @json(old('n_isteri_suami', 0)),
-                n_ibu_bapa: @json(old('n_ibu_bapa', 0)),
-                n_dewasa_tidak_bekerja: @json(old('n_dewasa_tidak_bekerja', 0)),
-                n_dewasa_bekerja_tanggung: @json(old('n_dewasa_bekerja_tanggung', 0)),
-                n_ipt: @json(old('n_ipt', 0)),
-                n_remaja: @json(old('n_remaja', 0)),
-                n_kanak_rendah: @json(old('n_kanak_rendah', 0)),
-                n_kanak_tadika: @json(old('n_kanak_tadika', 0)),
-                n_kanak_tidak_bersekolah: @json(old('n_kanak_tidak_bersekolah', 0)),
-                n_kanak_bawah_5: @json(old('n_kanak_bawah_5', 0)),
-                occupation: @json(old('occupation')),
-                income_source: @json(old('income_source')),
-                monthly_income: @json(old('monthly_income', 0)),
-                spouse_income: @json(old('spouse_income', 0)),
-                assistance_type: @json(old('assistance_type')),
-                assistance_frequency: @json(old('assistance_frequency')),
+                full_name: @json($old('full_name', $user->name)),
+                ic_no: @json($old('ic_no', $user->ic_no)),
+                date_of_birth: @json(old('date_of_birth', $app?->date_of_birth?->format('Y-m-d') ?? $user->date_of_birth?->format('Y-m-d'))),
+                gender: @json($old('gender', $user->gender)),
+                phone: @json($old('phone', $user->phone)),
+                email: @json($old('email', $user->email)),
+                address: @json($old('address', $user->address)),
+                district: @json($old('district', $user->district)),
+                state: @json($old('state', $user->state)),
+                postcode: @json($old('postcode', $user->postcode)),
+                marital_status: @json($old('marital_status')),
+                lokasi: @json($old('lokasi', 'bandar')),
+                status_rumah: @json($old('status_rumah', 'percuma')),
+                n_isteri_suami: @json($old('n_isteri_suami', 0)),
+                n_ibu_bapa: @json($old('n_ibu_bapa', 0)),
+                n_dewasa_tidak_bekerja: @json($old('n_dewasa_tidak_bekerja', 0)),
+                n_dewasa_bekerja_tanggung: @json($old('n_dewasa_bekerja_tanggung', 0)),
+                n_ipt: @json($old('n_ipt', 0)),
+                n_remaja: @json($old('n_remaja', 0)),
+                n_kanak_rendah: @json($old('n_kanak_rendah', 0)),
+                n_kanak_tadika: @json($old('n_kanak_tadika', 0)),
+                n_kanak_tidak_bersekolah: @json($old('n_kanak_tidak_bersekolah', 0)),
+                n_kanak_bawah_5: @json($old('n_kanak_bawah_5', 0)),
+                occupation: @json($old('occupation')),
+                income_source: @json($old('income_source')),
+                monthly_income: @json($old('monthly_income', 0)),
+                spouse_income: @json($old('spouse_income', 0)),
+                kos_sebut_harga_perubatan: @json($old('kos_sebut_harga_perubatan', 0)),
+                assistance_type: @json($old('assistance_type')),
+                assistance_frequency: @json($old('assistance_frequency')),
             },
             get householdTotal() {
                 const keys = [

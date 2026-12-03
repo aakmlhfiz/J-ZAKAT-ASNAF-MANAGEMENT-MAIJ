@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\PortalApplicationController as AdminPortalApplicationController;
 use App\Http\Controllers\AdminInvitationController;
 use App\Http\Controllers\AiAssessmentController;
 use App\Http\Controllers\AiController;
@@ -129,6 +130,12 @@ Route::middleware(['auth:web'])->prefix('app')->group(function () {
 
     Route::get('/history', [HistoryController::class, 'index'])->name('history');
 
+    Route::get('/portal-applications', [AdminPortalApplicationController::class, 'index'])->name('admin.portal-applications.index');
+    Route::get('/portal-applications/{application}', [AdminPortalApplicationController::class, 'show'])->name('admin.portal-applications.show');
+    Route::post('/portal-applications/{application}/approve', [AdminPortalApplicationController::class, 'approve'])->name('admin.portal-applications.approve');
+    Route::post('/portal-applications/{application}/reject', [AdminPortalApplicationController::class, 'reject'])->name('admin.portal-applications.reject');
+    Route::get('/portal-applications/{application}/documents/{type}', [AdminPortalApplicationController::class, 'downloadDocument'])->name('admin.portal-applications.document');
+
     Route::get('/household', [HouseholdController::class, 'dashboard'])->name('household.dashboard');
     Route::get('/household/search', [HouseholdController::class, 'search'])->name('household.search');
     Route::get('/household/{id}', [HouseholdController::class, 'show'])->name('household.show');
@@ -201,6 +208,8 @@ Route::middleware(['auth:portal', 'portal.active'])->prefix('user')->name('user.
     Route::get('/applications', [PortalApplicationController::class, 'index'])->name('applications.index');
     Route::get('/applications/create', [PortalApplicationController::class, 'create'])->name('applications.create');
     Route::post('/applications', [PortalApplicationController::class, 'store'])->name('applications.store');
+    Route::get('/applications/{id}/edit', [PortalApplicationController::class, 'edit'])->name('applications.edit');
+    Route::put('/applications/{id}', [PortalApplicationController::class, 'update'])->name('applications.update');
 
     Route::get('/forms/borang-bantuan', [PortalFormController::class, 'borangBantuan'])->name('forms.borang-bantuan');
 

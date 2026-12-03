@@ -51,9 +51,100 @@ class ApplicationController extends Controller
     {
         $user = auth('portal')->user();
 
+        $validated = $request->validate($this->applicationRules($request));
+
+        $maijCounts = $this->maijCounts($validated);
+
+        $validated['user_id'] = $user->id;
+        $validated['status'] = 'draft';
+        $validated['spouse_income'] = $validated['spouse_income'] ?? 0;
+        $validated['total_household_income'] = $validated['monthly_income'] + $validated['spouse_income'];
+        $validated['household_count'] = 1 + array_sum($maijCounts);
+        $validated = array_merge($validated, $maijCounts);
+        $validated['ic_document'] = $this->storeUpload($request, 'ic_document');
+        $validated['salary_document'] = $this->storeUpload($request, 'salary_document');
+
+        $application = Application::create($validated);
+
+        RealtimeService::application('created', $application->id, $user->id, [
+            'status' => $application->status,
+        ]);
+
+        return redirect()->route('user.applications.show', $application->id)
+            ->with('success', __('applications.messages.created'));
+    }
+
+    public function edit($id)
+    {
+        $user = auth('portal')->user();
+        $application = $user->applications()->findOrFail($id);
+
+        if ($application->status !== 'draft') {
+            return redirect()
+                ->route('user.applications.show', $application->id)
+                ->with('error', __('applications.messages.edit_not_allowed'));
+        }
+
+        $states = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'WP Kuala Lumpur', 'WP Labuan', 'WP Putrajaya'];
+        $assistanceTypes = AssistanceHistory::jenisBantuanOptions();
+
+        return view('portal.applications.create', compact('user', 'application', 'states', 'assistanceTypes'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $user = auth('portal')->user();
+        $application = $user->applications()->findOrFail($id);
+
+        if ($application->status !== 'draft') {
+            return redirect()
+                ->route('user.applications.show', $application->id)
+                ->with('error', __('applications.messages.edit_not_allowed'));
+        }
+
+        $validated = $request->validate($this->applicationRules($request));
+        $maijCounts = $this->maijCounts($validated);
+
+        $validated['spouse_income'] = $validated['spouse_income'] ?? 0;
+        $validated['total_household_income'] = $validated['monthly_income'] + $validated['spouse_income'];
+        $validated['household_count'] = 1 + array_sum($maijCounts);
+        $validated = array_merge($validated, $maijCounts);
+
+        foreach (['ic_document', 'salary_document'] as $key) {
+            if ($request->hasFile($key)) {
+                if ($application->{$key}) {
+                    Storage::disk('local')->delete($application->{$key});
+                }
+
+                $validated[$key] = $request->file($key)->store('applications', 'local');
+            }
+        }
+
+        $application->update($validated);
+
+        RealtimeService::application('updated', $application->id, $user->id, [
+            'status' => $application->status,
+        ]);
+
+        return redirect()
+            ->route('user.applications.show', $application->id)
+            ->with('success', __('applications.messages.updated'));
+    }
+
+    private function storeUpload(Request $request, string $key): ?string
+    {
+        if (! $request->hasFile($key)) {
+            return null;
+        }
+
+        return $request->file($key)->store('applications', 'local');
+    }
+
+    private function applicationRules(Request $request): array
+    {
         $maxSize = (int) config('portal.max_upload_kb', 10240);
 
-        $validated = $request->validate([
+        return [
             'full_name' => ['required', 'string', 'max:255'],
             'ic_no' => ['required', 'string', 'max:12'],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
@@ -84,38 +175,10 @@ class ApplicationController extends Controller
             'income_source' => ['nullable', 'in:employment,business,pension,none,other'],
             'assistance_type' => ['nullable', 'string', 'max:100'],
             'assistance_frequency' => ['nullable', 'in:monthly,one_off'],
+            'kos_sebut_harga_perubatan' => ['nullable', 'numeric', 'min:0'],
             'ic_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:'.$maxSize],
             'salary_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:'.$maxSize],
-        ]);
-
-        $maijCounts = $this->maijCounts($validated);
-
-        $validated['user_id'] = $user->id;
-        $validated['status'] = 'draft';
-        $validated['spouse_income'] = $validated['spouse_income'] ?? 0;
-        $validated['total_household_income'] = $validated['monthly_income'] + $validated['spouse_income'];
-        $validated['household_count'] = 1 + array_sum($maijCounts);
-        $validated = array_merge($validated, $maijCounts);
-        $validated['ic_document'] = $this->storeUpload($request, 'ic_document');
-        $validated['salary_document'] = $this->storeUpload($request, 'salary_document');
-
-        $application = Application::create($validated);
-
-        RealtimeService::application('created', $application->id, $user->id, [
-            'status' => $application->status,
-        ]);
-
-        return redirect()->route('user.applications.show', $application->id)
-            ->with('success', __('applications.messages.created'));
-    }
-
-    private function storeUpload(Request $request, string $key): ?string
-    {
-        if (! $request->hasFile($key)) {
-            return null;
-        }
-
-        return $request->file($key)->store('applications', 'local');
+        ];
     }
 
     /**
@@ -210,6 +273,7 @@ class ApplicationController extends Controller
             'lokasi' => $application->lokasi ?? 'bandar',
             'status_rumah' => $application->status_rumah ?? 'percuma',
             'perumahan' => ($application->status_rumah ?? 'percuma') === 'berbayar' ? 'sewa' : 'sendiri',
+            'kos_sebut_harga_perubatan' => (float) ($application->kos_sebut_harga_perubatan ?? 0),
         ] + $maijCounts);
 
         $profil->save();
@@ -219,6 +283,9 @@ class ApplicationController extends Controller
 
         $application->update([
             'had_kifayah_result' => $profil->had_kifayah,
+            'kos_sebut_harga_perubatan' => $profil->kos_sebut_harga_perubatan,
+            'jumlah_nilai_perubatan' => $profil->jumlah_nilai_perubatan,
+            'bantuan_perubatan' => $profil->bantuan_perubatan,
             'ai_score' => $profil->ai_score,
             'ai_recommendation' => match ($profil->status_kelayakan) {
                 HadAlKifayahService::STATUS_LAYAK => 'approve',

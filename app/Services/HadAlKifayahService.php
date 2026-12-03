@@ -332,11 +332,15 @@ class HadAlKifayahService
             'n_kanak_bersekolah' => (int) $p->n_kanak_rendah + (int) $p->n_kanak_tadika,
             'n_kanak_tidak_bersekolah' => (int) ($p->n_kanak_tidak_bersekolah ?? 0),
             'n_kanak_bawah_5' => (int) ($p->n_kanak_bawah_5 ?? 0),
+            'kos_sebut_harga_perubatan' => (float) ($p->kos_sebut_harga_perubatan ?? 0),
         ]);
 
         $p->had_kifayah = $r['had_kifayah_total'];
         $p->status_kelayakan = $r['status'];
         $p->ai_score = $r['confidence'];
+        $p->kos_sebut_harga_perubatan = $r['kos_perubatan'];
+        $p->jumlah_nilai_perubatan = $r['jumlah_nilai_perubatan'];
+        $p->bantuan_perubatan = $r['bantuan_perubatan'];
 
         return $p;
     }

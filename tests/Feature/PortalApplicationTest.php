@@ -94,6 +94,7 @@ class PortalApplicationTest extends TestCase
             'n_kanak_tidak_bersekolah' => 0,
             'n_kanak_bawah_5' => 0,
             'monthly_income' => 800,
+            'kos_sebut_harga_perubatan' => 100,
             'status' => 'draft',
         ]);
 
@@ -114,6 +115,83 @@ class PortalApplicationTest extends TestCase
         $this->assertEquals(4, $profile->bilangan_tanggungan);
         $this->assertGreaterThan(0, (float) $profile->had_kifayah);
         $this->assertEquals($profile->had_kifayah, $application->had_kifayah_result);
+        $this->assertEquals(100, (float) $profile->kos_sebut_harga_perubatan);
+        $this->assertEquals(-1500, (float) $profile->jumlah_nilai_perubatan);
+        $this->assertEquals(700, (float) $profile->bantuan_perubatan);
+        $this->assertEquals(700, (float) $application->bantuan_perubatan);
+    }
+
+    public function test_portal_user_can_edit_and_update_a_draft(): void
+    {
+        $user = PortalUser::factory()->create(['ic_no' => '900101011234']);
+        $application = Application::create([
+            'user_id' => $user->id,
+            'full_name' => 'Ali Bin Abu',
+            'ic_no' => '900101011234',
+            'phone' => '0123456789',
+            'email' => $user->email,
+            'lokasi' => 'bandar',
+            'status_rumah' => 'percuma',
+            'household_count' => 1,
+            'monthly_income' => 800,
+            'status' => 'draft',
+        ]);
+
+        $this->actingAs($user, 'portal')
+            ->get(route('user.applications.edit', $application->id))
+            ->assertOk()
+            ->assertSee('Ali Bin Abu');
+
+        $this->actingAs($user, 'portal')
+            ->put(route('user.applications.update', $application->id), [
+                'full_name' => 'Ali Bin Abu Updated',
+                'ic_no' => '900101011234',
+                'phone' => '0199999999',
+                'email' => $user->email,
+                'lokasi' => 'luar_bandar',
+                'status_rumah' => 'berbayar',
+                'n_isteri_suami' => 1,
+                'n_ibu_bapa' => 0,
+                'n_dewasa_tidak_bekerja' => 0,
+                'n_dewasa_bekerja_tanggung' => 0,
+                'n_ipt' => 0,
+                'n_remaja' => 0,
+                'n_kanak_rendah' => 0,
+                'n_kanak_tadika' => 0,
+                'n_kanak_tidak_bersekolah' => 0,
+                'n_kanak_bawah_5' => 0,
+                'monthly_income' => 900,
+                'kos_sebut_harga_perubatan' => 150,
+            ])
+            ->assertRedirect(route('user.applications.show', $application->id));
+
+        $application->refresh();
+
+        $this->assertEquals('Ali Bin Abu Updated', $application->full_name);
+        $this->assertEquals('luar_bandar', $application->lokasi);
+        $this->assertEquals('berbayar', $application->status_rumah);
+        $this->assertEquals(2, $application->household_count);
+        $this->assertEquals(150, (float) $application->kos_sebut_harga_perubatan);
+        $this->assertEquals('draft', $application->status);
+    }
+
+    public function test_submitted_application_cannot_be_edited(): void
+    {
+        $user = PortalUser::factory()->create();
+        $application = Application::create([
+            'user_id' => $user->id,
+            'full_name' => 'Ali Bin Abu',
+            'ic_no' => '900101011234',
+            'phone' => '0123456789',
+            'email' => $user->email,
+            'status' => 'submitted',
+            'submitted_at' => now(),
+        ]);
+
+        $this->actingAs($user, 'portal')
+            ->get(route('user.applications.edit', $application->id))
+            ->assertRedirect(route('user.applications.show', $application->id))
+            ->assertSessionHas('error');
     }
 
     public function test_submit_broadcasts_realtime_application_update(): void

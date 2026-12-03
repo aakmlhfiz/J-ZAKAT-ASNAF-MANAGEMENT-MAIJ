@@ -21,7 +21,8 @@ class Application extends Model
         'submitted_at', 'approved_at', 'rejected_at',
         'salary_reminder_sent_at',
         'reviewed_at', 'reviewed_by',
-        'had_kifayah_result', 'ai_score', 'ai_recommendation',
+        'had_kifayah_result', 'kos_sebut_harga_perubatan', 'jumlah_nilai_perubatan', 'bantuan_perubatan',
+        'ai_score', 'ai_recommendation',
     ];
 
     protected $casts = [
@@ -48,6 +49,9 @@ class Application extends Model
         'spouse_income' => 'decimal:2',
         'total_household_income' => 'decimal:2',
         'had_kifayah_result' => 'decimal:2',
+        'kos_sebut_harga_perubatan' => 'decimal:2',
+        'jumlah_nilai_perubatan' => 'decimal:2',
+        'bantuan_perubatan' => 'decimal:2',
     ];
 
     public function user()

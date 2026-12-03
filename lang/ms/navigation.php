@@ -22,6 +22,7 @@ return [
             'asnaf_profile' => 'Profil Asnaf',
             'asnaf_list' => 'Senarai Asnaf',
             'applications' => 'Permohonan',
+            'portal_applications' => 'Permohonan Portal',
             'ai_assistant' => 'AI Assistant',
             'had_kifayah' => 'Had Kifayah',
             'ai_assessment' => 'Penilaian AI',
@@ -107,7 +108,9 @@ return [
         'letters_receipts' => 'Surat & Resit',
         'notifications' => 'Notifikasi',
         'new_application' => 'Mohon Baharu',
+        'edit_application' => 'Edit Permohonan',
         'details' => 'Butiran',
         'create' => 'Cipta',
+        'portal_applications' => 'Permohonan Portal',
     ],
 ];

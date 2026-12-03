@@ -22,6 +22,7 @@ return [
             'asnaf_profile' => 'Asnaf Profile',
             'asnaf_list' => 'Asnaf List',
             'applications' => 'Applications',
+            'portal_applications' => 'Portal Applications',
             'ai_assistant' => 'AI Assistant',
             'had_kifayah' => 'Had Kifayah',
             'ai_assessment' => 'AI Assessment',
@@ -107,7 +108,9 @@ return [
         'letters_receipts' => 'Letters & Receipts',
         'notifications' => 'Notifications',
         'new_application' => 'New Application',
+        'edit_application' => 'Edit Application',
         'details' => 'Details',
         'create' => 'Create',
+        'portal_applications' => 'Portal Applications',
     ],
 ];
