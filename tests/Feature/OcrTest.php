@@ -44,12 +44,16 @@ class OcrTest extends TestCase
         $this->actingAs($admin, 'web')
             ->get(route('admin.ocr.index'))
             ->assertOk()
-            ->assertSee('test.pdf');
+            ->assertSee('test.pdf')
+            ->assertSee('OCR Dokumen')
+            ->assertDontSee('admin.ocr.title');
 
         $this->actingAs($admin, 'web')
             ->get(route('admin.ocr.show', $document))
             ->assertOk()
-            ->assertSee('test.pdf');
+            ->assertSee('test.pdf')
+            ->assertSee('Butiran Dokumen OCR')
+            ->assertDontSee('admin.ocr.show.title');
     }
 
     public function test_admin_can_upload_a_document(): void

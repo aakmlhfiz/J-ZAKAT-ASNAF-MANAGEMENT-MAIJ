@@ -1,7 +1,5 @@
-@extends('layouts.app', [
-    'title' => __('admin.ocr.title'),
-    'subtitle' => __('admin.ocr.subtitle'),
-])
+@extends('layouts.app')
+@section('title', __('admin.ocr.title'))
 
 @section('content')
 @php
@@ -17,6 +15,19 @@
         'completed' => 'success',
         'failed' => 'danger',
     ];
+    $statCards = [
+        ['label' => __('admin.ocr.stats.total'), 'value' => $totals['all'], 'icon' => 'fa-folder-open', 'tone' => 'primary'],
+        ['label' => __('admin.ocr.stats.pending'), 'value' => $totals['pending'], 'icon' => 'fa-clock', 'tone' => 'warning'],
+        ['label' => __('admin.ocr.stats.completed'), 'value' => $totals['completed'], 'icon' => 'fa-circle-check', 'tone' => 'success'],
+        ['label' => __('admin.ocr.stats.failed'), 'value' => $totals['failed'], 'icon' => 'fa-circle-xmark', 'tone' => 'danger'],
+    ];
+    $toneClasses = [
+        'primary' => ['bg' => 'bg-primary-soft', 'text' => 'text-primary'],
+        'warning' => ['bg' => 'bg-warning-soft', 'text' => 'text-warning'],
+        'success' => ['bg' => 'bg-success-soft', 'text' => 'text-success'],
+        'danger' => ['bg' => 'bg-danger-soft', 'text' => 'text-danger'],
+    ];
+    $maxSize = number_format(((int) config('ocr.max_upload_kb', 10240)) / 1024, 0);
 @endphp
 
 <x-page-header
@@ -24,25 +35,28 @@
     :subtitle="__('admin.ocr.subtitle')"
     :eyebrow="__('admin.ocr.eyebrow')"
     icon="file-scan"
-/>
+>
+    <x-slot:actions>
+        <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-pill text-[12px] font-semibold {{ $enabled ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning' }}">
+            <i class="fa-solid {{ $enabled ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
+            {{ $enabled ? __('admin.ocr.upload.service_active') : __('admin.ocr.upload.service_inactive') }}
+        </span>
+    </x-slot:actions>
+</x-page-header>
 
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 mb-6 stagger">
-    <div class="surface p-4">
-        <p class="text-eyebrow text-tertiary">{{ __('admin.ocr.stats.total') }}</p>
-        <p class="text-metric-sm text-text mt-1.5 tabular-nums">{{ number_format($totals['all']) }}</p>
-    </div>
-    <div class="surface p-4">
-        <p class="text-eyebrow text-warning">{{ __('admin.ocr.stats.pending') }}</p>
-        <p class="text-metric-sm text-warning mt-1.5 tabular-nums">{{ number_format($totals['pending']) }}</p>
-    </div>
-    <div class="surface p-4">
-        <p class="text-eyebrow text-success">{{ __('admin.ocr.stats.completed') }}</p>
-        <p class="text-metric-sm text-success mt-1.5 tabular-nums">{{ number_format($totals['completed']) }}</p>
-    </div>
-    <div class="surface p-4">
-        <p class="text-eyebrow text-danger">{{ __('admin.ocr.stats.failed') }}</p>
-        <p class="text-metric-sm text-danger mt-1.5 tabular-nums">{{ number_format($totals['failed']) }}</p>
-    </div>
+    @foreach($statCards as $card)
+        @php $tone = $toneClasses[$card['tone']] ?? $toneClasses['primary']; @endphp
+        <div class="surface p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-[8px] {{ $tone['bg'] }} {{ $tone['text'] }} flex items-center justify-center shrink-0">
+                <i class="fa-solid {{ $card['icon'] }} text-[14px]"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-eyebrow text-tertiary">{{ $card['label'] }}</p>
+                <p class="text-metric-sm {{ $tone['text'] }} mt-0.5 tabular-nums">{{ number_format($card['value']) }}</p>
+            </div>
+        </div>
+    @endforeach
 </div>
 
 @if(session('success'))
@@ -58,29 +72,34 @@
     </div>
 @endif
 
-<x-app-card class="p-5 mb-5" :hover="false">
+<x-app-card id="upload" class="p-5 mb-5" :hover="false">
     <div class="flex items-start gap-3 mb-4">
         <div class="w-11 h-11 rounded-[8px] bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <i class="fa-solid fa-cloud-arrow-up text-[16px]"></i>
         </div>
-        <div>
+        <div class="min-w-0">
             <h2 class="text-h3 text-text">{{ __('admin.ocr.upload.title') }}</h2>
             <p class="text-small text-secondary mt-0.5">{{ __('admin.ocr.upload.description') }}</p>
         </div>
     </div>
 
     @if($enabled)
-        <form method="POST" action="{{ route('admin.ocr.store') }}" enctype="multipart/form-data" class="flex flex-col sm:flex-row gap-3 sm:items-center">
+        <form method="POST" action="{{ route('admin.ocr.store') }}" enctype="multipart/form-data" class="space-y-3">
             @csrf
-            <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required
-                class="input-base flex-1 @error('file') input-error @enderror">
-            <x-app-button type="submit" variant="primary" size="md" icon="fa-scan">{{ __('admin.ocr.upload.button') }}</x-app-button>
+            <div class="rounded-[10px] border border-dashed border-divider bg-muted/40 p-4">
+                <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required
+                    class="block w-full text-small text-text file:mr-3 file:rounded-[8px] file:border-0 file:bg-primary file:px-3 file:py-2 file:text-[12px] file:font-semibold file:text-white hover:file:bg-primary/90 @error('file') input-error @enderror">
+                <p class="text-[11px] text-tertiary mt-2">{{ __('admin.ocr.upload.accepted', ['size' => $maxSize]) }}</p>
+            </div>
+            @error('file') <p class="text-small text-danger">{{ $message }}</p> @enderror
+            <div class="flex justify-end">
+                <x-app-button type="submit" variant="primary" size="md" icon="fa-scan">{{ __('admin.ocr.upload.button') }}</x-app-button>
+            </div>
         </form>
-        @error('file') <p class="text-small text-danger mt-2">{{ $message }}</p> @enderror
     @else
-        <div class="p-3 rounded-[8px] bg-warning-soft border border-warning/20 text-small text-text">
-            <i class="fa-solid fa-triangle-exclamation text-warning mr-1.5"></i>
-            {{ __('admin.ocr.upload.disabled') }}
+        <div class="p-3 rounded-[8px] bg-warning-soft border border-warning/20 text-small text-text flex items-start gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-warning mt-0.5"></i>
+            <span>{{ __('admin.ocr.upload.disabled') }}</span>
         </div>
     @endif
 </x-app-card>
@@ -91,7 +110,7 @@
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary text-[13px] pointer-events-none"></i>
             <input type="search" name="search" value="{{ $search }}" placeholder="{{ __('admin.ocr.search_placeholder') }}" class="input-base pl-10 py-2.5 text-[13px]">
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap overflow-x-auto pb-1 lg:pb-0">
             @foreach($filters as $value => $filter)
                 @php
                     $isActive = ($status ?? '') === $value;
@@ -99,7 +118,7 @@
                         ? route('admin.ocr.index', ['search' => $search])
                         : route('admin.ocr.index', ['status' => $value, 'search' => $search]);
                 @endphp
-                <a href="{{ $href }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-pill text-[13px] font-semibold transition-apple {{ $isActive ? 'bg-primary text-white shadow-sm' : 'bg-muted text-text hover:bg-divider' }}">
+                <a href="{{ $href }}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-pill text-[13px] font-semibold transition-apple {{ $isActive ? 'bg-primary text-white shadow-sm' : 'bg-muted text-text hover:bg-divider' }}">
                     <span>{{ $filter['label'] }}</span>
                     <span class="opacity-70 tabular-nums">{{ $filter['count'] }}</span>
                 </a>
@@ -124,24 +143,34 @@
             </thead>
             <tbody>
                 @forelse($items as $document)
-                    @php $tone = $statusTone[$document->status] ?? 'secondary'; @endphp
+                    @php
+                        $tone = $statusTone[$document->status] ?? 'secondary';
+                        $size = $document->file_size >= 1048576
+                            ? number_format($document->file_size / 1048576, 1).' MB'
+                            : number_format($document->file_size / 1024, 0).' KB';
+                    @endphp
                     <tr>
                         <td>
-                            <a href="{{ route('admin.ocr.show', $document) }}" class="font-medium text-text hover:text-primary">
-                                {{ $document->original_filename }}
-                            </a>
-                            <p class="text-[11px] text-secondary">{{ $document->mime_type }}</p>
+                            <div class="flex items-center gap-3 min-w-[220px]">
+                                <div class="w-9 h-9 rounded-[8px] bg-muted text-secondary flex items-center justify-center shrink-0">
+                                    <i class="fa-solid {{ str_contains($document->mime_type, 'pdf') ? 'fa-file-pdf' : 'fa-file-image' }} text-[13px]"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <a href="{{ route('admin.ocr.show', $document) }}" class="font-medium text-text hover:text-primary truncate block max-w-[260px]">
+                                        {{ $document->original_filename }}
+                                    </a>
+                                    <p class="text-[11px] text-secondary">{{ $size }}</p>
+                                </div>
+                            </div>
                         </td>
                         <td>
-                            <x-status-badge :status="$tone">
-                                {{ __('admin.ocr.status.'.$document->status) }}
-                            </x-status-badge>
+                            <x-status-badge :status="$tone">{{ __('admin.ocr.status.'.$document->status) }}</x-status-badge>
                         </td>
                         <td class="text-right tabular-nums">
-                            {{ $document->confidence !== null ? number_format((float) $document->confidence, 2) : '—' }}
+                            {{ $document->confidence !== null ? number_format((float) $document->confidence * 100, 0).'%' : '—' }}
                         </td>
                         <td class="text-right tabular-nums">{{ $document->page_count ?? '—' }}</td>
-                        <td class="text-secondary">{{ $document->created_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }}</td>
+                        <td class="text-secondary whitespace-nowrap">{{ $document->created_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }}</td>
                         <td class="text-right">
                             <a href="{{ route('admin.ocr.show', $document) }}" class="btn btn-ghost btn-icon btn-sm" title="{{ __('admin.ocr.actions.view') }}">
                                 <i class="fa-solid fa-eye text-[12px]"></i>
@@ -151,7 +180,11 @@
                 @empty
                     <tr>
                         <td colspan="6">
-                            <x-empty-state icon="fa-file-circle-question" :title="__('admin.ocr.title')" :description="__('admin.ocr.upload.description')" />
+                            <x-empty-state icon="fa-file-circle-question" :title="__('admin.ocr.empty.title')" :description="__('admin.ocr.empty.description')">
+                                <x-slot:action>
+                                    <x-app-button variant="primary" size="md" icon="fa-cloud-arrow-up" href="#upload">{{ __('admin.ocr.upload.button') }}</x-app-button>
+                                </x-slot:action>
+                            </x-empty-state>
                         </td>
                     </tr>
                 @endforelse

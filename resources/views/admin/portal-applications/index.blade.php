@@ -1,7 +1,5 @@
-@extends('layouts.app', [
-    'title' => __('admin.portal_applications.title'),
-    'subtitle' => __('admin.portal_applications.subtitle'),
-])
+@extends('layouts.app')
+@section('title', __('admin.portal_applications.title'))
 
 @section('content')
 @php

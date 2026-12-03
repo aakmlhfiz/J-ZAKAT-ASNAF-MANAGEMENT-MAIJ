@@ -1,7 +1,7 @@
 @extends('layouts.app', [
     'title' => __('admin.ocr.show.title'),
-    'subtitle' => $document->original_filename,
 ])
+@section('title', __('admin.ocr.show.title'))
 
 @section('content')
 @php
@@ -12,8 +12,12 @@
         'failed' => 'danger',
     ][$document->status] ?? 'secondary';
     $groupedFields = $document->fields->groupBy('section');
+    $sectionLabels = __('admin.ocr.show.sections');
     $icField = $document->fields->firstWhere('field_key', 'ic');
     $defaultIc = old('profil_ic', $icField?->effectiveValue());
+    $fileSize = $document->file_size >= 1048576
+        ? number_format($document->file_size / 1048576, 1).' MB'
+        : number_format($document->file_size / 1024, 0).' KB';
 @endphp
 
 <div class="mb-6 flex items-start justify-between gap-4 flex-wrap">
@@ -26,13 +30,18 @@
             <p class="text-body text-secondary mt-1">
                 {{ __('admin.ocr.show.status') }}: {{ __('admin.ocr.status.'.$document->status) }}
                 @if($document->page_count) · {{ $document->page_count }} {{ __('admin.ocr.show.pages') }} @endif
-                @if($document->confidence !== null) · {{ __('admin.ocr.show.confidence') }}: {{ number_format((float) $document->confidence, 2) }} @endif
+                @if($document->confidence !== null) · {{ __('admin.ocr.show.confidence') }}: {{ number_format((float) $document->confidence * 100, 0) }}% @endif
+            </p>
+            <p class="text-[11px] text-tertiary mt-1">
+                {{ $document->mime_type }} · {{ $fileSize }}
+                @if($document->admin) · {{ __('admin.ocr.show.uploaded_by') }} {{ $document->admin->name }} @endif
             </p>
         </div>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
         <x-status-badge :status="$statusTone">{{ __('admin.ocr.status.'.$document->status) }}</x-status-badge>
-        <x-app-button variant="outline" size="sm" icon="fa-download" :href="route('admin.ocr.file', $document)" target="_blank">{{ __('admin.ocr.actions.download') }}</x-app-button>
+        <x-app-button variant="outline" size="sm" icon="fa-up-right-from-square" :href="route('admin.ocr.file', $document)" target="_blank">{{ __('admin.ocr.show.open_file') }}</x-app-button>
+        <x-app-button variant="ghost" size="sm" icon="fa-download" :href="route('admin.ocr.file', $document)">{{ __('admin.ocr.actions.download') }}</x-app-button>
         @if($document->status === 'failed' || $document->status === 'completed')
             <form method="POST" action="{{ route('admin.ocr.retry', $document) }}">
                 @csrf
@@ -96,14 +105,25 @@
                     <div class="space-y-5">
                         @foreach($groupedFields as $section => $fields)
                             <div>
-                                <p class="text-eyebrow text-tertiary mb-2">{{ $section }}</p>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <p class="text-eyebrow text-tertiary">{{ $sectionLabels[$section] ?? ucfirst(str_replace('_', ' ', $section)) }}</p>
+                                    <span class="text-[10px] text-tertiary">· {{ $fields->count() }}</span>
+                                </div>
                                 <div class="space-y-3">
                                     @foreach($fields as $field)
                                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
                                             <div class="sm:col-span-1">
-                                                <p class="text-small text-text font-medium">{{ $field->label ?: $field->field_key }}</p>
+                                                <div class="flex items-center gap-2 flex-wrap">
+                                                    <p class="text-small text-text font-medium">{{ $field->label ?: $field->field_key }}</p>
+                                                    @if($field->is_verified)
+                                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-pill bg-success-soft text-success text-[10px] font-semibold">
+                                                            <i class="fa-solid fa-check text-[8px]"></i>
+                                                            {{ __('admin.ocr.show.verified') }}
+                                                        </span>
+                                                    @endif
+                                                </div>
                                                 <p class="text-[10px] text-tertiary">
-                                                    {{ __('admin.ocr.show.confidence_short') }}: {{ $field->confidence !== null ? number_format((float) $field->confidence, 2) : '—' }}
+                                                    {{ __('admin.ocr.show.confidence_short') }}: {{ $field->confidence !== null ? number_format((float) $field->confidence * 100, 0).'%' : '—' }}
                                                 </p>
                                             </div>
                                             <div class="sm:col-span-2">
