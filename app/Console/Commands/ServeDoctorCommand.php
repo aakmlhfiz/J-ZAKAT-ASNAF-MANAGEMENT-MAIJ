@@ -82,8 +82,7 @@ class ServeDoctorCommand extends Command
         if (DIRECTORY_SEPARATOR === '\\') {
             $output = [];
             exec('netstat -ano 2>&1', $output);
-            $listeners = array_filter($output, fn ($line) =>
-                str_contains($line, ":{$port}") && str_contains($line, 'LISTENING')
+            $listeners = array_filter($output, fn ($line) => str_contains($line, ":{$port}") && str_contains($line, 'LISTENING')
             );
 
             return count($listeners);
