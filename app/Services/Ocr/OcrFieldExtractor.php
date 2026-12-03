@@ -68,18 +68,23 @@ class OcrFieldExtractor
         $add('tempat_tinggal', 'sewa', 'Sewa / Ansuran Rumah', $match('/Menyewa\s*RM\s*[:\-]?\s*([0-9,.]+)/iu')
             ?? $match('/Sewa\/Ansuran\s+Rumah\s+([0-9,.]+)/iu'), true);
 
-        $add('pendapatan', 'jumlah_pendapatan', 'Jumlah Pendapatan', $match('/Jumlah\s+Pendapatan\s*(?:\(RM\))?\s*[:\-]?\s*(?:RM\s*)?([0-9,.]+)/iu'), true);
-        $add('perbelanjaan', 'jumlah_perbelanjaan', 'Jumlah Perbelanjaan', $match('/Jumlah\s+Perbelanjaan\s*(?:\(RM\))?\s*[:\-]?\s*(?:RM\s*)?([0-9,.]+)/iu'), true);
-        $add('perbelanjaan', 'utiliti', 'Bil Api / Air', $match('/Bil\s+Api\/Air\s+([0-9,.]+)/iu'), true);
-        $add('perbelanjaan', 'pengangkutan', 'Pengangkutan', $match('/Pengangkutan\s+([0-9,.]+)/iu'), true);
-        $add('perbelanjaan', 'perubatan', 'Perubatan', $match('/Perubatan\s+([0-9,.]+)/iu'), true);
+        $add('pendapatan', 'jumlah_pendapatan', 'Jumlah Pendapatan', $match('/Jumlah\s+Pendapatan\s*(?:\(RM\))?\s*[:\-]?\s*RM\s*([0-9,.]+)/iu'), true);
+        $add('perbelanjaan', 'jumlah_perbelanjaan', 'Jumlah Perbelanjaan', $match('/Jumlah\s+Perbelanjaan\s*(?:\(RM\))?\s*[:\-]?\s*RM\s*([0-9,.]+)/iu'), true);
+        $add('perbelanjaan', 'utiliti', 'Bil Api / Air', $match('/Bil\s+Api\/Air\s*[:\-]?\s*RM\s*([0-9,.]+)/iu'), true);
+        $add('perbelanjaan', 'pengangkutan', 'Pengangkutan', $match('/Pengangkutan\s*[:\-]?\s*RM\s*([0-9,.]+)/iu'), true);
+        $add('perbelanjaan', 'perubatan', 'Perubatan', $match('/Perubatan\s*[:\-]?\s*RM\s*([0-9,.]+)/iu'), true);
 
         $merged = [];
         foreach (array_merge($fields, $templateFields) as $field) {
             $merged[$field['section'].'|'.$field['field_key']] = $field;
         }
 
-        return array_values($merged);
+        $anchorLabels = collect(config('ocr_templates.maij.anchors', []))->pluck('label')->all();
+
+        return array_values(array_filter($merged, function (array $field) use ($anchorLabels) {
+            return $field['value_text'] === null
+                || ! OcrTemplateMapper::isLabelLike((string) $field['value_text'], $anchorLabels);
+        }));
     }
 
     private static function number(string $value): float

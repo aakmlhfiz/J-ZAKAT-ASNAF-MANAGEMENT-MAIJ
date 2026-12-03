@@ -6,4 +6,5 @@ Pillow==10.4.0
 beautifulsoup4==4.12.3
 paddlepaddle==2.6.2
 paddleocr==2.7.3
+paddleclas==2.5.2
 numpy<2.0

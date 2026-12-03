@@ -21,7 +21,7 @@ class ProcessOcrDocument implements ShouldQueue
 
     public int $tries = 1;
 
-    public int $timeout = 300;
+    public int $timeout = 900;
 
     public function __construct(public int $documentId) {}
 

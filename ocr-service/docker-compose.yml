@@ -9,7 +9,7 @@ services:
       OCR_SERVICE_TOKEN: ${OCR_SERVICE_TOKEN:-}
       OCR_MAX_MB: ${OCR_MAX_MB:-20}
       PADDLEOCR_LANG: ${PADDLEOCR_LANG:-en}
-      OCR_TABLES: ${OCR_TABLES:-true}
+      OCR_TABLES: ${OCR_TABLES:-false}
     volumes:
       - paddle-models:/root/.paddleocr
 

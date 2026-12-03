@@ -109,12 +109,12 @@ class OcrTemplateMapper
         $confidence = (float) ($labelLine['confidence'] ?? 0.5);
 
         $inline = self::inlineValue((string) $labelLine['text'], $label);
-        if ($inline !== '') {
+        if ($inline !== '' && ! self::isLabelLike($inline, $anchorLabels)) {
             $value = $inline;
         } elseif ($mode === 'below') {
             [$value, $confidence] = self::belowValue($pageLines, $labelLine, (int) ($anchor['max_lines'] ?? 2), $anchorLabels);
         } else {
-            [$value, $confidence] = self::rightValue($pageLines, $labelLine);
+            [$value, $confidence] = self::rightValue($pageLines, $labelLine, $anchorLabels);
         }
 
         if ($mode === 'amount') {
@@ -152,7 +152,7 @@ class OcrTemplateMapper
      * @param  array<int, array<string, mixed>>  $pageLines
      * @return array{0:string, 1:float}
      */
-    private static function rightValue(array $pageLines, array $labelLine): array
+    private static function rightValue(array $pageLines, array $labelLine, array $anchorLabels): array
     {
         $labelBounds = self::bounds($labelLine);
 
@@ -165,6 +165,10 @@ class OcrTemplateMapper
 
         foreach ($pageLines as $line) {
             if ($line === $labelLine) {
+                continue;
+            }
+
+            if (self::isLabelLike((string) $line['text'], $anchorLabels)) {
                 continue;
             }
 
@@ -232,6 +236,10 @@ class OcrTemplateMapper
                 if ($stopLabel !== '' && str_contains($lineNorm, $stopLabel)) {
                     continue 2;
                 }
+            }
+
+            if (self::isLabelLike((string) $line['text'], $anchorLabels)) {
+                continue;
             }
 
             $candidates[] = $line;
@@ -335,6 +343,44 @@ class OcrTemplateMapper
             'right' => max($xs),
             'bottom' => max($ys),
         ];
+    }
+
+    public static function isLabelLike(string $text, array $anchorLabels): bool
+    {
+        $norm = self::norm($text);
+
+        if ($norm === '') {
+            return true;
+        }
+
+        if (preg_match('/:\s*$/u', $text)) {
+            return true;
+        }
+
+        foreach ($anchorLabels as $label) {
+            if ($norm === self::norm((string) $label)) {
+                return true;
+            }
+        }
+
+        $headings = array_merge(
+            ['maklumat', 'keterangan', 'bahagian', 'seksyen', 'permohonan bantuan'],
+            (array) config('ocr_templates.maij.stop_words', []),
+        );
+
+        foreach ($headings as $heading) {
+            $needle = self::norm((string) $heading);
+
+            if ($needle === '') {
+                continue;
+            }
+
+            if ($norm === $needle || (mb_strlen($needle) > 3 && str_contains($norm, $needle))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function norm(string $value): string

@@ -21,8 +21,8 @@ Parlimen : Johor Bahru
 No. Telefon Bimbit : 012-3456789
 No. Telefon Rumah : 07-1234567
 Kos Rawatan : RM 1,200.00
-Jumlah Pendapatan (RM) 3,000.00
-Jumlah Perbelanjaan (RM) 2,500.00
+Jumlah Pendapatan : RM 3,000.00
+Jumlah Perbelanjaan : RM 2,500.00
 TXT;
 
         $fields = collect(OcrFieldExtractor::extract([

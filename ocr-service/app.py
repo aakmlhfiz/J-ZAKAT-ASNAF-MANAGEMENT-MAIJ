@@ -86,12 +86,12 @@ def run_tables(image: Image.Image) -> list[dict]:
     if not _tables_enabled:
         return []
 
-    engine = structure_engine()
-
-    if engine is None:
-        return []
-
     try:
+        engine = structure_engine()
+
+        if engine is None:
+            return []
+
         regions = engine(np.array(image))
     except Exception:
         return []

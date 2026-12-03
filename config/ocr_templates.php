@@ -12,6 +12,12 @@ return [
     |
     */
     'maij' => [
+        'stop_words' => [
+            'kesihatan', 'status', 'merokok', 'sihat', 'sakit', 'cacat',
+            'bujang', 'berkahwin', 'janda', 'duda', 'ya', 'tidak',
+            'hubungan', 'mula mengidap', 'jenis penyakit', 'nama tanggungan',
+            'jumlah pendapatan', 'jumlah perbelanjaan', 'bil', 'rm',
+        ],
         'anchors' => [
             ['page' => 1, 'section' => 'pemohon', 'key' => 'nama', 'label' => 'Nama Pemohon', 'display' => 'Nama Pemohon', 'mode' => 'right'],
             ['page' => 1, 'section' => 'pemohon', 'key' => 'ic', 'label' => 'No. K/P Baru/Polis/Tentera/No. Pasport', 'display' => 'No. Kad Pengenalan', 'mode' => 'right'],

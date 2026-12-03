@@ -16,7 +16,7 @@ return [
 
     'token' => env('PADDLEOCR_TOKEN'),
 
-    'timeout' => (int) env('PADDLEOCR_TIMEOUT', 120),
+    'timeout' => (int) env('PADDLEOCR_TIMEOUT', 900),
 
     'max_upload_kb' => (int) env('OCR_MAX_UPLOAD_KB', 10240),
 

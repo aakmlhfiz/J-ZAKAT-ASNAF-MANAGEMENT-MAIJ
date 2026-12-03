@@ -77,7 +77,7 @@ Response:
 
 - PDFs are rasterised at 200 DPI with `pdf2image`/Poppler.
 - Malay forms use `PADDLEOCR_LANG=en` because Malay is not a separate PaddleOCR language model; the Latin model handles printed Malay text.
-- PP-Structure is enabled by default (`OCR_TABLES=true`) to detect table rows. It roughly doubles processing time.
+- PP-Structure table extraction is optional (`OCR_TABLES=true`). Some CPUs without AVX crash with `Illegal instruction`; keep it `false` on those machines.
 - Field-to-form mapping lives in Laravel at `config/ocr_templates.php` (anchor labels and table rows).
 - Handwritten text should always be reviewed manually.
 - Keep the service on an internal network. Do not expose it publicly without a token.
