@@ -62,6 +62,14 @@ return [
         'medical' => 'Medical (RM)',
     ],
 
+    'medical' => [
+        'title' => 'Monthly Medical Assistance',
+        'description' => 'Calculate medical assistance based on the quoted cost',
+        'cost' => 'Medical Quotation Cost (RM)',
+        'hint' => 'Enter the monthly treatment or medical quotation cost',
+        'formula' => 'Formula: Income − Had Kifayah − Medical Quotation Cost = Net Value',
+    ],
+
     'buttons' => [
         'recalculate' => 'Recalculate',
         'reset' => 'Reset',
@@ -75,6 +83,11 @@ return [
         'threshold_subtext' => 'Minimum sufficiency line',
         'difference' => 'Difference (A − C)',
         'difference_subtext' => 'Eligibility balance',
+        'medical_aid' => 'Monthly Medical Assistance',
+        'medical_subtext' => 'Based on Net Value',
+        'medical_cost' => 'Quotation Cost',
+        'medical_value' => 'Net Value',
+        'medical_missing' => 'Had Kifayah rates are incomplete. Medical assistance cannot be calculated.',
         'rates_missing' => 'MAIJ rates are not configured. A decision cannot be made until the rates are entered and verified.',
     ],
 
@@ -102,7 +115,7 @@ return [
         'save' => 'Save Settings',
         'calculator' => 'Calculator',
         'note' => 'MAIJ rates must be verified by MAIJ administrators',
-        'zero_warning' => 'MAIJ rates start at RM0.00. Until rates are entered and verified, the result remains “Under Review” and is not an official MAIJ decision.',
+        'zero_warning' => 'MAIJ rates effective August 2025 have been entered for the main categories. Adults in Education and Children Not in School remain at RM0.00; households with those categories stay “Under Review”.',
         'updated' => 'Had Kifayah settings have been updated.',
         'no_changes' => 'No rate changes to save.',
         'last_updated' => 'Last updated: :name · :time',
@@ -187,6 +200,10 @@ return [
         'value' => 'Value',
         'person_count' => '{1} :count person|[2,*] :count people',
         'housing' => 'Housing',
+        'medical_assistance' => 'Monthly Medical Assistance',
+        'medical_cost' => 'Medical Quotation Cost',
+        'medical_value' => 'Net Value',
+        'medical_aid' => 'Assistance Rate',
     ],
 
     'fields' => [

@@ -69,6 +69,7 @@ class HadKifayahController extends Controller
             'utiliti_input' => 'nullable|numeric|min:0',
             'pengangkutan_input' => 'nullable|numeric|min:0',
             'perubatan_input' => 'nullable|numeric|min:0',
+            'kos_sebut_harga_perubatan' => 'nullable|numeric|min:0',
         ];
     }
 }

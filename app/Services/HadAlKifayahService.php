@@ -110,12 +110,25 @@ class HadAlKifayahService
     }
 
     /**
-     * Whether any MAIJ rate exists for the selected location/status.
+     * Whether every category present in the household has a configured rate.
+     *
+     * When $counts is null, the legacy behaviour requires all categories to
+     * have a rate. Callers that know the household composition should pass
+     * their counts so categories with zero members do not block a decision.
+     *
+     * @param  array<string, int>|null  $counts
      */
-    public static function ratesConfigured(string $location = 'bandar', string $houseStatus = 'percuma'): bool
-    {
-        foreach (self::categories() as $category) {
-            if (self::getRate($category, $location, $houseStatus) <= 0) {
+    public static function ratesConfigured(
+        string $location = 'bandar',
+        string $houseStatus = 'percuma',
+        ?array $counts = null,
+    ): bool {
+        if ($counts === null) {
+            $counts = array_fill_keys(self::categories(), 1);
+        }
+
+        foreach ($counts as $category => $count) {
+            if ((int) $count > 0 && self::getRate($category, $location, $houseStatus) <= 0) {
                 return false;
             }
         }
@@ -165,7 +178,7 @@ class HadAlKifayahService
      * Input supports the new MAIJ keys and the legacy keys so existing callers
      * (portal calculator and AI tools) continue to work during migration.
      *
-     * @return array{pendapatan_total:float, had_kifayah_total:float, baki:float, status:string, confidence:int, recommendation:string, reasoning:array<int,string>, breakdown:array<int,array{key:string,label:string,count:int,nilai:float,subtotal:float}>, rates_configured:bool, lokasi:string, status_rumah:string}
+     * @return array{pendapatan_total:float, had_kifayah_total:float, baki:float, status:string, confidence:int, recommendation:string, reasoning:array<int,string>, breakdown:array<int,array{key:string,label:string,count:int,nilai:float,subtotal:float}>, rates_configured:bool, lokasi:string, status_rumah:string, kos_perubatan:float, jumlah_nilai_perubatan:?float, bantuan_perubatan:float}
      */
     public static function calculate(array $input): array
     {
@@ -228,8 +241,23 @@ class HadAlKifayahService
             ];
         }
 
-        $ratesConfigured = self::ratesConfigured($lokasi, $statusRumah);
+        $ratesConfigured = self::ratesConfigured($lokasi, $statusRumah, $counts);
         $baki = $pendapatanTotal - $hadKifayahTotal;
+
+        $kosPerubatan = max(0.0, (float) ($input['kos_sebut_harga_perubatan'] ?? $input['perubatan_input'] ?? 0));
+        $jumlahNilaiPerubatan = ($ratesConfigured && $kosPerubatan > 0)
+            ? round($pendapatanTotal - $hadKifayahTotal - $kosPerubatan, 2)
+            : null;
+        $bantuanPerubatan = 0.0;
+
+        if ($jumlahNilaiPerubatan !== null && $jumlahNilaiPerubatan < 0) {
+            $bantuanPerubatan = match (true) {
+                $jumlahNilaiPerubatan >= -500 => 300.0,
+                $jumlahNilaiPerubatan >= -1000 => 500.0,
+                $jumlahNilaiPerubatan >= -1500 => 700.0,
+                default => 1000.0,
+            };
+        }
 
         if (! $ratesConfigured) {
             $status = self::STATUS_DALAM_SEMAKAN;
@@ -278,6 +306,9 @@ class HadAlKifayahService
             'rates_configured' => $ratesConfigured,
             'lokasi' => $lokasi,
             'status_rumah' => $statusRumah,
+            'kos_perubatan' => round($kosPerubatan, 2),
+            'jumlah_nilai_perubatan' => $jumlahNilaiPerubatan,
+            'bantuan_perubatan' => $bantuanPerubatan,
         ];
     }
 

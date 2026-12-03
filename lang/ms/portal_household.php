@@ -126,6 +126,7 @@ return [
             'n_kanak_bawah_5' => 'Kanak-Kanak Bawah 5',
             'location' => 'Lokasi',
             'house_status' => 'Status Rumah',
+            'medical_cost' => 'Kos Sebut Harga Perubatan (RM)',
             'rates_missing' => 'Kadar MAIJ belum ditetapkan. Sila hubungi pentadbir.',
         ],
 
@@ -139,6 +140,9 @@ return [
             'income_total' => 'Jumlah Pendapatan',
             'had_kifayah' => 'Had Kifayah',
             'balance' => 'Baki',
+            'medical_cost' => 'Kos Sebut Harga',
+            'medical_value' => 'Jumlah Nilai',
+            'medical_aid' => 'Bantuan Perubatan Bulanan',
             'reasoning' => 'Justifikasi',
             'empty_hint' => 'Isi maklumat di sebelah dan klik',
         ],

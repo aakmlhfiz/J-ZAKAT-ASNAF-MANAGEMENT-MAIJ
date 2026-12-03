@@ -126,6 +126,7 @@ return [
             'n_kanak_bawah_5' => 'Children Under 5',
             'location' => 'Location',
             'house_status' => 'House Status',
+            'medical_cost' => 'Medical Quotation Cost (RM)',
             'rates_missing' => 'MAIJ rates are not configured. Please contact the administrator.',
         ],
 
@@ -139,6 +140,9 @@ return [
             'income_total' => 'Total Income',
             'had_kifayah' => 'Had Kifayah',
             'balance' => 'Balance',
+            'medical_cost' => 'Quotation Cost',
+            'medical_value' => 'Net Value',
+            'medical_aid' => 'Monthly Medical Assistance',
             'reasoning' => 'Justification',
             'empty_hint' => 'Fill in the information on the left and click',
         ],

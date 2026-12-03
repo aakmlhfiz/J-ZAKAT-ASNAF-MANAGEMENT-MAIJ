@@ -22,6 +22,9 @@ class ProfilAsnafPreviewTest extends TestCase
 
     public function test_zero_rates_do_not_produce_a_false_eligibility_decision(): void
     {
+        HadKifayahSetting::query()->update(['nilai' => 0]);
+        HadAlKifayahService::bustCache();
+
         $admin = Admin::factory()->create();
 
         $this->actingAs($admin, 'web')

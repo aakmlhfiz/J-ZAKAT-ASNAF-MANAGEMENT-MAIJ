@@ -1,5 +1,9 @@
 @php
-    $statusClass = $result['status'] === 'Layak' ? 'success' : 'danger';
+    $statusClass = match ($result['status']) {
+        'Layak' => 'layak',
+        'Tidak Layak' => 'tidak-layak',
+        default => 'semakan',
+    };
 @endphp
 
 <!DOCTYPE html>
@@ -32,6 +36,7 @@
         .status { display: inline-block; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
         .status.layak { background: #34C759; color: #fff; }
         .status.tidak-layak { background: #FF3B30; color: #fff; }
+        .status.semakan { background: #FF9F0A; color: #fff; }
         ul.reasoning { padding-left: 20px; margin: 8px 0; }
         ul.reasoning li { margin: 4px 0; font-size: 13px; }
         .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #E5E5EA; font-size: 11px; color: #6E6E73; text-align: center; }
@@ -78,8 +83,12 @@
 
     <p>
         {{ __('hadkifayah.print.status') }}:
-        <span class="status {{ $r['status'] === 'Layak' ? 'layak' : 'tidak-layak' }}">
-            {{ $r['status'] === 'Layak' ? __('common.status.layak') : __('common.status.tidak_layak') }}
+        <span class="status {{ $statusClass }}">
+            {{ match ($r['status']) {
+                'Layak' => __('common.status.layak'),
+                'Tidak Layak' => __('common.status.tidak_layak'),
+                default => __('common.status.dalam_semakan'),
+            } }}
         </span>
         &nbsp;&nbsp;
         {{ __('hadkifayah.print.confidence') }}: <strong>{{ $r['confidence'] }}%</strong>
@@ -115,6 +124,26 @@
         </tbody>
     </table>
 
+    @if(($r['kos_perubatan'] ?? 0) > 0)
+        <h2>{{ __('hadkifayah.print.medical_assistance') }}</h2>
+        <table>
+            <tbody>
+                <tr>
+                    <td>{{ __('hadkifayah.print.medical_cost') }}</td>
+                    <td class="num">RM {{ number_format($r['kos_perubatan'], 2) }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('hadkifayah.print.medical_value') }}</td>
+                    <td class="num">{{ $r['jumlah_nilai_perubatan'] !== null ? 'RM '.number_format($r['jumlah_nilai_perubatan'], 2) : '—' }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('hadkifayah.print.medical_aid') }}</td>
+                    <td class="num">RM {{ number_format($r['bantuan_perubatan'], 2) }}</td>
+                </tr>
+            </tbody>
+        </table>
+    @endif
+
     <h2>{{ __('hadkifayah.print.user_input') }}</h2>
     <table>
         <thead>
@@ -133,6 +162,9 @@
             <tr><td>{{ __('hadkifayah.fields.primary_school') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_kanak_rendah'] ?? 0) + (int)($input['n_kanak_tadika'] ?? 0)) }}</td></tr>
             <tr><td>{{ __('hadkifayah.fields.child_not_school') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_kanak_tidak_bersekolah'] ?? 0)) }}</td></tr>
             <tr><td>{{ __('hadkifayah.fields.child_under_5') }}</td><td class="num">{{ trans_choice('hadkifayah.print.person_count', (int)($input['n_kanak_bawah_5'] ?? 0)) }}</td></tr>
+            @if(($input['kos_sebut_harga_perubatan'] ?? 0) > 0)
+                <tr><td>{{ __('hadkifayah.fields.medical') }}</td><td class="num">RM {{ number_format((float) $input['kos_sebut_harga_perubatan'], 2) }}</td></tr>
+            @endif
         </tbody>
     </table>
 

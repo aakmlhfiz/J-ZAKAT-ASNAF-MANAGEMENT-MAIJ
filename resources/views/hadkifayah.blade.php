@@ -32,6 +32,7 @@
             utiliti_input: 0,
             pengangkutan_input: 0,
             perubatan_input: 0,
+            kos_sebut_harga_perubatan: 0,
             result: null,
             loading: false,
             debounceTimer: null,
@@ -83,6 +84,7 @@
                 this.$watch('utiliti_input', () => this.schedulePreview());
                 this.$watch('pengangkutan_input', () => this.schedulePreview());
                 this.$watch('perubatan_input', () => this.schedulePreview());
+                this.$watch('kos_sebut_harga_perubatan', () => this.schedulePreview());
             },
 
             schedulePreview() {
@@ -114,6 +116,7 @@
                         utiliti_input: this.utiliti_input,
                         pengangkutan_input: this.pengangkutan_input,
                         perubatan_input: this.perubatan_input,
+                        kos_sebut_harga_perubatan: this.kos_sebut_harga_perubatan,
                     };
                     const csrf = document.querySelector('meta[name=csrf-token]')?.getAttribute('content');
                     const res = await fetch('{{ route('hadkifayah.preview') }}', {
@@ -183,6 +186,7 @@
                 this.utiliti_input = 0;
                 this.pengangkutan_input = 0;
                 this.perubatan_input = 0;
+                this.kos_sebut_harga_perubatan = 0;
                 this.result = null;
             },
 
@@ -214,6 +218,7 @@
                         utiliti_input: this.utiliti_input,
                         pengangkutan_input: this.pengangkutan_input,
                         perubatan_input: this.perubatan_input,
+                        kos_sebut_harga_perubatan: this.kos_sebut_harga_perubatan,
                     };
                     const csrf = document.createElement('input');
                     csrf.type = 'hidden';
@@ -302,6 +307,14 @@
                 </div>
             </x-form-section>
 
+            <x-form-section :title="__('hadkifayah.medical.title')" :description="__('hadkifayah.medical.description')" icon="fa-stethoscope" accent="danger">
+                <x-app-input :label="__('hadkifayah.medical.cost')" name="kos_sebut_harga_perubatan" type="number" step="0.01" min="0" x-model.number="kos_sebut_harga_perubatan" placeholder="0.00" icon="fa-file-medical" :hint="__('hadkifayah.medical.hint')" />
+                <div class="soft-panel p-3 text-small text-secondary">
+                    <i class="fa-solid fa-circle-info text-primary text-[13px] mr-1.5"></i>
+                    {{ __('hadkifayah.medical.formula') }}
+                </div>
+            </x-form-section>
+
             <div class="flex items-center gap-3 flex-wrap">
                 <x-app-button variant="primary" size="lg" icon="fa-calculator" @click="runPreview()">{{ __('hadkifayah.buttons.recalculate') }}</x-app-button>
                 <x-app-button variant="secondary" size="lg" icon="fa-rotate-left" @click="reset()">{{ __('hadkifayah.buttons.reset') }}</x-app-button>
@@ -333,6 +346,24 @@
 
             <x-result-card :label="__('hadkifayah.result.difference')" :subtext="__('hadkifayah.result.difference_subtext')" icon="fa-scale-balanced" x-bind:status="result && result.baki < 0 ? 'success' : 'danger'" x-bind:accent="result && result.baki < 0 ? 'success' : 'danger'">
                 <p class="text-metric text-text mt-1 tabular-nums" x-text="result ? 'RM ' + Number(result.baki).toFixed(2) : 'RM 0.00'"></p>
+            </x-result-card>
+
+            <x-result-card :label="__('hadkifayah.result.medical_aid')" :subtext="__('hadkifayah.result.medical_subtext')" icon="fa-stethoscope" status="danger" accent="danger">
+                <p class="text-metric text-text mt-1 tabular-nums" x-text="result && result.kos_perubatan > 0 && result.jumlah_nilai_perubatan !== null ? 'RM ' + Number(result.bantuan_perubatan).toFixed(2) : '—'"></p>
+                <div x-show="result && result.kos_perubatan > 0" x-cloak class="mt-3 pt-3 border-t border-divider space-y-1.5 text-small">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-secondary">{{ __('hadkifayah.result.medical_cost') }}</span>
+                        <span class="text-text font-medium tabular-nums" x-text="'RM ' + Number(result ? result.kos_perubatan : 0).toFixed(2)"></span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-secondary">{{ __('hadkifayah.result.medical_value') }}</span>
+                        <span class="text-text font-medium tabular-nums" x-text="result && result.jumlah_nilai_perubatan !== null ? 'RM ' + Number(result.jumlah_nilai_perubatan).toFixed(2) : '—'"></span>
+                    </div>
+                </div>
+                <div x-show="result && result.kos_perubatan > 0 && !result.rates_configured" x-cloak class="mt-3 p-3 rounded-[8px] bg-warning-soft border border-warning/20 text-small text-text">
+                    <i class="fa-solid fa-triangle-exclamation text-warning mr-1.5"></i>
+                    {{ __('hadkifayah.result.medical_missing') }}
+                </div>
             </x-result-card>
 
             <x-app-card class="p-6" :hover="false" elevated>

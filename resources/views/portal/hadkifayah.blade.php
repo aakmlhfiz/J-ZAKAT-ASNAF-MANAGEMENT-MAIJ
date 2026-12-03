@@ -55,6 +55,13 @@
                                 <option value="berbayar" @selected(old('status_rumah', $validated['status_rumah'] ?? 'percuma') === 'berbayar')>{{ __('hadkifayah.house_statuses.berbayar') }}</option>
                             </select>
                         </div>
+                        <div>
+                            <label class="block text-small font-medium text-text mb-1.5">{{ __('portal_household.hadkifayah.fields.medical_cost') }}</label>
+                            <input type="number" name="kos_sebut_harga_perubatan" min="0" step="0.01"
+                                value="{{ old('kos_sebut_harga_perubatan', $validated['kos_sebut_harga_perubatan'] ?? '') }}"
+                                class="input-base w-full @error('kos_sebut_harga_perubatan') input-error @enderror">
+                            @error('kos_sebut_harga_perubatan') <p class="text-small text-danger mt-1">{{ $message }}</p> @enderror
+                        </div>
                     </div>
 
                     <p class="text-small text-secondary mt-5 mb-3">{{ __('portal_household.hadkifayah.fields.dependants') }}</p>
@@ -132,6 +139,22 @@
                                 {{ $result['baki'] >= 0 ? '+' : '' }}RM {{ number_format($result['baki'], 2) }}
                             </span>
                         </div>
+                        @if(($result['kos_perubatan'] ?? 0) > 0)
+                            <div class="pt-2 border-t border-divider space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-small text-secondary">{{ __('portal_household.hadkifayah.result.medical_cost') }}</span>
+                                    <span class="text-body text-text font-semibold">RM {{ number_format($result['kos_perubatan'], 2) }}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-small text-secondary">{{ __('portal_household.hadkifayah.result.medical_value') }}</span>
+                                    <span class="text-body text-text font-semibold">{{ $result['jumlah_nilai_perubatan'] !== null ? 'RM '.number_format($result['jumlah_nilai_perubatan'], 2) : '—' }}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-body text-text font-semibold">{{ __('portal_household.hadkifayah.result.medical_aid') }}</span>
+                                    <span class="text-body font-bold text-danger">RM {{ number_format($result['bantuan_perubatan'], 2) }}</span>
+                                </div>
+                            </div>
+                        @endif
                     </div>
 
                     @if(!empty($result['reasoning']))

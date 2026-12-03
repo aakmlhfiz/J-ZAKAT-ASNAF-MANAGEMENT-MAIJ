@@ -41,8 +41,16 @@ class HadAlKifayahServiceTest extends TestCase
         HadAlKifayahService::bustCache();
     }
 
+    private function zeroRates(): void
+    {
+        HadKifayahSetting::query()->update(['nilai' => 0]);
+        HadAlKifayahService::bustCache();
+    }
+
     public function test_zero_rates_return_under_review_not_a_false_decision(): void
     {
+        $this->zeroRates();
+
         $result = HadAlKifayahService::calculate([
             'pendapatan_pemohon' => 500,
             'n_dewasa' => 1,
@@ -88,6 +96,8 @@ class HadAlKifayahServiceTest extends TestCase
 
     public function test_calculate_handles_defaults_for_missing_inputs(): void
     {
+        $this->zeroRates();
+
         $result = HadAlKifayahService::calculate([]);
 
         $this->assertArrayHasKey('pendapatan_total', $result);
@@ -156,5 +166,71 @@ class HadAlKifayahServiceTest extends TestCase
 
         $this->assertEquals(1000, $bandar['had_kifayah_total']);
         $this->assertEquals(2000, $bandaraya['had_kifayah_total']);
+    }
+
+    public function test_official_august_2025_rates_reproduce_the_five_slide_rows(): void
+    {
+        $cases = [
+            ['counts' => [], 'bandar' => 831.25, 'luar_bandar' => 806.25],
+            ['counts' => ['n_dewasa' => 1], 'bandar' => 1093.75, 'luar_bandar' => 1068.75],
+            ['counts' => ['n_dewasa' => 1, 'n_remaja_bersekolah' => 1], 'bandar' => 1443.75, 'luar_bandar' => 1418.75],
+            ['counts' => ['n_dewasa' => 1, 'n_remaja_bersekolah' => 1, 'n_kanak_bersekolah' => 1], 'bandar' => 1706.25, 'luar_bandar' => 1681.25],
+            ['counts' => ['n_dewasa' => 1, 'n_remaja_bersekolah' => 1, 'n_kanak_bersekolah' => 1, 'n_kanak_bawah_5' => 1], 'bandar' => 1956.25, 'luar_bandar' => 1931.25],
+        ];
+
+        foreach ($cases as $case) {
+            $bandar = HadAlKifayahService::calculate($case['counts'] + ['lokasi' => 'bandar']);
+            $luar = HadAlKifayahService::calculate($case['counts'] + ['lokasi' => 'luar_bandar']);
+
+            $this->assertTrue($bandar['rates_configured']);
+            $this->assertEquals($case['bandar'], $bandar['had_kifayah_total']);
+            $this->assertEquals($case['luar_bandar'], $luar['had_kifayah_total']);
+        }
+
+        $bandaraya = HadAlKifayahService::calculate(['lokasi' => 'bandaraya']);
+        $berbayar = HadAlKifayahService::calculate(['lokasi' => 'bandar', 'status_rumah' => 'berbayar']);
+
+        $this->assertEquals(831.25, $bandaraya['had_kifayah_total']);
+        $this->assertEquals(831.25, $berbayar['had_kifayah_total']);
+    }
+
+    public function test_absent_category_without_rate_does_not_block_a_decision(): void
+    {
+        $withoutMissingCategory = HadAlKifayahService::calculate([
+            'pendapatan_pemohon' => 0,
+            'n_dewasa' => 0,
+        ]);
+        $withMissingCategory = HadAlKifayahService::calculate([
+            'pendapatan_pemohon' => 0,
+            'n_dewasa_bersekolah' => 1,
+        ]);
+
+        $this->assertTrue($withoutMissingCategory['rates_configured']);
+        $this->assertNotEquals(HadAlKifayahService::STATUS_DALAM_SEMAKAN, $withoutMissingCategory['status']);
+        $this->assertFalse($withMissingCategory['rates_configured']);
+        $this->assertEquals(HadAlKifayahService::STATUS_DALAM_SEMAKAN, $withMissingCategory['status']);
+    }
+
+    public function test_medical_assistance_uses_the_official_tiers(): void
+    {
+        $this->configureRates();
+
+        $cases = [
+            ['income' => 1000, 'cost' => 100, 'expected' => 300.0],
+            ['income' => 500, 'cost' => 100, 'expected' => 500.0],
+            ['income' => 500, 'cost' => 1000, 'expected' => 700.0],
+            ['income' => 500, 'cost' => 2000, 'expected' => 1000.0],
+            ['income' => 2000, 'cost' => 100, 'expected' => 0.0],
+        ];
+
+        foreach ($cases as $case) {
+            $result = HadAlKifayahService::calculate([
+                'pendapatan_pemohon' => $case['income'],
+                'n_dewasa' => 0,
+                'kos_sebut_harga_perubatan' => $case['cost'],
+            ]);
+
+            $this->assertEquals($case['expected'], $result['bantuan_perubatan']);
+        }
     }
 }

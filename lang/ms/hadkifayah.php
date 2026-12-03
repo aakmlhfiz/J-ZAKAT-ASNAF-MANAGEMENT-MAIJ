@@ -62,6 +62,14 @@ return [
         'medical' => 'Perubatan (RM)',
     ],
 
+    'medical' => [
+        'title' => 'Bantuan Perubatan Bulanan',
+        'description' => 'Kira bantuan perubatan berdasarkan kos sebut harga',
+        'cost' => 'Kos Sebut Harga Perubatan (RM)',
+        'hint' => 'Masukkan kos rawatan atau sebut harga perubatan bulanan',
+        'formula' => 'Formula: Pendapatan − Had Kifayah − Kos Sebut Harga Perubatan = Jumlah Nilai',
+    ],
+
     'buttons' => [
         'recalculate' => 'Kira Semula',
         'reset' => 'Set Semula',
@@ -75,6 +83,11 @@ return [
         'threshold_subtext' => 'Garis kecukupan minimum',
         'difference' => 'Perbezaan (A − C)',
         'difference_subtext' => 'Baki kelayakan',
+        'medical_aid' => 'Bantuan Perubatan Bulanan',
+        'medical_subtext' => 'Berdasarkan Jumlah Nilai',
+        'medical_cost' => 'Kos Sebut Harga',
+        'medical_value' => 'Jumlah Nilai',
+        'medical_missing' => 'Kadar Had Kifayah belum lengkap. Bantuan perubatan tidak boleh dikira.',
         'rates_missing' => 'Kadar MAIJ belum ditetapkan. Keputusan tidak boleh dibuat sehingga kadar diisi dan disahkan.',
     ],
 
@@ -102,7 +115,7 @@ return [
         'save' => 'Simpan Tetapan',
         'calculator' => 'Kalkulator',
         'note' => 'Kadar MAIJ perlu disahkan oleh pentadbir MAIJ',
-        'zero_warning' => 'Kadar MAIJ bermula pada RM0.00. Selagi kadar belum diisi dan disahkan, keputusan kekal “Dalam Semakan” dan bukan keputusan rasmi MAIJ.',
+        'zero_warning' => 'Kadar MAIJ berkuatkuasa Ogos 2025 telah dimasukkan untuk kategori utama. Kadar Dewasa Bersekolah dan Kanak-Kanak Tidak Bersekolah masih RM0.00; isi rumah yang mempunyai kategori itu kekal “Dalam Semakan”.',
         'updated' => 'Tetapan Had Kifayah telah dikemas kini.',
         'no_changes' => 'Tiada perubahan kadar untuk disimpan.',
         'last_updated' => 'Kemas kini terakhir: :name · :time',
@@ -187,6 +200,10 @@ return [
         'value' => 'Nilai',
         'person_count' => ':count orang',
         'housing' => 'Perumahan',
+        'medical_assistance' => 'Bantuan Perubatan Bulanan',
+        'medical_cost' => 'Kos Sebut Harga Perubatan',
+        'medical_value' => 'Jumlah Nilai',
+        'medical_aid' => 'Kadar Bantuan',
     ],
 
     'fields' => [

@@ -23,6 +23,18 @@ class HadKifayahSettingSeeder extends Seeder
         $locations = ['bandaraya', 'bandar', 'luar_bandar'];
         $houseStatuses = ['percuma', 'berbayar'];
 
+        // MAIJ Had Kifayah rates effective August 2025. Bandaraya follows
+        // Bandar, and the official table does not distinguish house status.
+        $rates = [
+            'Ketua Keluarga' => ['bandaraya' => 831.25, 'bandar' => 831.25, 'luar_bandar' => 806.25],
+            'Dewasa' => ['bandaraya' => 262.50, 'bandar' => 262.50, 'luar_bandar' => 262.50],
+            'Dewasa Bersekolah' => ['bandaraya' => 0.0, 'bandar' => 0.0, 'luar_bandar' => 0.0],
+            'Remaja Bersekolah' => ['bandaraya' => 350.00, 'bandar' => 350.00, 'luar_bandar' => 350.00],
+            'Kanak-Kanak Bersekolah' => ['bandaraya' => 262.50, 'bandar' => 262.50, 'luar_bandar' => 262.50],
+            'Kanak-Kanak Tidak Bersekolah' => ['bandaraya' => 0.0, 'bandar' => 0.0, 'luar_bandar' => 0.0],
+            'Kanak-Kanak Bawah 5' => ['bandaraya' => 250.00, 'bandar' => 250.00, 'luar_bandar' => 250.00],
+        ];
+
         foreach ($categories as $category) {
             foreach ($locations as $location) {
                 foreach ($houseStatuses as $houseStatus) {
@@ -34,7 +46,7 @@ class HadKifayahSettingSeeder extends Seeder
                         ],
                         [
                             'subkategori' => null,
-                            'nilai' => 0,
+                            'nilai' => $rates[$category][$location] ?? 0,
                             'status' => 'active',
                             'created_at' => $now,
                             'updated_at' => $now,
