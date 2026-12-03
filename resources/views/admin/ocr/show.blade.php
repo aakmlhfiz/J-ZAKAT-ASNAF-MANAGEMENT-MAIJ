@@ -158,6 +158,34 @@
         <pre class="mt-4 text-[12px] leading-relaxed whitespace-pre-wrap break-words text-secondary">{{ data_get($document->raw_result, 'text', '—') }}</pre>
     </details>
 </x-app-card>
+
+@if(!empty(data_get($document->raw_result, 'tables', [])))
+    <x-app-card class="p-5 mt-5" :hover="false">
+        <details open>
+            <summary class="cursor-pointer text-h3 text-text">{{ __('admin.ocr.show.tables') }}</summary>
+            <div class="mt-4 space-y-5">
+                @foreach(data_get($document->raw_result, 'tables', []) as $table)
+                    <div class="overflow-x-auto">
+                        <p class="text-small text-secondary mb-2">
+                            {{ __('admin.ocr.show.page') }} {{ $table['page'] ?? '—' }}
+                        </p>
+                        <table class="app-table is-compact">
+                            <tbody>
+                                @foreach(($table['rows'] ?? []) as $row)
+                                    <tr>
+                                        @foreach($row as $cell)
+                                            <td class="text-[12px]">{{ $cell }}</td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endforeach
+            </div>
+        </details>
+    </x-app-card>
+@endif
 @endsection
 
 @if(in_array($document->status, ['pending', 'processing'], true))

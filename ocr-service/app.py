@@ -3,23 +3,41 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from bs4 import BeautifulSoup
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from pdf2image import convert_from_path
+from PIL import Image
 from paddleocr import PaddleOCR
 
-app = FastAPI(title="J-ZAKAT PaddleOCR Service", version="1.0.0")
+try:
+    from paddleocr import PPStructure
+except ImportError:  # pragma: no cover - optional depending on PaddleOCR build
+    PPStructure = None
+
+app = FastAPI(title="J-ZAKAT PaddleOCR Service", version="1.1.0")
 
 _service_token = os.getenv("OCR_SERVICE_TOKEN", "")
 _max_mb = int(os.getenv("OCR_MAX_MB", "20"))
 _lang = os.getenv("PADDLEOCR_LANG", "en")
+_tables_enabled = os.getenv("OCR_TABLES", "true").lower() in ("1", "true", "yes")
 _engine = None
+_structure = None
 
 
-def engine() -> PaddleOCR:
+def ocr_engine() -> PaddleOCR:
     global _engine
     if _engine is None:
         _engine = PaddleOCR(use_angle_cls=True, lang=_lang, show_log=False)
     return _engine
+
+
+def structure_engine():
+    global _structure
+    if PPStructure is None:
+        return None
+    if _structure is None:
+        _structure = PPStructure(show_log=False, image_orientation=True)
+    return _structure
 
 
 def check_token(token: str | None) -> None:
@@ -44,12 +62,52 @@ def parse_page(page) -> list[dict]:
     return lines
 
 
-def run_ocr(image) -> list[dict]:
-    result = engine().ocr(image, cls=True)
+def table_rows(html: str | None) -> list[list[str]]:
+    if not html:
+        return []
+    soup = BeautifulSoup(html, "html.parser")
+    rows = []
+    for tr in soup.find_all("tr"):
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+        if any(cells):
+            rows.append(cells)
+    return rows
+
+
+def run_ocr(image: Image.Image) -> list[dict]:
+    result = ocr_engine().ocr(np.array(image), cls=True)
     lines: list[dict] = []
     for page in result or []:
         lines.extend(parse_page(page))
     return lines
+
+
+def run_tables(image: Image.Image) -> list[dict]:
+    if not _tables_enabled:
+        return []
+
+    engine = structure_engine()
+
+    if engine is None:
+        return []
+
+    try:
+        regions = engine(np.array(image))
+    except Exception:
+        return []
+
+    tables = []
+    for region in regions or []:
+        if region.get("type") != "table":
+            continue
+        res = region.get("res") or {}
+        html = res.get("html") if isinstance(res, dict) else None
+        tables.append({
+            "bbox": region.get("bbox"),
+            "html": html,
+            "rows": table_rows(html),
+        })
+    return tables
 
 
 @app.get("/health")
@@ -59,6 +117,7 @@ def health():
         "service": "paddleocr",
         "language": _lang,
         "max_mb": _max_mb,
+        "tables": _tables_enabled,
     }
 
 
@@ -78,16 +137,27 @@ async def ocr(file: UploadFile = File(...), x_ocr_token: str | None = Header(def
             tmp.write(data)
             tmp_path = tmp.name
 
-        chunks: list[list[dict]] = []
-
         if suffix == ".pdf":
-            images = convert_from_path(tmp_path, dpi=200)
-            for image in images:
-                chunks.append(run_ocr(np.array(image.convert("RGB"))))
+            images = [image.convert("RGB") for image in convert_from_path(tmp_path, dpi=200)]
         else:
-            chunks.append(run_ocr(tmp_path))
+            images = [Image.open(tmp_path).convert("RGB")]
 
-        all_lines = [line for page in chunks for line in page]
+        all_lines: list[dict] = []
+        page_sizes: list[dict] = []
+        tables: list[dict] = []
+
+        for index, image in enumerate(images, start=1):
+            width, height = image.size
+            page_sizes.append({"page": index, "width": width, "height": height})
+
+            for line in run_ocr(image):
+                line["page"] = index
+                all_lines.append(line)
+
+            for table in run_tables(image):
+                table["page"] = index
+                tables.append(table)
+
         confidence = (
             sum(line["confidence"] for line in all_lines) / len(all_lines)
             if all_lines else 0.0
@@ -96,9 +166,10 @@ async def ocr(file: UploadFile = File(...), x_ocr_token: str | None = Header(def
         return {
             "text": "\n".join(line["text"] for line in all_lines),
             "lines": all_lines,
-            "pages": len(chunks),
+            "page_sizes": page_sizes,
+            "tables": tables,
+            "pages": len(images),
             "confidence": round(confidence, 4),
-            "tables": [],
         }
     except HTTPException:
         raise

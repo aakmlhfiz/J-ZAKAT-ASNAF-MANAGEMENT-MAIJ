@@ -48,6 +48,8 @@ return [
         'preview' => 'Pratonton Dokumen',
         'fields' => 'Medan Dikesan',
         'raw_text' => 'Teks Mentah OCR',
+        'tables' => 'Jadual Dikesan (PP-Structure)',
+        'page' => 'Halaman',
         'apply' => 'Masukkan ke Profil',
         'apply_help' => 'Medan yang disemak akan dimasukkan ke profil asnaf. Had Kifayah akan dikira semula.',
         'profil_ic' => 'No. Kad Pengenalan Profil',

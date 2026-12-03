@@ -32,6 +32,15 @@ OCR_CONFIDENCE_THRESHOLD=0.75
 
 If `PADDLEOCR_TOKEN` is set, the same value must be set as `OCR_SERVICE_TOKEN` for the Docker service.
 
+Optional service variables:
+
+```env
+OCR_SERVICE_TOKEN=
+OCR_MAX_MB=20
+PADDLEOCR_LANG=en
+OCR_TABLES=true
+```
+
 ## API
 
 ```text
@@ -47,11 +56,20 @@ Response:
 {
   "text": "full text",
   "lines": [
-    { "text": "NAMA: ALI", "confidence": 0.98, "box": [[0,0],[1,0],[1,1],[0,1]] }
+    { "page": 1, "text": "NAMA: ALI", "confidence": 0.98, "box": [[0,0],[1,0],[1,1],[0,1]] }
+  ],
+  "page_sizes": [
+    { "page": 1, "width": 1654, "height": 2339 }
   ],
   "pages": 1,
   "confidence": 0.93,
-  "tables": []
+  "tables": [
+    {
+      "page": 1,
+      "bbox": [0, 0, 100, 100],
+      "rows": [["Bil", "Sumber Pendapatan", "RM"]]
+    }
+  ]
 }
 ```
 
@@ -59,5 +77,7 @@ Response:
 
 - PDFs are rasterised at 200 DPI with `pdf2image`/Poppler.
 - Malay forms use `PADDLEOCR_LANG=en` because Malay is not a separate PaddleOCR language model; the Latin model handles printed Malay text.
+- PP-Structure is enabled by default (`OCR_TABLES=true`) to detect table rows. It roughly doubles processing time.
+- Field-to-form mapping lives in Laravel at `config/ocr_templates.php` (anchor labels and table rows).
 - Handwritten text should always be reviewed manually.
 - Keep the service on an internal network. Do not expose it publicly without a token.

@@ -161,7 +161,8 @@ class OcrController extends Controller
             'telefon_bimbit' => 'telefon',
             'telefon_rumah' => 'no_telefon_rumah',
             'kos_rawatan' => 'kos_sebut_harga_perubatan',
-            'jumlah_pendapatan' => 'pendapatan',
+            'pendapatan_diri' => 'pendapatan',
+            'pendapatan_pasangan' => 'pendapatan_pasangan',
             'sewa' => 'sewa',
             'utiliti' => 'utiliti',
             'pengangkutan' => 'pengangkutan_input',
@@ -180,6 +181,7 @@ class OcrController extends Controller
             $data[$profilKey] = in_array($profilKey, [
                 'kos_sebut_harga_perubatan',
                 'pendapatan',
+                'pendapatan_pasangan',
                 'sewa',
                 'utiliti',
                 'pengangkutan_input',
@@ -187,6 +189,31 @@ class OcrController extends Controller
             ], true)
                 ? (float) preg_replace('/[^0-9.\-]/', '', (string) $value)
                 : $value;
+        }
+
+        if (! isset($data['pendapatan'])) {
+            $totalIncome = $fields->get('jumlah_pendapatan');
+
+            if ($totalIncome !== null && $totalIncome !== '') {
+                $data['pendapatan'] = (float) preg_replace('/[^0-9.\-]/', '', (string) $totalIncome);
+            }
+        }
+
+        $otherIncomeKeys = ['pendapatan_pencen', 'pendapatan_anak', 'pendapatan_bantuan', 'pendapatan_lain'];
+        $otherIncome = 0.0;
+        $hasOtherIncome = false;
+
+        foreach ($otherIncomeKeys as $key) {
+            $value = $fields->get($key);
+
+            if ($value !== null && $value !== '') {
+                $otherIncome += (float) preg_replace('/[^0-9.\-]/', '', (string) $value);
+                $hasOtherIncome = true;
+            }
+        }
+
+        if ($hasOtherIncome) {
+            $data['pendapatan_lain'] = $otherIncome;
         }
 
         $borang = $profil->borang_data ?? [];

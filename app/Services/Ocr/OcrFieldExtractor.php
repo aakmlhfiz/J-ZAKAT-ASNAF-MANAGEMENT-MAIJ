@@ -19,6 +19,7 @@ class OcrFieldExtractor
         $confidence = (float) ($result['confidence'] ?? 0.5);
 
         $fields = [];
+        $templateFields = OcrTemplateMapper::extract($result);
         $add = function (string $section, string $key, string $label, ?string $value, bool $numeric = false) use (&$fields, $confidence) {
             if ($value === null) {
                 return;
@@ -73,7 +74,12 @@ class OcrFieldExtractor
         $add('perbelanjaan', 'pengangkutan', 'Pengangkutan', $match('/Pengangkutan\s+([0-9,.]+)/iu'), true);
         $add('perbelanjaan', 'perubatan', 'Perubatan', $match('/Perubatan\s+([0-9,.]+)/iu'), true);
 
-        return $fields;
+        $merged = [];
+        foreach (array_merge($fields, $templateFields) as $field) {
+            $merged[$field['section'].'|'.$field['field_key']] = $field;
+        }
+
+        return array_values($merged);
     }
 
     private static function number(string $value): float

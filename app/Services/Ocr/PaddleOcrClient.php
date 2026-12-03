@@ -9,7 +9,7 @@ use RuntimeException;
 class PaddleOcrClient
 {
     /**
-     * @return array{text:string, lines:array, pages:int, confidence:float}
+     * @return array{text:string, lines:array, page_sizes:array, tables:array, pages:int, confidence:float}
      */
     public function recognize(string $absolutePath, string $filename, string $mimeType): array
     {
@@ -40,6 +40,8 @@ class PaddleOcrClient
         return [
             'text' => (string) ($payload['text'] ?? ''),
             'lines' => is_array($payload['lines'] ?? null) ? $payload['lines'] : [],
+            'page_sizes' => is_array($payload['page_sizes'] ?? null) ? $payload['page_sizes'] : [],
+            'tables' => is_array($payload['tables'] ?? null) ? $payload['tables'] : [],
             'pages' => (int) ($payload['pages'] ?? 1),
             'confidence' => (float) ($payload['confidence'] ?? 0),
         ];

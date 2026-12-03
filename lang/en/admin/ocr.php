@@ -48,6 +48,8 @@ return [
         'preview' => 'Document Preview',
         'fields' => 'Detected Fields',
         'raw_text' => 'Raw OCR Text',
+        'tables' => 'Detected Tables (PP-Structure)',
+        'page' => 'Page',
         'apply' => 'Apply to Profile',
         'apply_help' => 'Reviewed fields will be applied to the asnaf profile. Had Kifayah will be recalculated.',
         'profil_ic' => 'Profile IC No.',
