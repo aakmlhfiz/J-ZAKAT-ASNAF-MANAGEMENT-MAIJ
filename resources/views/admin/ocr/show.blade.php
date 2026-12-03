@@ -214,6 +214,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             window.realtimeReloadOn?.(['ocr']);
         });
+        setTimeout(() => window.location.reload(), 5000);
     </script>
     @endpush
 @endif

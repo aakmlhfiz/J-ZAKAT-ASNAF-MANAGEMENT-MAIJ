@@ -200,5 +200,9 @@
     document.addEventListener('DOMContentLoaded', () => {
         window.realtimeReloadOn?.(['ocr']);
     });
+
+    @if($items->getCollection()->whereIn('status', ['pending', 'processing'])->isNotEmpty())
+    setTimeout(() => window.location.reload(), 5000);
+    @endif
 </script>
 @endpush
