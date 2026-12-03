@@ -33,6 +33,7 @@ class Application extends Model
         'salary_reminder_sent_at' => 'datetime',
         'reviewed_at' => 'datetime',
         'dependents' => 'array',
+        'borang_data' => 'array',
         'supporting_documents' => 'array',
         'household_count' => 'integer',
         'n_isteri_suami' => 'integer',

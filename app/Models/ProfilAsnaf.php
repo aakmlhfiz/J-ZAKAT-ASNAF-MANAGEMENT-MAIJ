@@ -177,6 +177,7 @@ class ProfilAsnaf extends Model
             'kos_sebut_harga_perubatan' => 'decimal:2',
             'jumlah_nilai_perubatan' => 'decimal:2',
             'bantuan_perubatan' => 'decimal:2',
+            'borang_data' => 'array',
             'ai_score' => 'decimal:2',
             'pengangkutan_input' => 'decimal:2',
             'perubatan_input' => 'decimal:2',

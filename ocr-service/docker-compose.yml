@@ -1,0 +1,16 @@
+services:
+  paddleocr:
+    build: .
+    container_name: j-zakat-paddleocr
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      OCR_SERVICE_TOKEN: ${OCR_SERVICE_TOKEN:-}
+      OCR_MAX_MB: ${OCR_MAX_MB:-20}
+      PADDLEOCR_LANG: ${PADDLEOCR_LANG:-en}
+    volumes:
+      - paddle-models:/root/.paddleocr
+
+volumes:
+  paddle-models:

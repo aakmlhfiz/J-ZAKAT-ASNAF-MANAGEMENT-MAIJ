@@ -30,6 +30,12 @@ class SchemaDoctorCommand extends Command
                     'n_kanak_tidak_bersekolah', 'n_kanak_bawah_5',
                     'kos_sebut_harga_perubatan', 'jumlah_nilai_perubatan', 'bantuan_perubatan',
                 ],
+                'ocr_documents' => [
+                    'original_filename', 'stored_path', 'mime_type', 'status', 'raw_result', 'sections',
+                ],
+                'ocr_field_values' => [
+                    'ocr_document_id', 'section', 'field_key', 'value_text', 'verified_value',
+                ],
             ],
             'user' => [
                 'users' => [

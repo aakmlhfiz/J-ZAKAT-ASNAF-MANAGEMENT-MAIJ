@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\OcrController as AdminOcrController;
 use App\Http\Controllers\Admin\PortalApplicationController as AdminPortalApplicationController;
 use App\Http\Controllers\AdminInvitationController;
 use App\Http\Controllers\AiAssessmentController;
@@ -129,6 +130,15 @@ Route::middleware(['auth:web'])->prefix('app')->group(function () {
     Route::post('/profilasnaf/bulk-delete', [ProfilAsnafController::class, 'bulkDestroy'])->name('profilasnaf.bulk-destroy');
 
     Route::get('/history', [HistoryController::class, 'index'])->name('history');
+
+    Route::get('/ocr', [AdminOcrController::class, 'index'])->name('admin.ocr.index');
+    Route::post('/ocr', [AdminOcrController::class, 'store'])->name('admin.ocr.store');
+    Route::get('/ocr/{ocrDocument}', [AdminOcrController::class, 'show'])->name('admin.ocr.show');
+    Route::get('/ocr/{ocrDocument}/file', [AdminOcrController::class, 'file'])->name('admin.ocr.file');
+    Route::post('/ocr/{ocrDocument}/retry', [AdminOcrController::class, 'retry'])->name('admin.ocr.retry');
+    Route::put('/ocr/{ocrDocument}/fields', [AdminOcrController::class, 'updateFields'])->name('admin.ocr.fields.update');
+    Route::post('/ocr/{ocrDocument}/apply', [AdminOcrController::class, 'apply'])->name('admin.ocr.apply');
+    Route::delete('/ocr/{ocrDocument}', [AdminOcrController::class, 'destroy'])->name('admin.ocr.destroy');
 
     Route::get('/portal-applications', [AdminPortalApplicationController::class, 'index'])->name('admin.portal-applications.index');
     Route::get('/portal-applications/{application}', [AdminPortalApplicationController::class, 'show'])->name('admin.portal-applications.show');

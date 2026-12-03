@@ -52,6 +52,7 @@
                 ['route' => 'ai-assessment', 'icon' => 'brain', 'label' => __('navigation.sidebar.items.ai_assessment')],
             ]],
             'data' => ['label' => __('navigation.sidebar.groups.data'), 'items' => [
+                ['route' => 'admin.ocr.index', 'icon' => 'file-scan', 'label' => __('navigation.sidebar.items.ocr')],
                 ['route' => 'reports', 'icon' => 'chart-column', 'label' => __('navigation.sidebar.items.reports')],
             ]],
             'system' => ['label' => __('navigation.sidebar.groups.system'), 'items' => [

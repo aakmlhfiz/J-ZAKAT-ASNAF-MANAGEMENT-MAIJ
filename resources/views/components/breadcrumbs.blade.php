@@ -17,6 +17,8 @@
         'hadkifayah.settings' => [['label' => __('navigation.breadcrumbs.system'), 'href' => null], ['label' => __('navigation.breadcrumbs.had_kifayah_settings'), 'href' => null]],
         'ai-assessment'     => [['label' => __('navigation.breadcrumbs.ai_assessment'), 'href' => null], ['label' => __('navigation.breadcrumbs.ai_assessment'), 'href' => null]],
         'reports'           => [['label' => __('navigation.breadcrumbs.data_management'), 'href' => null], ['label' => __('navigation.breadcrumbs.reports'), 'href' => null]],
+        'admin.ocr.index'   => [['label' => __('navigation.breadcrumbs.data_management'), 'href' => null], ['label' => __('navigation.breadcrumbs.ocr'), 'href' => null]],
+        'admin.ocr.show'    => [['label' => __('navigation.breadcrumbs.data_management'), 'href' => null], ['label' => __('navigation.breadcrumbs.ocr'), 'href' => route('admin.ocr.index')], ['label' => __('navigation.breadcrumbs.details'), 'href' => null]],
         'profile'           => [['label' => __('navigation.breadcrumbs.system'), 'href' => null], ['label' => __('navigation.breadcrumbs.my_profile'), 'href' => null]],
         'settings'          => [['label' => __('navigation.breadcrumbs.system'), 'href' => null], ['label' => __('navigation.breadcrumbs.settings'), 'href' => null]],
         'user.applications.index'=> [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.my_applications'), 'href' => null]],
