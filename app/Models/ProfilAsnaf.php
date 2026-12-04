@@ -56,6 +56,7 @@ class ProfilAsnaf extends Model
         'pengangkutan_input',
         'perubatan_input',
         'sebab_memohon',
+        'borang_data',
 
         'had_kifayah',
         'kos_sebut_harga_perubatan',

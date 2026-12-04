@@ -71,6 +71,12 @@ class OcrTemplateMapper
             }
         }
 
+        foreach ($config['line_tables'] ?? [] as $tableConfig) {
+            foreach (self::extractLineTable($lines, $tableConfig) as $field) {
+                $fields[] = $field;
+            }
+        }
+
         return $fields;
     }
 
@@ -94,7 +100,12 @@ class OcrTemplateMapper
         $labelLine = null;
 
         foreach ($pageLines as $line) {
-            if (str_contains(self::norm((string) $line['text']), $labelNorm)) {
+            $lineNorm = self::norm((string) $line['text']);
+            $matches = (bool) ($anchor['exact'] ?? false)
+                ? $lineNorm === $labelNorm
+                : str_contains($lineNorm, $labelNorm);
+
+            if ($matches) {
                 $labelLine = $line;
                 break;
             }
@@ -114,7 +125,12 @@ class OcrTemplateMapper
         } elseif ($mode === 'below') {
             [$value, $confidence] = self::belowValue($pageLines, $labelLine, (int) ($anchor['max_lines'] ?? 2), $anchorLabels);
         } else {
-            [$value, $confidence] = self::rightValue($pageLines, $labelLine, $anchorLabels);
+            [$value, $confidence] = self::rightValue(
+                $pageLines,
+                $labelLine,
+                $anchorLabels,
+                (float) ($anchor['right_tolerance'] ?? 30),
+            );
         }
 
         if ($mode === 'amount') {
@@ -152,7 +168,7 @@ class OcrTemplateMapper
      * @param  array<int, array<string, mixed>>  $pageLines
      * @return array{0:string, 1:float}
      */
-    private static function rightValue(array $pageLines, array $labelLine, array $anchorLabels): array
+    private static function rightValue(array $pageLines, array $labelLine, array $anchorLabels, float $tolerance = 30): array
     {
         $labelBounds = self::bounds($labelLine);
 
@@ -180,7 +196,7 @@ class OcrTemplateMapper
 
             $verticalOverlap = min($labelBounds['bottom'], $bounds['bottom']) - max($labelBounds['top'], $bounds['top']);
 
-            if ($verticalOverlap <= 0 || $bounds['left'] < $labelBounds['right'] - 5) {
+            if ($verticalOverlap <= 0 || $bounds['left'] < $labelBounds['right'] - $tolerance) {
                 continue;
             }
 
@@ -311,6 +327,330 @@ class OcrTemplateMapper
         }
 
         return null;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $lines
+     * @param  array<string, mixed>  $config
+     * @return array<int, array{section:string, field_key:string, label:string, value_text:?string, value_numeric:?float, confidence:float}>
+     */
+    private static function extractLineTable(array $lines, array $config): array
+    {
+        return match ((string) ($config['type'] ?? '')) {
+            'rows' => self::lineRows($lines, $config),
+            'income_expense' => self::lineIncomeExpense($lines, $config),
+            default => [],
+        };
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $lines
+     * @return array<int, array<string, mixed>>
+     */
+    private static function pageLines(array $lines, int $page): array
+    {
+        return array_values(array_filter($lines, function (array $line) use ($page): bool {
+            return (int) ($line['page'] ?? 0) === $page && self::bounds($line) !== null;
+        }));
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $lines
+     * @param  array<string, mixed>  $config
+     * @return array<int, array{section:string, field_key:string, label:string, value_text:?string, value_numeric:?float, confidence:float}>
+     */
+    private static function lineRows(array $lines, array $config): array
+    {
+        $pageLines = self::pageLines($lines, (int) ($config['page'] ?? 0));
+        $fields = [];
+        $rowX = $config['row_number_x'] ?? [0, 0];
+        $tolerance = (float) ($config['row_tolerance'] ?? 35);
+        $rows = [];
+
+        foreach ($pageLines as $line) {
+            $text = trim((string) ($line['text'] ?? ''));
+            $bounds = self::bounds($line);
+
+            if ($bounds === null || ! preg_match('/^\d{1,2}\.?$/', $text)) {
+                continue;
+            }
+
+            $centerX = ($bounds['left'] + $bounds['right']) / 2;
+            $centerY = ($bounds['top'] + $bounds['bottom']) / 2;
+
+            if (
+                $centerX < (float) ($rowX[0] ?? 0)
+                || $centerX > (float) ($rowX[1] ?? 0)
+                || $centerY < (float) ($config['row_y_min'] ?? 0)
+                || $centerY > (float) ($config['row_y_max'] ?? 0)
+            ) {
+                continue;
+            }
+
+            $rows[] = [
+                'number' => (int) preg_replace('/\D/', '', $text),
+                'y' => $centerY,
+            ];
+        }
+
+        usort($rows, fn (array $a, array $b): int => $a['y'] <=> $b['y']);
+
+        foreach ($rows as $row) {
+            foreach ($config['columns'] ?? [] as $column) {
+                $best = null;
+                $bestDistance = null;
+
+                foreach ($pageLines as $line) {
+                    $text = trim((string) ($line['text'] ?? ''));
+                    $bounds = self::bounds($line);
+
+                    if ($bounds === null || $text === '' || preg_match('/^\d{1,2}\.?$/', $text)) {
+                        continue;
+                    }
+
+                    $centerX = ($bounds['left'] + $bounds['right']) / 2;
+                    $centerY = ($bounds['top'] + $bounds['bottom']) / 2;
+
+                    if (
+                        $centerX < (float) ($column['min_x'] ?? 0)
+                        || $centerX > (float) ($column['max_x'] ?? 0)
+                        || abs($centerY - $row['y']) > $tolerance
+                    ) {
+                        continue;
+                    }
+
+                    if (($column['type'] ?? 'text') === 'amount' && self::lastNumber($text) === '') {
+                        continue;
+                    }
+
+                    $distance = abs($centerY - $row['y']);
+
+                    if ($bestDistance === null || $distance < $bestDistance) {
+                        $best = $line;
+                        $bestDistance = $distance;
+                    }
+                }
+
+                if ($best === null) {
+                    continue;
+                }
+
+                $value = trim((string) ($best['text'] ?? ''));
+                $isAmount = ($column['type'] ?? 'text') === 'amount';
+
+                if ($value === '') {
+                    continue;
+                }
+
+                $fields[] = self::field(
+                    (string) ($column['section'] ?? 'jadual'),
+                    'tanggungan_'.$row['number'].'_'.(string) ($column['key'] ?? 'nilai'),
+                    'Tanggungan '.$row['number'].' - '.(string) ($column['label'] ?? $column['key'] ?? 'Nilai'),
+                    $isAmount ? null : $value,
+                    $isAmount ? (float) self::lastNumber($value) : null,
+                    round((float) ($best['confidence'] ?? 0.5), 2),
+                );
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $lines
+     * @param  array<string, mixed>  $config
+     * @return array<int, array{section:string, field_key:string, label:string, value_text:?string, value_numeric:?float, confidence:float}>
+     */
+    private static function lineIncomeExpense(array $lines, array $config): array
+    {
+        $pageLines = self::pageLines($lines, (int) ($config['page'] ?? 0));
+        $fields = [];
+        $tolerance = (float) ($config['y_tolerance'] ?? 45);
+        $yMin = (float) ($config['y_min'] ?? 0);
+        $yMax = (float) ($config['y_max'] ?? PHP_FLOAT_MAX);
+
+        foreach (['income', 'expense'] as $side) {
+            $labelX = $side === 'income'
+                ? ($config['income_x'] ?? [0, PHP_FLOAT_MAX])
+                : ($config['expense_x'] ?? [0, PHP_FLOAT_MAX]);
+            $amountX = $side === 'income'
+                ? ($config['income_amount_x'] ?? [0, PHP_FLOAT_MAX])
+                : ($config['expense_amount_x'] ?? [0, PHP_FLOAT_MAX]);
+
+            foreach (($config[$side] ?? []) as $label => $definition) {
+                $labelLine = self::findLineInRange($pageLines, (string) $label, $labelX, $yMin, $yMax);
+
+                if ($labelLine === null) {
+                    continue;
+                }
+
+                $amountLine = self::nearestAmountLine($pageLines, $labelLine, $amountX, $tolerance);
+
+                if ($amountLine === null) {
+                    continue;
+                }
+
+                $amount = self::lastNumber((string) ($amountLine['text'] ?? ''));
+
+                if ($amount === '') {
+                    continue;
+                }
+
+                $fields[] = self::field(
+                    (string) ($definition['section'] ?? 'jadual'),
+                    (string) ($definition['key'] ?? $label),
+                    (string) ($definition['display'] ?? $label),
+                    null,
+                    (float) $amount,
+                    round((float) ($amountLine['confidence'] ?? 0.5), 2),
+                );
+            }
+        }
+
+        foreach ($config['totals'] ?? [] as $total) {
+            $labelLine = self::findLineInRange(
+                $pageLines,
+                (string) ($total['label'] ?? ''),
+                $total['label_x'] ?? [0, PHP_FLOAT_MAX],
+                $yMin,
+                $yMax,
+            );
+
+            if ($labelLine === null) {
+                continue;
+            }
+
+            $amountLine = self::nearestAmountLine(
+                $pageLines,
+                $labelLine,
+                $total['amount_x'] ?? [0, PHP_FLOAT_MAX],
+                $tolerance,
+            );
+
+            if ($amountLine === null) {
+                continue;
+            }
+
+            $amount = self::lastNumber((string) ($amountLine['text'] ?? ''));
+
+            if ($amount === '') {
+                continue;
+            }
+
+            $fields[] = self::field(
+                (string) ($total['section'] ?? 'jadual'),
+                (string) ($total['key'] ?? $total['label'] ?? 'jumlah'),
+                (string) ($total['display'] ?? $total['label'] ?? 'Jumlah'),
+                null,
+                (float) $amount,
+                round((float) ($amountLine['confidence'] ?? 0.5), 2),
+            );
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $pageLines
+     * @param  array{0:float, 1:float}|array<int, float>  $xRange
+     * @return array<string, mixed>|null
+     */
+    private static function findLineInRange(array $pageLines, string $label, array $xRange, float $yMin, float $yMax): ?array
+    {
+        $needle = self::norm($label);
+        $needleCompact = str_replace(' ', '', $needle);
+
+        if ($needle === '') {
+            return null;
+        }
+
+        $best = null;
+        $bestY = null;
+
+        foreach ($pageLines as $line) {
+            $text = self::norm((string) ($line['text'] ?? ''));
+            $textCompact = str_replace(' ', '', $text);
+
+            if (! str_contains($text, $needle) && ! str_contains($textCompact, $needleCompact)) {
+                continue;
+            }
+
+            $bounds = self::bounds($line);
+
+            if ($bounds === null) {
+                continue;
+            }
+
+            $centerX = ($bounds['left'] + $bounds['right']) / 2;
+            $centerY = ($bounds['top'] + $bounds['bottom']) / 2;
+
+            if (
+                $centerX < (float) ($xRange[0] ?? 0)
+                || $centerX > (float) ($xRange[1] ?? PHP_FLOAT_MAX)
+                || $centerY < $yMin
+                || $centerY > $yMax
+            ) {
+                continue;
+            }
+
+            if ($bestY === null || $centerY < $bestY) {
+                $best = $line;
+                $bestY = $centerY;
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $pageLines
+     * @param  array{0:float, 1:float}|array<int, float>  $xRange
+     * @return array<string, mixed>|null
+     */
+    private static function nearestAmountLine(array $pageLines, array $labelLine, array $xRange, float $tolerance): ?array
+    {
+        $labelBounds = self::bounds($labelLine);
+
+        if ($labelBounds === null) {
+            return null;
+        }
+
+        $labelY = ($labelBounds['top'] + $labelBounds['bottom']) / 2;
+        $best = null;
+        $bestDistance = null;
+
+        foreach ($pageLines as $line) {
+            $text = trim((string) ($line['text'] ?? ''));
+            $bounds = self::bounds($line);
+
+            if ($bounds === null || $text === '' || ! preg_match('/[0-9]/', $text)) {
+                continue;
+            }
+
+            $centerX = ($bounds['left'] + $bounds['right']) / 2;
+            $centerY = ($bounds['top'] + $bounds['bottom']) / 2;
+
+            if (
+                $centerX < (float) ($xRange[0] ?? 0)
+                || $centerX > (float) ($xRange[1] ?? PHP_FLOAT_MAX)
+                || abs($centerY - $labelY) > $tolerance
+            ) {
+                continue;
+            }
+
+            if (preg_match('/^\d{1,2}\.?$/', $text)) {
+                continue;
+            }
+
+            $distance = abs($centerY - $labelY);
+
+            if ($bestDistance === null || $distance < $bestDistance) {
+                $best = $line;
+                $bestDistance = $distance;
+            }
+        }
+
+        return $best;
     }
 
     private static function lastNumber(string $value): string

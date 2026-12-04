@@ -153,6 +153,14 @@ class OcrTest extends TestCase
             'value_numeric' => 1500,
             'confidence' => 0.9,
         ]);
+        OcrFieldValue::create([
+            'ocr_document_id' => $document->id,
+            'section' => 'pengesahan',
+            'field_key' => 'nama_pengesah',
+            'label' => 'Nama Pengesah',
+            'value_text' => 'Haji Razak bin Salleh',
+            'confidence' => 0.9,
+        ]);
 
         $this->actingAs($admin, 'web')
             ->post(route('admin.ocr.apply', $document), [
@@ -165,6 +173,7 @@ class OcrTest extends TestCase
 
         $this->assertSame('Ali Baharu', $profile->nama);
         $this->assertEquals(1500, (float) $profile->pendapatan);
+        $this->assertSame('Haji Razak bin Salleh', $profile->borang_data['nama_pengesah'] ?? null);
         $this->assertSame('profil_asnaf', $document->applied_to_type);
         $this->assertSame($profile->id, $document->applied_to_id);
     }
