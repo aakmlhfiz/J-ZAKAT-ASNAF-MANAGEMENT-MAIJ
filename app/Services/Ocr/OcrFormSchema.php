@@ -7,6 +7,22 @@ use App\Models\OcrFieldValue;
 
 class OcrFormSchema
 {
+    private const PAGES = [
+        'pemohon' => 1,
+        'bantuan' => 2,
+        'perubatan' => 2,
+        'berdikari' => 2,
+        'perumahan' => 2,
+        'hutang' => 2,
+        'tanggungan' => 3,
+        'tempat_tinggal' => 3,
+        'pekerjaan' => 3,
+        'pendapatan' => 3,
+        'perbelanjaan' => 3,
+        'pengakuan' => 4,
+        'pengesahan' => 4,
+    ];
+
     /**
      * Build the full form schema with the values detected by OCR.
      *
@@ -69,6 +85,7 @@ class OcrFormSchema
 
             $sections[$sectionKey] = array_merge($section, [
                 'key' => $sectionKey,
+                'page' => $section['page'] ?? self::PAGES[$sectionKey] ?? null,
                 'fields' => $fields,
                 'total' => count($fields),
                 'filled' => count($fields) - $missing,

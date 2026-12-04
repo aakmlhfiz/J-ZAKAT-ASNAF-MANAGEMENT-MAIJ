@@ -59,9 +59,18 @@ class OcrController extends Controller
 
         $validated = $request->validate([
             'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:'.(int) config('ocr.max_upload_kb', 10240)],
+            'engine' => ['nullable', 'in:paddle,tesseract'],
         ]);
 
         $file = $validated['file'];
+        $hash = hash_file('sha256', $file->getRealPath());
+
+        if ($hash && ($duplicate = OcrDocument::where('file_hash', $hash)->latest()->first())) {
+            return redirect()
+                ->route('admin.ocr.show', $duplicate)
+                ->with('error', __('admin.ocr.messages.duplicate', ['file' => $duplicate->original_filename]));
+        }
+
         $path = $file->store('ocr', 'local');
 
         $document = OcrDocument::create([
@@ -70,6 +79,8 @@ class OcrController extends Controller
             'stored_path' => $path,
             'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
             'file_size' => $file->getSize(),
+            'file_hash' => $hash,
+            'engine' => $validated['engine'] ?? config('ocr.engine', 'paddle'),
             'status' => 'pending',
         ]);
 

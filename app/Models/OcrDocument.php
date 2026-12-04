@@ -16,6 +16,8 @@ class OcrDocument extends Model
         'file_size',
         'page_count',
         'status',
+        'engine',
+        'file_hash',
         'confidence',
         'raw_result',
         'sections',

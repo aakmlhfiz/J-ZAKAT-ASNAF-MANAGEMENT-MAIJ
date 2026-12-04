@@ -51,6 +51,7 @@ class ProcessOcrDocument implements ShouldQueue
                 $disk->path($document->stored_path),
                 $document->original_filename,
                 $document->mime_type,
+                $document->engine ?: (string) config('ocr.engine', 'paddle'),
             );
 
             $fields = OcrFieldExtractor::extract($result);

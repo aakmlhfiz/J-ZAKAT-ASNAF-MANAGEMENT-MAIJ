@@ -104,12 +104,23 @@
     @if($enabled)
         <form method="POST" action="{{ route('admin.ocr.store') }}" enctype="multipart/form-data" class="space-y-3">
             @csrf
-            <div class="rounded-[10px] border border-dashed border-divider bg-muted/40 p-4">
-                <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required
-                    class="block w-full text-small text-text file:mr-3 file:rounded-[8px] file:border-0 file:bg-primary file:px-3 file:py-2 file:text-[12px] file:font-semibold file:text-white hover:file:bg-primary/90 @error('file') input-error @enderror">
-                <p class="text-[11px] text-tertiary mt-2">{{ __('admin.ocr.upload.accepted', ['size' => $maxSize]) }}</p>
+            <div class="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-3">
+                <div class="rounded-[10px] border border-dashed border-divider bg-muted/40 p-4">
+                    <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required
+                        class="block w-full text-small text-text file:mr-3 file:rounded-[8px] file:border-0 file:bg-primary file:px-3 file:py-2 file:text-[12px] file:font-semibold file:text-white hover:file:bg-primary/90 @error('file') input-error @enderror">
+                    <p class="text-[11px] text-tertiary mt-2">{{ __('admin.ocr.upload.accepted', ['size' => $maxSize]) }}</p>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-text mb-1.5">{{ __('admin.ocr.upload.engine') }}</label>
+                    <select name="engine" class="input-base w-full text-[13px]">
+                        <option value="paddle" @selected(old('engine', config('ocr.engine', 'paddle')) === 'paddle')>PaddleOCR</option>
+                        <option value="tesseract" @selected(old('engine', config('ocr.engine', 'paddle')) === 'tesseract')>Tesseract</option>
+                    </select>
+                    <p class="text-[10px] text-tertiary mt-1.5">{{ __('admin.ocr.upload.engine_help') }}</p>
+                </div>
             </div>
             @error('file') <p class="text-small text-danger">{{ $message }}</p> @enderror
+            @error('engine') <p class="text-small text-danger">{{ $message }}</p> @enderror
             <div class="flex justify-end">
                 <x-app-button type="submit" variant="primary" size="md" icon="fa-scan">{{ __('admin.ocr.upload.button') }}</x-app-button>
             </div>
@@ -183,6 +194,9 @@
                         </td>
                         <td>
                             <x-status-badge :status="$tone">{{ __('admin.ocr.status.'.$document->status) }}</x-status-badge>
+                            @if($document->engine)
+                                <p class="text-[10px] text-tertiary mt-1">{{ strtoupper($document->engine) }}</p>
+                            @endif
                         </td>
                         <td class="text-right tabular-nums">
                             {{ $document->confidence !== null ? number_format((float) $document->confidence * 100, 0).'%' : '—' }}

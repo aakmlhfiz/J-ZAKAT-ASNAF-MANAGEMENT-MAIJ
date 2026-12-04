@@ -25,6 +25,22 @@
     ];
 @endphp
 
+<style>
+    .ocr-mask-sensitive [data-ocr-sensitive] input,
+    .ocr-mask-sensitive [data-ocr-sensitive] textarea,
+    .ocr-mask-sensitive [data-ocr-sensitive] select {
+        color: transparent;
+        text-shadow: 0 0 7px rgba(17, 24, 39, 0.55);
+    }
+
+    .ocr-mask-sensitive [data-ocr-sensitive] input:focus,
+    .ocr-mask-sensitive [data-ocr-sensitive] textarea:focus,
+    .ocr-mask-sensitive [data-ocr-sensitive] select:focus {
+        color: inherit;
+        text-shadow: none;
+    }
+</style>
+
 <div class="mb-6 flex items-start justify-between gap-4 flex-wrap">
     <div class="flex items-start gap-3">
         <a href="{{ route('admin.ocr.index') }}" class="w-9 h-9 rounded-lg hover:bg-muted flex items-center justify-center text-tertiary hover:text-text transition-colors" aria-label="{{ __('admin.ocr.actions.back') }}">
@@ -36,6 +52,7 @@
                 {{ __('admin.ocr.show.status') }}: {{ __('admin.ocr.status.'.$document->status) }}
                 @if($document->page_count) &middot; {{ $document->page_count }} {{ __('admin.ocr.show.pages') }} @endif
                 @if($document->confidence !== null) &middot; {{ __('admin.ocr.show.confidence') }}: {{ number_format((float) $document->confidence * 100, 0) }}% @endif
+                @if($document->engine) &middot; {{ strtoupper($document->engine) }} @endif
             </p>
             <p class="text-[11px] text-tertiary mt-1">
                 {{ $document->mime_type }} &middot; {{ $fileSize }}
@@ -97,6 +114,10 @@
             {{ __('admin.ocr.status.queue_warning') }}
         </span>
     @endif
+    <button type="button" id="ocr-toggle-sensitive" class="inline-flex items-center gap-2 px-3 py-2 rounded-pill text-[11px] font-semibold bg-muted text-tertiary hover:text-primary transition-colors">
+        <i class="fa-solid fa-eye-slash"></i>
+        <span>{{ __('admin.ocr.show.mask_sensitive') }}</span>
+    </button>
 </div>
 
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
@@ -112,7 +133,7 @@
             @if(str_starts_with($document->mime_type, 'image/'))
                 <img src="{{ route('admin.ocr.file', $document) }}" alt="{{ $document->original_filename }}" class="w-full rounded-[8px] border border-divider">
             @else
-                <iframe src="{{ route('admin.ocr.file', $document) }}" class="w-full h-[70vh] rounded-[8px] border border-divider" title="{{ $document->original_filename }}"></iframe>
+                <iframe id="ocr-preview-frame" src="{{ route('admin.ocr.file', $document) }}" data-base="{{ route('admin.ocr.file', $document) }}" class="w-full h-[70vh] rounded-[8px] border border-divider" title="{{ $document->original_filename }}"></iframe>
             @endif
             <p class="text-[11px] text-tertiary mt-3 leading-relaxed">
                 {{ __('admin.ocr.show.preview_help') }}
@@ -185,6 +206,12 @@
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-2 shrink-0">
+                                            @if(!empty($section['page']) && str_starts_with($document->mime_type, 'application/pdf'))
+                                                <button type="button" data-ocr-preview-page="{{ $section['page'] }}" class="inline-flex items-center gap-1 px-2 py-1 rounded-pill border border-divider text-[9px] font-semibold text-tertiary hover:text-primary hover:border-primary/40 transition-colors" title="{{ __('admin.ocr.show.preview_page', ['page' => $section['page']]) }}">
+                                                    <i class="fa-solid fa-file-pdf text-[9px]"></i>
+                                                    {{ __('admin.ocr.show.page_short') }} {{ $section['page'] }}
+                                                </button>
+                                            @endif
                                             @if($section['missing'] === 0)
                                                 <span class="text-[10px] font-semibold text-success">{{ __('admin.ocr.show.complete') }}</span>
                                             @else
@@ -197,17 +224,22 @@
 
                                 <div class="px-5 pb-5 pt-1">
                                     @if(($section['layout'] ?? null) === 'table')
-                                        <div class="flex items-center justify-between gap-3 mb-3">
+                                        <div class="flex items-center justify-between gap-3 mb-3 flex-wrap">
                                             <p class="text-[11px] text-tertiary">{{ __('admin.ocr.show.table_help') }}</p>
+                                            <button type="button" data-ocr-add-row class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-divider bg-surface text-[11px] font-semibold text-secondary hover:border-primary/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                                                <i class="fa-solid fa-plus text-[10px]"></i>
+                                                {{ __('admin.ocr.show.add_row') }}
+                                            </button>
                                         </div>
                                         <div class="overflow-x-auto rounded-lg border border-divider">
-                                            <table class="app-table is-compact min-w-[1120px]">
+                                            <table class="app-table is-compact min-w-[1180px]">
                                                 <thead>
                                                     <tr>
                                                         <th class="w-10">#</th>
                                                         @foreach($section['table_columns'] ?? [] as $column)
                                                             <th>{{ $column['label'] }}</th>
                                                         @endforeach
+                                                        <th class="w-12 text-right"></th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -220,7 +252,8 @@
                                                             $rowConfidence = $rowFields->whereNotNull('confidence')->min('confidence');
                                                             $rowConfidence = $rowConfidence !== null ? (float) $rowConfidence * 100 : '';
                                                         @endphp
-                                                        <tr data-ocr-row data-source="{{ $rowSource }}" data-filled="{{ $rowFilled > 0 ? '1' : '0' }}" data-confidence="{{ $rowConfidence }}">
+                                                        @php $extraHidden = $row > 5 && $rowFilled === 0; @endphp
+                                                        <tr data-ocr-row data-ocr-row-index="{{ $row }}" data-extra-hidden="{{ $extraHidden ? '1' : '0' }}" data-source="{{ $rowSource }}" data-filled="{{ $rowFilled > 0 ? '1' : '0' }}" data-confidence="{{ $rowConfidence }}" class="{{ $extraHidden ? 'hidden' : '' }}">
                                                             <td class="text-[11px] text-tertiary">{{ $row }}</td>
                                                             @foreach($section['table_columns'] ?? [] as $column)
                                                                 @php
@@ -231,7 +264,7 @@
                                                                     $meta = $sourceMeta[$field['source']] ?? $sourceMeta['empty'];
                                                                     $validate = $column['key'] === 'ic' ? 'ic' : ($field['type'] === 'number' ? 'number' : null);
                                                                 @endphp
-                                                                <td class="align-top" data-ocr-cell data-source="{{ $field['source'] }}" data-filled="{{ trim((string) $field['value']) !== '' ? '1' : '0' }}" data-confidence="{{ $field['confidence'] !== null ? (float) $field['confidence'] * 100 : '' }}">
+                                                                <td class="align-top" data-ocr-cell data-source="{{ $field['source'] }}" data-filled="{{ trim((string) $field['value']) !== '' ? '1' : '0' }}" data-confidence="{{ $field['confidence'] !== null ? (float) $field['confidence'] * 100 : '' }}" @if($column['key'] === 'ic') data-ocr-sensitive @endif>
                                                                     @if($field['type'] === 'select')
                                                                         <select name="{{ $name }}" data-ocr-input class="input-base w-full text-[12px]">
                                                                             <option value="">{{ __('admin.ocr.show.not_specified') }}</option>
@@ -251,6 +284,13 @@
                                                                     </div>
                                                                 </td>
                                                             @endforeach
+                                                            <td class="text-right">
+                                                                @if($row > 5)
+                                                                    <button type="button" data-ocr-remove-row class="w-8 h-8 rounded-lg hover:bg-danger-soft text-tertiary hover:text-danger flex items-center justify-center transition-colors" aria-label="{{ __('admin.ocr.show.remove_row') }}" title="{{ __('admin.ocr.show.remove_row') }}">
+                                                                        <i class="fa-solid fa-trash text-[11px]"></i>
+                                                                    </button>
+                                                                @endif
+                                                            </td>
                                                         </tr>
                                                     @endforeach
                                                 </tbody>
@@ -275,6 +315,9 @@
                                                     };
                                                     $filled = trim((string) $field['value']) !== '';
                                                     $confidence = $field['confidence'] !== null ? (float) $field['confidence'] * 100 : '';
+                                                    $sensitive = in_array($key, ['ic', 'telefon_bimbit', 'telefon_rumah', 'no_akaun_bimb', 'no_kp_tanggungan', 'no_kp_pemberi_hutang', 'pemohon_no_kp', 'pasangan_no_kp'], true)
+                                                        || str_ends_with($key, '_ic')
+                                                        || str_contains($key, 'no_kp');
                                                     $selectedValues = [];
                                                     if ($field['type'] === 'checkboxes') {
                                                         if (is_array($value)) {
@@ -285,7 +328,7 @@
                                                         }
                                                     }
                                                 @endphp
-                                                <div class="{{ $fullWidth ? 'sm:col-span-2' : '' }}" data-ocr-field data-source="{{ $field['source'] }}" data-filled="{{ $filled ? '1' : '0' }}" data-confidence="{{ $confidence }}">
+                                                <div class="{{ $fullWidth ? 'sm:col-span-2' : '' }}" data-ocr-field data-source="{{ $field['source'] }}" data-filled="{{ $filled ? '1' : '0' }}" data-confidence="{{ $confidence }}" @if($sensitive) data-ocr-sensitive @endif>
                                                     <div class="flex items-center justify-between gap-2 mb-1.5">
                                                         <label class="text-[11px] font-semibold text-text">{{ $field['label'] }}</label>
                                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded-pill text-[9px] font-semibold {{ $meta['class'] }}">{{ $meta['label'] }}</span>
@@ -449,6 +492,9 @@ document.addEventListener('DOMContentLoaded', () => {
         unsaved: @js(__('admin.ocr.show.unsaved')),
         invalid: @js(__('admin.ocr.show.invalid_fields')),
         allComplete: @js(__('admin.ocr.show.all_complete')),
+        removeRowConfirm: @js(__('admin.ocr.show.remove_row_confirm')),
+        maskSensitive: @js(__('admin.ocr.show.mask_sensitive')),
+        showSensitive: @js(__('admin.ocr.show.show_sensitive')),
         ic: @js(__('admin.ocr.show.validation_ic')),
         phone: @js(__('admin.ocr.show.validation_phone')),
         postcode: @js(__('admin.ocr.show.validation_postcode')),
@@ -473,6 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let dirty = false;
     let saving = false;
     let autosaveTimer = null;
+    let activeFilter = 'all';
 
     const setStatus = (text, tone = 'tertiary') => {
         if (!statusEl) {
@@ -578,6 +625,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const applyFilter = (filter) => {
+        activeFilter = filter;
+
         filterButtons.forEach((button) => {
             const active = button.dataset.ocrFilter === filter;
             button.classList.toggle('bg-primary', active);
@@ -600,11 +649,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.querySelectorAll('[data-ocr-row]').forEach((row) => {
             const confidence = parseFloat(row.dataset.confidence || '100');
-            const show = filter === 'all'
+            const show = row.dataset.extraHidden !== '1' && (
+                filter === 'all'
                 || (filter === 'empty' && row.dataset.filled === '0')
                 || (filter === 'ocr' && row.dataset.source === 'ocr')
                 || (filter === 'manual' && row.dataset.source === 'manual')
-                || (filter === 'low' && row.dataset.source === 'ocr' && confidence < 80);
+                || (filter === 'low' && row.dataset.source === 'ocr' && confidence < 80)
+            );
             row.classList.toggle('hidden', !show);
         });
 
@@ -686,6 +737,104 @@ document.addEventListener('DOMContentLoaded', () => {
 
         candidate.scrollIntoView({ behavior: 'smooth', block: 'center' });
         candidate.querySelector('input, select, textarea')?.focus({ preventScroll: true });
+    });
+
+    const addRowButton = document.querySelector('[data-ocr-add-row]');
+    const updateAddRowButton = () => {
+        if (!addRowButton) {
+            return;
+        }
+
+        addRowButton.disabled = !document.querySelector('[data-ocr-row][data-extra-hidden="1"]');
+    };
+
+    addRowButton?.addEventListener('click', () => {
+        const row = document.querySelector('[data-ocr-row][data-extra-hidden="1"]');
+
+        if (!row) {
+            return;
+        }
+
+        row.dataset.extraHidden = '0';
+        row.classList.remove('hidden');
+        applyFilter(activeFilter);
+        updateAddRowButton();
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        row.querySelector('input, select, textarea')?.focus({ preventScroll: true });
+    });
+
+    document.querySelectorAll('[data-ocr-remove-row]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const row = button.closest('[data-ocr-row]');
+
+            if (!row) {
+                return;
+            }
+
+            const hasValue = [...row.querySelectorAll('input, select, textarea')].some((input) => {
+                if (input.type === 'checkbox' || input.type === 'radio') {
+                    return input.checked;
+                }
+
+                return input.value.trim() !== '';
+            });
+
+            if (hasValue && !window.confirm(messages.removeRowConfirm)) {
+                return;
+            }
+
+            row.querySelectorAll('input, select, textarea').forEach((input) => {
+                if (input.type === 'checkbox' || input.type === 'radio') {
+                    input.checked = false;
+                } else {
+                    input.value = '';
+                }
+            });
+            row.dataset.extraHidden = '1';
+            row.dataset.filled = '0';
+            row.classList.add('hidden');
+            updateAddRowButton();
+            markDirty();
+        });
+    });
+
+    updateAddRowButton();
+
+    const sensitiveButton = document.getElementById('ocr-toggle-sensitive');
+    let sensitiveMasked = false;
+
+    sensitiveButton?.addEventListener('click', () => {
+        sensitiveMasked = ! sensitiveMasked;
+        form.classList.toggle('ocr-mask-sensitive', sensitiveMasked);
+
+        const icon = sensitiveButton.querySelector('i');
+        const label = sensitiveButton.querySelector('span');
+
+        if (icon) {
+            icon.classList.toggle('fa-eye-slash', ! sensitiveMasked);
+            icon.classList.toggle('fa-eye', sensitiveMasked);
+        }
+
+        if (label) {
+            label.textContent = sensitiveMasked ? messages.showSensitive : messages.maskSensitive;
+        }
+    });
+
+    document.querySelectorAll('[data-ocr-preview-page]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const frame = document.getElementById('ocr-preview-frame');
+            const page = button.dataset.ocrPreviewPage;
+
+            if (!frame || !page) {
+                return;
+            }
+
+            frame.src = `${frame.dataset.base}#page=${page}&zoom=page-width`;
+            frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
     });
 
     window.addEventListener('beforeunload', (event) => {

@@ -2,7 +2,7 @@
 
 $tanggunganFields = [];
 
-foreach (range(1, 5) as $row) {
+foreach (range(1, 8) as $row) {
     foreach ([
         ['key' => 'nama', 'label' => 'Nama Penuh', 'type' => 'text'],
         ['key' => 'ic', 'label' => 'No. Kad Pengenalan', 'type' => 'text'],
@@ -122,7 +122,7 @@ return [
                 ['key' => 'hubungan', 'label' => 'Hubungan'],
                 ['key' => 'tinggal', 'label' => 'Tinggal Bersama'],
             ],
-            'rows' => 5,
+            'rows' => 8,
             'fields' => $tanggunganFields,
         ],
 

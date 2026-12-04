@@ -187,6 +187,7 @@ class OcrTest extends TestCase
         $this->actingAs($admin, 'web')
             ->post(route('admin.ocr.store'), [
                 'file' => UploadedFile::fake()->create('borang.pdf', 100, 'application/pdf'),
+                'engine' => 'tesseract',
             ])
             ->assertRedirect();
 
@@ -195,7 +196,33 @@ class OcrTest extends TestCase
         $this->assertSame('pending', $document->status);
         $this->assertSame($admin->id, $document->admin_id);
         $this->assertSame('borang.pdf', $document->original_filename);
+        $this->assertSame('tesseract', $document->engine);
+        $this->assertNotNull($document->file_hash);
         Queue::assertPushed(ProcessOcrDocument::class);
+    }
+
+    public function test_duplicate_upload_redirects_to_the_existing_document(): void
+    {
+        Storage::fake('local');
+        Queue::fake();
+
+        $admin = Admin::factory()->create();
+
+        $this->actingAs($admin, 'web')
+            ->post(route('admin.ocr.store'), [
+                'file' => UploadedFile::fake()->create('borang.pdf', 100, 'application/pdf'),
+            ])
+            ->assertRedirect();
+
+        $document = OcrDocument::firstOrFail();
+
+        $this->actingAs($admin, 'web')
+            ->post(route('admin.ocr.store'), [
+                'file' => UploadedFile::fake()->create('borang.pdf', 100, 'application/pdf'),
+            ])
+            ->assertRedirect(route('admin.ocr.show', $document));
+
+        $this->assertSame(1, OcrDocument::count());
     }
 
     public function test_job_processes_document_and_saves_fields(): void

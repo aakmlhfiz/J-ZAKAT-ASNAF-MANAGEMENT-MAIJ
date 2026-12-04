@@ -14,6 +14,8 @@ return [
 
     'url' => env('PADDLEOCR_URL', 'http://127.0.0.1:8001'),
 
+    'engine' => env('OCR_ENGINE', 'paddle'),
+
     'token' => env('PADDLEOCR_TOKEN'),
 
     'timeout' => (int) env('PADDLEOCR_TIMEOUT', 900),

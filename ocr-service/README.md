@@ -63,9 +63,11 @@ OCR_TABLES=false             # only used by PaddleOCR
 ```text
 POST /ocr
 Content-Type: multipart/form-data
-field: file
+fields: file, engine (optional: paddle | tesseract)
 header: X-OCR-Token (optional)
 ```
+
+`engine` per request overrides `OCR_ENGINE`. The same service can process one document with PaddleOCR and another with Tesseract.
 
 Response:
 

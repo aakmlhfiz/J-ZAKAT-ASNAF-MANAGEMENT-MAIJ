@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from bs4 import BeautifulSoup
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from PIL import Image
 from paddleocr import PaddleOCR
 
@@ -212,8 +212,8 @@ def run_tesseract(image: Image.Image) -> list[dict]:
     return lines
 
 
-def run_ocr(image: Image.Image) -> list[dict]:
-    if _selected_engine == "tesseract":
+def run_ocr(image: Image.Image, engine: str) -> list[dict]:
+    if engine == "tesseract":
         return run_tesseract(image)
 
     result = ocr_engine().ocr(np.array(image), cls=True)
@@ -223,8 +223,8 @@ def run_ocr(image: Image.Image) -> list[dict]:
     return lines
 
 
-def run_tables(image: Image.Image) -> list[dict]:
-    if _selected_engine != "paddle" or not _tables_enabled:
+def run_tables(image: Image.Image, engine: str) -> list[dict]:
+    if engine != "paddle" or not _tables_enabled:
         return []
 
     try:
@@ -264,8 +264,17 @@ def health():
 
 
 @app.post("/ocr")
-async def ocr(file: UploadFile = File(...), x_ocr_token: str | None = Header(default=None)):
+async def ocr(
+    file: UploadFile = File(...),
+    engine: str | None = Form(default=None),
+    x_ocr_token: str | None = Header(default=None),
+):
     check_token(x_ocr_token)
+
+    selected_engine = (engine or _selected_engine).strip().lower()
+
+    if selected_engine not in ("paddle", "tesseract"):
+        selected_engine = _selected_engine
 
     data = await file.read()
     if len(data) > _max_mb * 1024 * 1024:
@@ -279,7 +288,7 @@ async def ocr(file: UploadFile = File(...), x_ocr_token: str | None = Header(def
             tmp.write(data)
             tmp_path = tmp.name
 
-        dpi = _tesseract_dpi if _selected_engine == "tesseract" else 200
+        dpi = _tesseract_dpi if selected_engine == "tesseract" else 200
 
         if suffix == ".pdf":
             images = rasterize_pdf(tmp_path, dpi)
@@ -297,11 +306,11 @@ async def ocr(file: UploadFile = File(...), x_ocr_token: str | None = Header(def
             width, height = image.size
             page_sizes.append({"page": index, "width": width, "height": height})
 
-            for line in run_ocr(image):
+            for line in run_ocr(image, selected_engine):
                 line["page"] = index
                 all_lines.append(line)
 
-            for table in run_tables(image):
+            for table in run_tables(image, selected_engine):
                 table["page"] = index
                 tables.append(table)
 
@@ -317,6 +326,7 @@ async def ocr(file: UploadFile = File(...), x_ocr_token: str | None = Header(def
             "tables": tables,
             "pages": len(images),
             "confidence": round(confidence, 4),
+            "engine": selected_engine,
         }
     except HTTPException:
         raise
