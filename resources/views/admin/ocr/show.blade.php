@@ -11,13 +11,18 @@
         'completed' => 'success',
         'failed' => 'danger',
     ][$document->status] ?? 'secondary';
-    $groupedFields = $document->fields->groupBy('section');
+    $sections = $schema['sections'] ?? [];
     $sectionLabels = __('admin.ocr.show.sections');
     $icField = $document->fields->firstWhere('field_key', 'ic');
     $defaultIc = old('profil_ic', $icField?->effectiveValue());
     $fileSize = $document->file_size >= 1048576
         ? number_format($document->file_size / 1048576, 1).' MB'
         : number_format($document->file_size / 1024, 0).' KB';
+    $sourceMeta = [
+        'ocr' => ['label' => __('admin.ocr.show.source_ocr'), 'class' => 'bg-primary-soft text-primary'],
+        'manual' => ['label' => __('admin.ocr.show.source_manual'), 'class' => 'bg-success-soft text-success'],
+        'empty' => ['label' => __('admin.ocr.show.source_empty'), 'class' => 'bg-muted text-tertiary'],
+    ];
 @endphp
 
 <div class="mb-6 flex items-start justify-between gap-4 flex-wrap">
@@ -29,12 +34,12 @@
             <h1 class="text-title text-text">{{ $document->original_filename }}</h1>
             <p class="text-body text-secondary mt-1">
                 {{ __('admin.ocr.show.status') }}: {{ __('admin.ocr.status.'.$document->status) }}
-                @if($document->page_count) · {{ $document->page_count }} {{ __('admin.ocr.show.pages') }} @endif
-                @if($document->confidence !== null) · {{ __('admin.ocr.show.confidence') }}: {{ number_format((float) $document->confidence * 100, 0) }}% @endif
+                @if($document->page_count) &middot; {{ $document->page_count }} {{ __('admin.ocr.show.pages') }} @endif
+                @if($document->confidence !== null) &middot; {{ __('admin.ocr.show.confidence') }}: {{ number_format((float) $document->confidence * 100, 0) }}% @endif
             </p>
             <p class="text-[11px] text-tertiary mt-1">
-                {{ $document->mime_type }} · {{ $fileSize }}
-                @if($document->admin) · {{ __('admin.ocr.show.uploaded_by') }} {{ $document->admin->name }} @endif
+                {{ $document->mime_type }} &middot; {{ $fileSize }}
+                @if($document->admin) &middot; {{ __('admin.ocr.show.uploaded_by') }} {{ $document->admin->name }} @endif
             </p>
         </div>
     </div>
@@ -76,70 +81,229 @@
     </div>
 @endif
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-    <x-app-card class="p-5" :hover="false">
-        <h3 class="text-h3 text-text mb-4 flex items-center gap-2">
-            <i class="fa-solid fa-file-pdf text-tertiary text-[14px]"></i>
-            {{ __('admin.ocr.show.preview') }}
-        </h3>
-        @if(str_starts_with($document->mime_type, 'image/'))
-            <img src="{{ route('admin.ocr.file', $document) }}" alt="{{ $document->original_filename }}" class="w-full rounded-[8px] border border-divider">
-        @else
-            <iframe src="{{ route('admin.ocr.file', $document) }}" class="w-full h-[70vh] rounded-[8px] border border-divider" title="{{ $document->original_filename }}"></iframe>
-        @endif
-    </x-app-card>
-
-    <div class="space-y-5">
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+    <div class="xl:col-span-5 xl:sticky xl:top-6">
         <x-app-card class="p-5" :hover="false">
-            <h3 class="text-h3 text-text mb-4 flex items-center gap-2">
-                <i class="fa-solid fa-list-check text-tertiary text-[14px]"></i>
-                {{ __('admin.ocr.show.fields') }}
-            </h3>
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h3 class="text-h3 text-text flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-tertiary text-[14px]"></i>
+                    {{ __('admin.ocr.show.preview') }}
+                </h3>
+                <span class="text-[11px] text-tertiary">{{ strtoupper(pathinfo($document->original_filename, PATHINFO_EXTENSION)) }}</span>
+            </div>
+            @if(str_starts_with($document->mime_type, 'image/'))
+                <img src="{{ route('admin.ocr.file', $document) }}" alt="{{ $document->original_filename }}" class="w-full rounded-[8px] border border-divider">
+            @else
+                <iframe src="{{ route('admin.ocr.file', $document) }}" class="w-full h-[70vh] rounded-[8px] border border-divider" title="{{ $document->original_filename }}"></iframe>
+            @endif
+            <p class="text-[11px] text-tertiary mt-3 leading-relaxed">
+                {{ __('admin.ocr.show.preview_help') }}
+            </p>
+        </x-app-card>
+    </div>
 
-            @if($groupedFields->isEmpty())
-                <p class="text-small text-secondary">{{ __('admin.ocr.show.no_fields') }}</p>
+    <div class="xl:col-span-7 space-y-5">
+        <x-app-card class="p-0 overflow-hidden" :hover="false">
+            <div class="p-5 border-b border-divider">
+                <div class="flex items-start justify-between gap-4 flex-wrap">
+                    <div>
+                        <h3 class="text-h3 text-text flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-tertiary text-[14px]"></i>
+                            {{ __('admin.ocr.show.all_fields') }}
+                        </h3>
+                        <p class="text-small text-secondary mt-1">{{ __('admin.ocr.show.all_fields_help') }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[13px] font-semibold text-text">{{ $schema['filled'] }} / {{ $schema['total'] }}</p>
+                        <p class="text-[11px] text-tertiary">{{ __('admin.ocr.show.fields_completed') }}</p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <div class="h-2 rounded-pill bg-muted overflow-hidden">
+                        <div class="h-full rounded-pill bg-primary transition-all" style="width: {{ $schema['percent'] }}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 mt-2">
+                        <div class="flex items-center gap-3 flex-wrap text-[10px] text-tertiary">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary"></span>{{ $schema['filled'] }} {{ __('admin.ocr.show.completed') }}</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-warning"></span>{{ $schema['total'] - $schema['filled'] }} {{ __('admin.ocr.show.missing_fields') }}</span>
+                        </div>
+                        <span class="text-[11px] font-medium text-text">{{ $schema['percent'] }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            @if($sections === [])
+                <div class="p-5">
+                    <p class="text-small text-secondary">{{ __('admin.ocr.show.no_fields') }}</p>
+                </div>
             @else
                 <form method="POST" action="{{ route('admin.ocr.fields.update', $document) }}">
                     @csrf
                     @method('PUT')
-                    <div class="space-y-5">
-                        @foreach($groupedFields as $section => $fields)
-                            <div>
-                                <div class="flex items-center gap-2 mb-2">
-                                    <p class="text-eyebrow text-tertiary">{{ $sectionLabels[$section] ?? ucfirst(str_replace('_', ' ', $section)) }}</p>
-                                    <span class="text-[10px] text-tertiary">· {{ $fields->count() }}</span>
-                                </div>
-                                <div class="space-y-3">
-                                    @foreach($fields as $field)
-                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
-                                            <div class="sm:col-span-1">
-                                                <div class="flex items-center gap-2 flex-wrap">
-                                                    <p class="text-small text-text font-medium">{{ $field->label ?: $field->field_key }}</p>
-                                                    @if($field->is_verified)
-                                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-pill bg-success-soft text-success text-[10px] font-semibold">
-                                                            <i class="fa-solid fa-check text-[8px]"></i>
-                                                            {{ __('admin.ocr.show.verified') }}
-                                                        </span>
-                                                    @endif
-                                                </div>
+                    <div class="divide-y divide-divider">
+                        @foreach($sections as $sectionKey => $section)
+                            @continue(($section['fields'] ?? []) === [])
+                            <details class="group" @if($loop->first) open @endif>
+                                <summary class="cursor-pointer list-none select-none px-5 py-4 hover:bg-muted/40 transition-colors">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <span class="w-8 h-8 rounded-lg bg-muted flex items-center justify-center text-tertiary shrink-0">
+                                                <i class="fa-solid {{ $section['icon'] ?? 'fa-layer-group' }} text-[12px]"></i>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <p class="text-small font-semibold text-text truncate">{{ $sectionLabels[$sectionKey] ?? ucfirst(str_replace('_', ' ', $sectionKey)) }}</p>
                                                 <p class="text-[10px] text-tertiary">
-                                                    {{ __('admin.ocr.show.confidence_short') }}: {{ $field->confidence !== null ? number_format((float) $field->confidence * 100, 0).'%' : '—' }}
+                                                    {{ $section['filled'] }} / {{ $section['total'] }} {{ __('admin.ocr.show.filled_label') }}
                                                 </p>
                                             </div>
-                                            <div class="sm:col-span-2">
-                                                <input type="hidden" name="fields[{{ $field->id }}][id]" value="{{ $field->id }}">
-                                                <input type="text" name="fields[{{ $field->id }}][verified_value]"
-                                                    value="{{ $field->effectiveValue() }}"
-                                                    class="input-base w-full text-[13px]">
-                                            </div>
                                         </div>
-                                    @endforeach
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            @if($section['missing'] === 0)
+                                                <span class="text-[10px] font-semibold text-success">{{ __('admin.ocr.show.complete') }}</span>
+                                            @else
+                                                <span class="text-[10px] text-tertiary">{{ $section['missing'] }} {{ __('admin.ocr.show.missing_fields') }}</span>
+                                            @endif
+                                            <i class="fa-solid fa-chevron-down text-tertiary text-[10px] group-open:rotate-180 transition-transform"></i>
+                                        </div>
+                                    </div>
+                                </summary>
+
+                                <div class="px-5 pb-5 pt-1">
+                                    @if(($section['layout'] ?? null) === 'table')
+                                        <div class="flex items-center justify-between gap-3 mb-3">
+                                            <p class="text-[11px] text-tertiary">{{ __('admin.ocr.show.table_help') }}</p>
+                                        </div>
+                                        <div class="overflow-x-auto rounded-lg border border-divider">
+                                            <table class="app-table is-compact min-w-[1120px]">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="w-10">#</th>
+                                                        @foreach($section['table_columns'] ?? [] as $column)
+                                                            <th>{{ $column['label'] }}</th>
+                                                        @endforeach
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach(range(1, (int) ($section['rows'] ?? 1)) as $row)
+                                                        <tr>
+                                                            <td class="text-[11px] text-tertiary">{{ $row }}</td>
+                                                            @foreach($section['table_columns'] ?? [] as $column)
+                                                                @php
+                                                                    $field = collect($section['fields'])->firstWhere('key', 'tanggungan_'.$row.'_'.$column['key']);
+                                                                    if (! $field) { continue; }
+                                                                    $name = "fields[$sectionKey][{$field['key']}]";
+                                                                    $value = old("fields.$sectionKey.{$field['key']}", $field['value']);
+                                                                    $meta = $sourceMeta[$field['source']] ?? $sourceMeta['empty'];
+                                                                @endphp
+                                                                <td class="align-top">
+                                                                    @if($field['type'] === 'select')
+                                                                        <select name="{{ $name }}" class="input-base w-full text-[12px]">
+                                                                            <option value="">{{ __('admin.ocr.show.not_specified') }}</option>
+                                                                            @foreach($field['options'] ?? [] as $option)
+                                                                                <option value="{{ $option }}" @selected((string) $value === (string) $option)>{{ $option }}</option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                    @else
+                                                                        <input type="{{ $field['type'] === 'number' ? 'number' : 'text' }}" step="any" name="{{ $name }}" value="{{ $value }}" class="input-base w-full text-[12px]">
+                                                                    @endif
+                                                                    <div class="mt-1 flex items-center gap-1.5">
+                                                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-pill text-[9px] font-semibold {{ $meta['class'] }}">{{ $meta['label'] }}</span>
+                                                                        @if($field['confidence'] !== null)
+                                                                            <span class="text-[9px] text-tertiary">{{ number_format((float) $field['confidence'] * 100, 0) }}%</span>
+                                                                        @endif
+                                                                    </div>
+                                                                </td>
+                                                            @endforeach
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    @else
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
+                                            @foreach($section['fields'] as $field)
+                                                @php
+                                                    $name = "fields[$sectionKey][{$field['key']}]";
+                                                    $value = old("fields.$sectionKey.{$field['key']}", $field['value']);
+                                                    $meta = $sourceMeta[$field['source']] ?? $sourceMeta['empty'];
+                                                    $fullWidth = (bool) ($field['full'] ?? false) || $field['type'] === 'textarea';
+                                                    $selectedValues = [];
+                                                    if ($field['type'] === 'checkboxes') {
+                                                        if (is_array($value)) {
+                                                            $selectedValues = array_filter($value);
+                                                        } elseif (is_string($value) && $value !== '') {
+                                                            $decoded = json_decode($value, true);
+                                                            $selectedValues = is_array($decoded) ? $decoded : array_filter(array_map('trim', explode(',', $value)));
+                                                        }
+                                                    }
+                                                @endphp
+                                                <div class="{{ $fullWidth ? 'sm:col-span-2' : '' }}">
+                                                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                                                        <label class="text-[11px] font-semibold text-text">{{ $field['label'] }}</label>
+                                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-pill text-[9px] font-semibold {{ $meta['class'] }}">{{ $meta['label'] }}</span>
+                                                    </div>
+
+                                                    @if($field['type'] === 'textarea')
+                                                        <textarea name="{{ $name }}" rows="2" class="input-base w-full text-[13px]">{{ $value }}</textarea>
+                                                    @elseif($field['type'] === 'number')
+                                                        <input type="number" step="any" name="{{ $name }}" value="{{ $value }}" class="input-base w-full text-[13px]">
+                                                    @elseif($field['type'] === 'date')
+                                                        <input type="date" name="{{ $name }}" value="{{ $value }}" class="input-base w-full text-[13px]">
+                                                    @elseif($field['type'] === 'select')
+                                                        <select name="{{ $name }}" class="input-base w-full text-[13px]">
+                                                            <option value="">{{ __('admin.ocr.show.not_specified') }}</option>
+                                                            @foreach($field['options'] ?? [] as $option)
+                                                                <option value="{{ $option }}" @selected((string) $value === (string) $option)>{{ $option }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    @elseif($field['type'] === 'radio')
+                                                        <div class="flex flex-wrap gap-2">
+                                                            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-divider bg-surface text-[12px] cursor-pointer hover:border-primary/40">
+                                                                <input type="radio" name="{{ $name }}" value="" @checked((string) $value === '') class="accent-primary">
+                                                                <span>{{ __('admin.ocr.show.not_specified') }}</span>
+                                                            </label>
+                                                            @foreach($field['options'] ?? [] as $option)
+                                                                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-divider bg-surface text-[12px] cursor-pointer hover:border-primary/40">
+                                                                    <input type="radio" name="{{ $name }}" value="{{ $option }}" @checked((string) $value === (string) $option) class="accent-primary">
+                                                                    <span>{{ $option }}</span>
+                                                                </label>
+                                                            @endforeach
+                                                        </div>
+                                                    @elseif($field['type'] === 'checkboxes')
+                                                        <input type="hidden" name="{{ $name }}[]" value="">
+                                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                            @foreach($field['options'] ?? [] as $option)
+                                                                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-divider bg-surface text-[12px] cursor-pointer hover:border-primary/40">
+                                                                    <input type="checkbox" name="{{ $name }}[]" value="{{ $option }}" @checked(in_array($option, $selectedValues, true)) class="accent-primary">
+                                                                    <span>{{ $option }}</span>
+                                                                </label>
+                                                            @endforeach
+                                                        </div>
+                                                    @else
+                                                        <input type="text" name="{{ $name }}" value="{{ $value }}" class="input-base w-full text-[13px]">
+                                                    @endif
+
+                                                    @if($field['confidence'] !== null && $field['source'] === 'ocr')
+                                                        <p class="text-[10px] text-tertiary mt-1">{{ __('admin.ocr.show.confidence_short') }}: {{ number_format((float) $field['confidence'] * 100, 0) }}%</p>
+                                                    @endif
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
-                            </div>
+                            </details>
                         @endforeach
                     </div>
-                    <div class="mt-5 pt-4 border-t border-divider">
-                        <x-app-button type="submit" variant="primary" size="md" icon="fa-floppy-disk">{{ __('admin.ocr.actions.save_fields') }}</x-app-button>
+
+                    <div class="sticky bottom-0 z-10 px-5 py-4 border-t border-divider bg-surface/95 backdrop-blur">
+                        <div class="flex items-center justify-between gap-3 flex-wrap">
+                            <p class="text-[11px] text-tertiary max-w-md">{{ __('admin.ocr.show.save_help') }}</p>
+                            <div class="flex items-center gap-2">
+                                <x-app-button type="reset" variant="ghost" size="sm" icon="fa-arrow-rotate-left">{{ __('admin.ocr.show.reset') }}</x-app-button>
+                                <x-app-button type="submit" variant="primary" size="md" icon="fa-floppy-disk">{{ __('admin.ocr.actions.save_fields') }}</x-app-button>
+                            </div>
+                        </div>
                     </div>
                 </form>
             @endif
@@ -164,7 +328,7 @@
                     <i class="fa-solid fa-circle-check mr-1"></i>
                     {{ __('admin.ocr.show.applied_to') }} #{{ $document->applied_to_id }}
                     @if($document->applied_at)
-                        · {{ $document->applied_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }}
+                        &middot; {{ $document->applied_at->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }}
                     @endif
                 </p>
             @endif
@@ -175,7 +339,7 @@
 <x-app-card class="p-5 mt-5" :hover="false">
     <details>
         <summary class="cursor-pointer text-h3 text-text">{{ __('admin.ocr.show.raw_text') }}</summary>
-        <pre class="mt-4 text-[12px] leading-relaxed whitespace-pre-wrap break-words text-secondary">{{ data_get($document->raw_result, 'text', '—') }}</pre>
+        <pre class="mt-4 text-[12px] leading-relaxed whitespace-pre-wrap break-words text-secondary">{{ data_get($document->raw_result, 'text', '-') }}</pre>
     </details>
 </x-app-card>
 
@@ -187,7 +351,7 @@
                 @foreach(data_get($document->raw_result, 'tables', []) as $table)
                     <div class="overflow-x-auto">
                         <p class="text-small text-secondary mb-2">
-                            {{ __('admin.ocr.show.page') }} {{ $table['page'] ?? '—' }}
+                            {{ __('admin.ocr.show.page') }} {{ $table['page'] ?? '-' }}
                         </p>
                         <table class="app-table is-compact">
                             <tbody>

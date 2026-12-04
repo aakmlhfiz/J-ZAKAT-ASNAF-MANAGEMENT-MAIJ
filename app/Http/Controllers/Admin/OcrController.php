@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessOcrDocument;
 use App\Models\OcrDocument;
+use App\Models\OcrFieldValue;
 use App\Models\ProfilAsnaf;
 use App\Services\AuditLogger;
 use App\Services\HadAlKifayahService;
+use App\Services\Ocr\OcrFormSchema;
 use App\Services\RealtimeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,9 +82,12 @@ class OcrController extends Controller
     {
         $ocrDocument->load(['fields', 'admin', 'appliedBy']);
 
+        $schema = OcrFormSchema::build($ocrDocument);
+
         return view('admin.ocr.show', [
             'document' => $ocrDocument,
             'enabled' => (bool) config('ocr.enabled'),
+            'schema' => $schema,
         ]);
     }
 
@@ -110,24 +115,59 @@ class OcrController extends Controller
     public function updateFields(Request $request, OcrDocument $ocrDocument): RedirectResponse
     {
         $validated = $request->validate([
-            'fields' => ['required', 'array'],
-            'fields.*.id' => ['required', 'integer'],
-            'fields.*.verified_value' => ['nullable', 'string', 'max:2000'],
+            'fields' => ['nullable', 'array'],
+            'fields.*' => ['nullable', 'array'],
+            'fields.*.*' => ['nullable'],
         ]);
 
-        foreach ($validated['fields'] as $row) {
-            $field = $ocrDocument->fields()->whereKey($row['id'])->first();
+        $existing = $ocrDocument->fields()->get()->keyBy(
+            fn (OcrFieldValue $field): string => $field->section.'|'.$field->field_key,
+        );
 
-            if (! $field) {
+        foreach ($validated['fields'] ?? [] as $section => $fields) {
+            if (! is_array($fields)) {
                 continue;
             }
 
-            $field->update([
-                'verified_value' => $row['verified_value'] ?? null,
-                'is_verified' => true,
-                'verified_by_admin_id' => auth('web')->id(),
-                'verified_at' => now(),
-            ]);
+            foreach ($fields as $key => $rawValue) {
+                $definition = OcrFormSchema::definition((string) $section, (string) $key);
+
+                if (is_array($rawValue)) {
+                    $values = array_values(array_filter(
+                        array_map(fn ($value): string => trim((string) $value), $rawValue),
+                        fn (string $value): bool => $value !== '',
+                    ));
+
+                    $value = ($definition['type'] ?? null) === 'checkboxes'
+                        ? ($values === [] ? '' : json_encode($values, JSON_UNESCAPED_UNICODE))
+                        : implode(', ', $values);
+                } else {
+                    $value = trim((string) $rawValue);
+                }
+
+                $value = mb_substr($value, 0, 5000);
+                $field = $existing->get($section.'|'.$key);
+
+                if ($field === null && $value === '') {
+                    continue;
+                }
+
+                if ($field === null) {
+                    $field = new OcrFieldValue([
+                        'ocr_document_id' => $ocrDocument->id,
+                        'section' => (string) $section,
+                        'field_key' => (string) $key,
+                        'label' => $definition['label'] ?? (string) $key,
+                    ]);
+                }
+
+                $field->fill([
+                    'verified_value' => $value,
+                    'is_verified' => true,
+                    'verified_by_admin_id' => auth('web')->id(),
+                    'verified_at' => now(),
+                ])->save();
+            }
         }
 
         return back()->with('success', __('admin.ocr.messages.fields_saved'));
@@ -146,56 +186,84 @@ class OcrController extends Controller
             return back()->with('error', __('admin.ocr.messages.profile_missing'));
         }
 
-        $fields = $ocrDocument->fields()
-            ->get()
-            ->mapWithKeys(fn ($field) => [$field->field_key => $field->effectiveValue()]);
+        $fieldModels = $ocrDocument->fields()->get();
+        $qualified = $fieldModels->keyBy(
+            fn (OcrFieldValue $field): string => $field->section.'.'.$field->field_key,
+        );
+        $legacy = $fieldModels->keyBy('field_key');
+
+        $get = function (string $section, string $key) use ($qualified, $legacy): ?string {
+            $field = $qualified->get($section.'.'.$key) ?? $legacy->get($key);
+
+            return $field?->effectiveValue();
+        };
 
         $map = [
-            'nama' => 'nama',
-            'alamat' => 'alamat',
-            'daerah' => 'daerah',
-            'poskod' => 'poskod',
-            'bandar' => 'bandar',
-            'dun' => 'dun',
-            'parlimen' => 'parlimen',
-            'telefon_bimbit' => 'telefon',
-            'telefon_rumah' => 'no_telefon_rumah',
-            'kos_rawatan' => 'kos_sebut_harga_perubatan',
-            'pendapatan_diri' => 'pendapatan',
-            'pendapatan_pasangan' => 'pendapatan_pasangan',
-            'sewa' => 'sewa',
-            'utiliti' => 'utiliti',
-            'pengangkutan' => 'pengangkutan_input',
-            'perubatan' => 'perubatan_input',
+            'pemohon.nama' => 'nama',
+            'pemohon.alamat' => 'alamat',
+            'pemohon.daerah' => 'daerah',
+            'pemohon.poskod' => 'poskod',
+            'pemohon.bandar' => 'bandar',
+            'pemohon.dun' => 'dun',
+            'pemohon.parlimen' => 'parlimen',
+            'pemohon.telefon_bimbit' => 'telefon',
+            'pemohon.telefon_rumah' => 'no_telefon_rumah',
+            'pemohon.kesihatan' => 'kesihatan',
+            'pemohon.status_perkahwinan' => 'status_perkahwinan',
+            'perubatan.kos_rawatan' => 'kos_sebut_harga_perubatan',
+            'pendapatan.pendapatan_diri' => 'pendapatan',
+            'pendapatan.pendapatan_pasangan' => 'pendapatan_pasangan',
+            'tempat_tinggal.status_rumah' => 'status_rumah',
+            'tempat_tinggal.sewa' => 'sewa',
+            'perbelanjaan.utiliti' => 'utiliti',
+            'perbelanjaan.pengangkutan' => 'pengangkutan_input',
+            'perbelanjaan.perubatan' => 'perubatan_input',
+        ];
+
+        $numeric = [
+            'kos_sebut_harga_perubatan',
+            'pendapatan',
+            'pendapatan_pasangan',
+            'sewa',
+            'utiliti',
+            'pengangkutan_input',
+            'perubatan_input',
         ];
 
         $data = [];
 
         foreach ($map as $ocrKey => $profilKey) {
-            $value = $fields->get($ocrKey);
+            [$section, $key] = explode('.', $ocrKey, 2);
+            $value = $get($section, $key);
 
             if ($value === null || $value === '') {
                 continue;
             }
 
-            $data[$profilKey] = in_array($profilKey, [
-                'kos_sebut_harga_perubatan',
-                'pendapatan',
-                'pendapatan_pasangan',
-                'sewa',
-                'utiliti',
-                'pengangkutan_input',
-                'perubatan_input',
-            ], true)
-                ? (float) preg_replace('/[^0-9.\-]/', '', (string) $value)
+            $data[$profilKey] = in_array($profilKey, $numeric, true)
+                ? (float) preg_replace('/[^0-9.\-]/', '', $value)
                 : $value;
         }
 
+        $smoking = $get('pemohon', 'merokok');
+
+        if ($smoking !== null && $smoking !== '') {
+            $data['merokok'] = in_array(mb_strtolower(trim($smoking)), ['ya', '1', 'true'], true);
+        }
+
+        if (! isset($data['status_rumah'])) {
+            $landStatus = $get('perumahan', 'status_tanah');
+
+            if ($landStatus !== null && $landStatus !== '') {
+                $data['status_rumah'] = $landStatus;
+            }
+        }
+
         if (! isset($data['pendapatan'])) {
-            $totalIncome = $fields->get('jumlah_pendapatan');
+            $totalIncome = $get('pendapatan', 'jumlah_pendapatan');
 
             if ($totalIncome !== null && $totalIncome !== '') {
-                $data['pendapatan'] = (float) preg_replace('/[^0-9.\-]/', '', (string) $totalIncome);
+                $data['pendapatan'] = (float) preg_replace('/[^0-9.\-]/', '', $totalIncome);
             }
         }
 
@@ -204,10 +272,10 @@ class OcrController extends Controller
         $hasOtherIncome = false;
 
         foreach ($otherIncomeKeys as $key) {
-            $value = $fields->get($key);
+            $value = $get('pendapatan', $key);
 
             if ($value !== null && $value !== '') {
-                $otherIncome += (float) preg_replace('/[^0-9.\-]/', '', (string) $value);
+                $otherIncome += (float) preg_replace('/[^0-9.\-]/', '', $value);
                 $hasOtherIncome = true;
             }
         }
@@ -217,10 +285,15 @@ class OcrController extends Controller
         }
 
         $borang = $profil->borang_data ?? [];
-        foreach ($fields as $key => $value) {
-            if ($value !== null && $value !== '') {
-                $borang[$key] = $value;
+        foreach ($fieldModels as $field) {
+            $value = $field->effectiveValue();
+
+            if ($value === null || $value === '') {
+                continue;
             }
+
+            $borang[$field->field_key] = $value;
+            $borang[$field->section.'.'.$field->field_key] = $value;
         }
         $data['borang_data'] = $borang;
 

@@ -56,6 +56,92 @@ class OcrTest extends TestCase
             ->assertDontSee('admin.ocr.show.title');
     }
 
+    public function test_show_page_renders_the_full_manual_form_schema(): void
+    {
+        $admin = Admin::factory()->create();
+        $document = OcrDocument::create([
+            'admin_id' => $admin->id,
+            'original_filename' => 'test.pdf',
+            'stored_path' => 'ocr/test.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 5,
+            'status' => 'completed',
+        ]);
+
+        OcrFieldValue::create([
+            'ocr_document_id' => $document->id,
+            'section' => 'pemohon',
+            'field_key' => 'nama',
+            'label' => 'Nama',
+            'value_text' => 'Ali Bin Abu',
+            'confidence' => 0.9,
+        ]);
+
+        $this->actingAs($admin, 'web')
+            ->get(route('admin.ocr.show', $document))
+            ->assertOk()
+            ->assertSee('Semak Semua Medan Borang')
+            ->assertSee('Kesihatan')
+            ->assertSee('Jenis Bantuan Dipohon')
+            ->assertSee('Tidak dinyatakan')
+            ->assertSee('Nama Pengesah')
+            ->assertDontSee('admin.ocr.show.all_fields');
+    }
+
+    public function test_admin_can_save_manual_fields_including_checkboxes(): void
+    {
+        $admin = Admin::factory()->create();
+        $document = OcrDocument::create([
+            'admin_id' => $admin->id,
+            'original_filename' => 'test.pdf',
+            'stored_path' => 'ocr/test.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 5,
+            'status' => 'completed',
+        ]);
+
+        $this->actingAs($admin, 'web')
+            ->put(route('admin.ocr.fields.update', $document), [
+                'fields' => [
+                    'pemohon' => [
+                        'nama' => 'Ali Bin Abu',
+                        'kesihatan' => 'Sihat',
+                    ],
+                    'bantuan' => [
+                        'jenis_bantuan' => ['Bantuan Sara Hidup', 'Bantuan Perubatan'],
+                    ],
+                    'tanggungan' => [
+                        'tanggungan_1_nama' => 'Anak Pertama',
+                    ],
+                ],
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('ocr_field_values', [
+            'ocr_document_id' => $document->id,
+            'section' => 'pemohon',
+            'field_key' => 'kesihatan',
+            'verified_value' => 'Sihat',
+            'is_verified' => 1,
+        ]);
+        $this->assertDatabaseHas('ocr_field_values', [
+            'ocr_document_id' => $document->id,
+            'section' => 'tanggungan',
+            'field_key' => 'tanggungan_1_nama',
+            'verified_value' => 'Anak Pertama',
+        ]);
+
+        $benefits = OcrFieldValue::where('ocr_document_id', $document->id)
+            ->where('section', 'bantuan')
+            ->where('field_key', 'jenis_bantuan')
+            ->firstOrFail();
+
+        $this->assertSame(
+            ['Bantuan Sara Hidup', 'Bantuan Perubatan'],
+            json_decode((string) $benefits->verified_value, true),
+        );
+    }
+
     public function test_admin_can_upload_a_document(): void
     {
         Storage::fake('local');
@@ -161,6 +247,30 @@ class OcrTest extends TestCase
             'value_text' => 'Haji Razak bin Salleh',
             'confidence' => 0.9,
         ]);
+        OcrFieldValue::create([
+            'ocr_document_id' => $document->id,
+            'section' => 'pemohon',
+            'field_key' => 'kesihatan',
+            'label' => 'Kesihatan',
+            'value_text' => 'Sihat',
+            'confidence' => 0.9,
+        ]);
+        OcrFieldValue::create([
+            'ocr_document_id' => $document->id,
+            'section' => 'pemohon',
+            'field_key' => 'merokok',
+            'label' => 'Merokok',
+            'value_text' => 'Tidak',
+            'confidence' => 0.9,
+        ]);
+        OcrFieldValue::create([
+            'ocr_document_id' => $document->id,
+            'section' => 'bantuan',
+            'field_key' => 'jenis_bantuan',
+            'label' => 'Jenis Bantuan',
+            'value_text' => json_encode(['Bantuan Sara Hidup']),
+            'confidence' => 0.9,
+        ]);
 
         $this->actingAs($admin, 'web')
             ->post(route('admin.ocr.apply', $document), [
@@ -173,7 +283,10 @@ class OcrTest extends TestCase
 
         $this->assertSame('Ali Baharu', $profile->nama);
         $this->assertEquals(1500, (float) $profile->pendapatan);
+        $this->assertSame('Sihat', $profile->kesihatan);
+        $this->assertFalse($profile->merokok);
         $this->assertSame('Haji Razak bin Salleh', $profile->borang_data['nama_pengesah'] ?? null);
+        $this->assertSame('Sihat', $profile->borang_data['pemohon.kesihatan'] ?? null);
         $this->assertSame('profil_asnaf', $document->applied_to_type);
         $this->assertSame($profile->id, $document->applied_to_id);
     }
