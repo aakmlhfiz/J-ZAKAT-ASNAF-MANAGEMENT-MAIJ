@@ -21,11 +21,12 @@ return [
         'anchors' => [
             ['page' => 1, 'section' => 'pemohon', 'key' => 'nama', 'label' => 'Nama Pemohon', 'display' => 'Nama Pemohon', 'mode' => 'right'],
             ['page' => 1, 'section' => 'pemohon', 'key' => 'ic', 'label' => 'No. K/P Baru/Polis/Tentera/No. Pasport', 'display' => 'No. Kad Pengenalan', 'mode' => 'right'],
-            ['page' => 1, 'section' => 'pemohon', 'key' => 'alamat', 'label' => 'Alamat Surat Menyurat', 'display' => 'Alamat Surat Menyurat', 'mode' => 'below', 'max_lines' => 2],
+            ['page' => 1, 'section' => 'pemohon', 'key' => 'alamat', 'label' => 'Alamat Surat Menyurat', 'display' => 'Alamat Surat Menyurat', 'mode' => 'right'],
             ['page' => 1, 'section' => 'pemohon', 'key' => 'daerah', 'label' => 'Daerah', 'display' => 'Daerah', 'mode' => 'right'],
             ['page' => 1, 'section' => 'pemohon', 'key' => 'poskod', 'label' => 'Poskod', 'display' => 'Poskod', 'mode' => 'right'],
             ['page' => 1, 'section' => 'pemohon', 'key' => 'bandar', 'label' => 'Bandar', 'display' => 'Bandar', 'mode' => 'right'],
             ['page' => 1, 'section' => 'pemohon', 'key' => 'dun', 'label' => 'DUN', 'display' => 'DUN', 'mode' => 'right'],
+            ['page' => 1, 'section' => 'pemohon', 'key' => 'dun', 'label' => 'D', 'display' => 'DUN', 'mode' => 'right', 'exact' => true],
             ['page' => 1, 'section' => 'pemohon', 'key' => 'parlimen', 'label' => 'Parlimen', 'display' => 'Parlimen', 'mode' => 'right'],
             ['page' => 1, 'section' => 'pemohon', 'key' => 'telefon_bimbit', 'label' => 'No. Telefon Bimbit', 'display' => 'No. Telefon Bimbit', 'mode' => 'right'],
             ['page' => 1, 'section' => 'pemohon', 'key' => 'telefon_rumah', 'label' => 'No. Telefon Rumah', 'display' => 'No. Telefon Rumah', 'mode' => 'right'],
@@ -50,6 +51,7 @@ return [
             ['page' => 4, 'section' => 'pengesahan', 'key' => 'nama_pengesah', 'label' => 'Nama', 'display' => 'Nama Pengesah', 'mode' => 'right', 'exact' => true],
             ['page' => 4, 'section' => 'pengesahan', 'key' => 'jawatan', 'label' => 'Jawatan', 'display' => 'Jawatan Pengesah', 'mode' => 'right', 'exact' => true],
             ['page' => 4, 'section' => 'pengesahan', 'key' => 'ulasan', 'label' => 'Ulasan', 'display' => 'Ulasan Pengesah', 'mode' => 'right', 'exact' => true],
+            ['page' => 4, 'section' => 'pengesahan', 'key' => 'ulasan', 'label' => 'Ula', 'display' => 'Ulasan Pengesah', 'mode' => 'right', 'exact' => true],
             ['page' => 4, 'section' => 'pengesahan', 'key' => 'tarikh', 'label' => 'Tarikh', 'display' => 'Tarikh Pengesahan', 'mode' => 'right', 'exact' => true],
         ],
 
@@ -106,7 +108,7 @@ return [
                 'row_tolerance' => 35,
                 'columns' => [
                     ['section' => 'tanggungan', 'key' => 'nama', 'label' => 'Nama Penuh', 'min_x' => 200, 'max_x' => 640, 'type' => 'text'],
-                    ['section' => 'tanggungan', 'key' => 'ic', 'label' => 'No. Kad Pengenalan', 'min_x' => 640, 'max_x' => 880, 'type' => 'text'],
+                    ['section' => 'tanggungan', 'key' => 'ic', 'label' => 'No. Kad Pengenalan', 'min_x' => 640, 'max_x' => 880, 'type' => 'text', 'pattern' => '/[0-9][0-9\-]{5,}/'],
                     ['section' => 'tanggungan', 'key' => 'pekerjaan', 'label' => 'Pekerjaan / Sekolah', 'min_x' => 880, 'max_x' => 1060, 'type' => 'text'],
                     ['section' => 'tanggungan', 'key' => 'pendapatan', 'label' => 'Pendapatan', 'min_x' => 1060, 'max_x' => 1195, 'type' => 'amount'],
                     ['section' => 'tanggungan', 'key' => 'hubungan', 'label' => 'Hubungan', 'min_x' => 1195, 'max_x' => 1335, 'type' => 'text'],

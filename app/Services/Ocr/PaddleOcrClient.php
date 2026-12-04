@@ -14,7 +14,7 @@ class PaddleOcrClient
     public function recognize(string $absolutePath, string $filename, string $mimeType): array
     {
         if (! config('ocr.enabled')) {
-            throw new RuntimeException('OCR is disabled. Set OCR_ENABLED=true and start the PaddleOCR service.');
+            throw new RuntimeException('OCR is disabled. Set OCR_ENABLED=true and start the OCR service.');
         }
 
         try {
@@ -24,17 +24,17 @@ class PaddleOcrClient
                 ->attach('file', fopen($absolutePath, 'r'), $filename, ['Content-Type' => $mimeType])
                 ->post($this->endpoint('/ocr'));
         } catch (ConnectionException $e) {
-            throw new RuntimeException('PaddleOCR service is not reachable: '.$e->getMessage(), 0, $e);
+            throw new RuntimeException('OCR service is not reachable: '.$e->getMessage(), 0, $e);
         }
 
         if (! $response->successful()) {
-            throw new RuntimeException('PaddleOCR failed with HTTP '.$response->status().': '.$response->body());
+            throw new RuntimeException('OCR service failed with HTTP '.$response->status().': '.$response->body());
         }
 
         $payload = $response->json();
 
         if (! is_array($payload)) {
-            throw new RuntimeException('PaddleOCR returned an invalid response.');
+            throw new RuntimeException('OCR service returned an invalid response.');
         }
 
         return [

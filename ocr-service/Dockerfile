@@ -6,6 +6,10 @@ RUN apt-get update \
         libglib2.0-0 \
         libgomp1 \
         poppler-utils \
+        tesseract-ocr \
+        tesseract-ocr-eng \
+        tesseract-ocr-msa \
+        tesseract-ocr-osd \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

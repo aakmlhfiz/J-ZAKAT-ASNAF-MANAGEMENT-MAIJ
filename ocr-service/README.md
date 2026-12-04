@@ -1,11 +1,12 @@
-# J-ZAKAT PaddleOCR Service
+# J-ZAKAT OCR Service
 
-Self-hosted OCR service for MAIJ assistance forms.
+Self-hosted OCR service for MAIJ assistance forms. Supports **PaddleOCR** and **Tesseract** through the `OCR_ENGINE` setting.
 
 ## Run with Docker
 
 ```bash
 cd ocr-service
+cp .env.example .env
 docker compose up -d --build
 ```
 
@@ -15,7 +16,19 @@ Check health:
 curl http://127.0.0.1:8001/health
 ```
 
-The first run downloads the PaddleOCR models into the `paddle-models` volume and may take several minutes.
+The first PaddleOCR run downloads the models into the `paddle-models` volume and may take several minutes.
+
+Choose the engine before starting:
+
+```bash
+# PaddleOCR (default)
+$env:OCR_ENGINE="paddle"
+
+# Tesseract
+$env:OCR_ENGINE="tesseract"
+
+docker compose up -d --force-recreate
+```
 
 ## Laravel configuration
 
@@ -25,7 +38,7 @@ Add to `.env`:
 OCR_ENABLED=true
 PADDLEOCR_URL=http://127.0.0.1:8001
 PADDLEOCR_TOKEN=
-PADDLEOCR_TIMEOUT=120
+PADDLEOCR_TIMEOUT=900
 OCR_MAX_UPLOAD_KB=10240
 OCR_CONFIDENCE_THRESHOLD=0.75
 ```
@@ -37,8 +50,12 @@ Optional service variables:
 ```env
 OCR_SERVICE_TOKEN=
 OCR_MAX_MB=20
+OCR_ENGINE=paddle            # paddle | tesseract
 PADDLEOCR_LANG=en
-OCR_TABLES=true
+OCR_TESSERACT_LANG=msa+eng
+OCR_TESSERACT_PSM=12
+OCR_TESSERACT_DPI=300
+OCR_TABLES=false             # only used by PaddleOCR
 ```
 
 ## API
@@ -75,9 +92,11 @@ Response:
 
 ## Notes
 
-- PDFs are rasterised at 200 DPI with `pdf2image`/Poppler.
+- PDFs are rasterised at 200 DPI for PaddleOCR and 300 DPI for Tesseract.
 - Malay forms use `PADDLEOCR_LANG=en` because Malay is not a separate PaddleOCR language model; the Latin model handles printed Malay text.
-- PP-Structure table extraction is optional (`OCR_TABLES=true`). Some CPUs without AVX crash with `Illegal instruction`; keep it `false` on those machines.
+- Tesseract uses `OCR_TESSERACT_LANG=msa+eng` with the Debian `tesseract-ocr-msa` language pack.
+- PP-Structure table extraction is optional (`OCR_TABLES=true`) and PaddleOCR-only. Some CPUs without AVX crash with `Illegal instruction`; keep it `false` on those machines.
+- Tesseract does not produce PP-Structure tables. Section 6 and 10 are still read by the Laravel line-based fallback from OCR word positions.
 - Field-to-form mapping lives in Laravel at `config/ocr_templates.php` (anchor labels and table rows).
 - Handwritten text should always be reviewed manually.
 - Keep the service on an internal network. Do not expose it publicly without a token.

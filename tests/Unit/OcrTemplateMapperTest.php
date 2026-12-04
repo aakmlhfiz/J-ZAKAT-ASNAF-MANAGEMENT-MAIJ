@@ -110,6 +110,27 @@ class OcrTemplateMapperTest extends TestCase
         $this->assertSame('Ketua Kampung', $fields['jawatan']['value_text']);
     }
 
+    public function test_it_normalises_300_dpi_boxes_to_the_template_canvas(): void
+    {
+        $result = [
+            'page_sizes' => [
+                ['page' => 3, 'width' => 2550, 'height' => 3300],
+            ],
+            'lines' => [
+                // 200-DPI template coordinates multiplied by 1.5.
+                $this->line(3, 'Nurul Huda binti Ahmad.', 378, 386, 498, 51),
+                $this->line(3, 'Diri', 545, 2366, 69, 41),
+                $this->line(3, '0.00', 846, 2372, 111, 53),
+            ],
+            'tables' => [],
+        ];
+
+        $fields = collect(OcrTemplateMapper::extract($result))->keyBy('field_key');
+
+        $this->assertSame('Nurul Huda binti Ahmad.', $fields['tanggungan_1_nama']['value_text']);
+        $this->assertEquals(0, $fields['pendapatan_diri']['value_numeric']);
+    }
+
     /**
      * @return array<string, mixed>
      */

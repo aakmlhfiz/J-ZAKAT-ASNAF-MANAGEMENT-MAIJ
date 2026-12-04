@@ -82,8 +82,14 @@ class OcrFieldExtractor
         $anchorLabels = collect(config('ocr_templates.maij.anchors', []))->pluck('label')->all();
 
         return array_values(array_filter($merged, function (array $field) use ($anchorLabels) {
-            return $field['value_text'] === null
-                || ! OcrTemplateMapper::isLabelLike((string) $field['value_text'], $anchorLabels);
+            if ($field['value_text'] === null) {
+                return true;
+            }
+
+            $value = trim((string) $field['value_text']);
+
+            return mb_strlen($value) >= 2
+                && ! OcrTemplateMapper::isLabelLike($value, $anchorLabels);
         }));
     }
 

@@ -14,6 +14,32 @@ class OcrTemplateMapper
         $tables = $result['tables'] ?? [];
         $fields = [];
 
+        // Normalise every engine to the 200-DPI PaddleOCR canvas the
+        // template coordinates were measured against.
+        $pageSizes = collect($result['page_sizes'] ?? [])->keyBy('page');
+        $referenceWidth = 1700.0;
+        $referenceHeight = 2200.0;
+
+        foreach ($lines as &$line) {
+            $size = $pageSizes->get((int) ($line['page'] ?? 0));
+            $width = (float) ($size['width'] ?? 0);
+            $height = (float) ($size['height'] ?? 0);
+            $box = $line['box'] ?? null;
+
+            if ($width <= 0 || $height <= 0 || ! is_array($box) || $box === []) {
+                continue;
+            }
+
+            $scaleX = $referenceWidth / $width;
+            $scaleY = $referenceHeight / $height;
+
+            $line['box'] = array_map(
+                fn ($point) => [(float) ($point[0] ?? 0) * $scaleX, (float) ($point[1] ?? 0) * $scaleY],
+                $box,
+            );
+        }
+        unset($line);
+
         $anchorLabels = collect($config['anchors'] ?? [])->pluck('label')->all();
 
         foreach ($config['anchors'] ?? [] as $anchor) {
@@ -242,7 +268,7 @@ class OcrTemplateMapper
 
             $horizontalOverlap = min($labelBounds['right'], $bounds['right']) - max($labelBounds['left'], $bounds['left']);
 
-            if ($horizontalOverlap <= 0) {
+            if ($horizontalOverlap <= -40) {
                 continue;
             }
 
@@ -395,6 +421,48 @@ class OcrTemplateMapper
 
         usort($rows, fn (array $a, array $b): int => $a['y'] <=> $b['y']);
 
+        if ($rows === [] && isset($config['columns'][0])) {
+            $column = $config['columns'][0];
+            $candidates = [];
+
+            foreach ($pageLines as $line) {
+                $text = trim((string) ($line['text'] ?? ''));
+                $bounds = self::bounds($line);
+
+                if ($bounds === null || $text === '') {
+                    continue;
+                }
+
+                $centerX = ($bounds['left'] + $bounds['right']) / 2;
+                $centerY = ($bounds['top'] + $bounds['bottom']) / 2;
+
+                if (
+                    $centerX < (float) ($column['min_x'] ?? 0)
+                    || $centerX > (float) ($column['max_x'] ?? 0)
+                    || $centerY < (float) ($config['row_y_min'] ?? 0)
+                    || $centerY > (float) ($config['row_y_max'] ?? 0)
+                ) {
+                    continue;
+                }
+
+                $candidates[] = $centerY;
+            }
+
+            sort($candidates);
+
+            $lastY = null;
+            $number = 0;
+
+            foreach ($candidates as $candidateY) {
+                if ($lastY !== null && abs($candidateY - $lastY) < 20) {
+                    continue;
+                }
+
+                $rows[] = ['number' => ++$number, 'y' => $candidateY];
+                $lastY = $candidateY;
+            }
+        }
+
         foreach ($rows as $row) {
             foreach ($config['columns'] ?? [] as $column) {
                 $best = null;
@@ -437,6 +505,10 @@ class OcrTemplateMapper
 
                 $value = trim((string) ($best['text'] ?? ''));
                 $isAmount = ($column['type'] ?? 'text') === 'amount';
+
+                if (! empty($column['pattern']) && preg_match((string) $column['pattern'], $value, $matches)) {
+                    $value = $matches[0];
+                }
 
                 if ($value === '') {
                     continue;

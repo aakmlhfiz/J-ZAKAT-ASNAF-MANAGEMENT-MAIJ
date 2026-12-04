@@ -9,6 +9,10 @@ services:
       OCR_SERVICE_TOKEN: ${OCR_SERVICE_TOKEN:-}
       OCR_MAX_MB: ${OCR_MAX_MB:-20}
       PADDLEOCR_LANG: ${PADDLEOCR_LANG:-en}
+      OCR_ENGINE: ${OCR_ENGINE:-paddle}
+      OCR_TESSERACT_LANG: ${OCR_TESSERACT_LANG:-msa+eng}
+      OCR_TESSERACT_PSM: ${OCR_TESSERACT_PSM:-12}
+      OCR_TESSERACT_DPI: ${OCR_TESSERACT_DPI:-300}
       OCR_TABLES: ${OCR_TABLES:-false}
     volumes:
       - paddle-models:/root/.paddleocr
