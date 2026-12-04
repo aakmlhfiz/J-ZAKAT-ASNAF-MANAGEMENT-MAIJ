@@ -139,6 +139,8 @@ class ApprovalService
 
         $update = [
             'status' => $outcome,
+            'reviewed_at' => $timestamp,
+            'reviewed_by' => auth('web')->id(),
         ];
 
         if ($outcome === 'approved') {

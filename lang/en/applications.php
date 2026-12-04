@@ -170,7 +170,9 @@ return [
         'before' => 'Previous',
         'next' => 'Next',
         'submit' => 'Submit Application',
+        'save_draft' => 'Save Draft',
         'save_changes' => 'Save Changes',
+        'draft_hint' => 'Your draft will be saved. You can review and submit it on the next page.',
         'required_fields' => 'Please complete all required fields (*) before continuing.',
     ],
 

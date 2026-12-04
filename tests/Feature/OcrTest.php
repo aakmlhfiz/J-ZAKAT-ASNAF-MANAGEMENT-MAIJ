@@ -353,6 +353,43 @@ class OcrTest extends TestCase
         $this->assertSame($profile->id, $document->applied_to_id);
     }
 
+    public function test_admin_can_view_ocr_analytics(): void
+    {
+        $admin = Admin::factory()->create();
+        $first = OcrDocument::create([
+            'admin_id' => $admin->id,
+            'original_filename' => 'one.pdf',
+            'stored_path' => 'ocr/one.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 5,
+            'status' => 'completed',
+        ]);
+        OcrDocument::create([
+            'admin_id' => $admin->id,
+            'original_filename' => 'two.pdf',
+            'stored_path' => 'ocr/two.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 5,
+            'status' => 'completed',
+        ]);
+
+        OcrFieldValue::create([
+            'ocr_document_id' => $first->id,
+            'section' => 'pemohon',
+            'field_key' => 'ic',
+            'label' => 'No. Kad Pengenalan',
+            'value_text' => '900101011234',
+            'confidence' => 0.9,
+        ]);
+
+        $this->actingAs($admin, 'web')
+            ->get(route('admin.ocr.analytics'))
+            ->assertOk()
+            ->assertSee('Analitik OCR')
+            ->assertSee('Medan paling bermasalah')
+            ->assertSee('Tidak dikesan');
+    }
+
     public function test_guest_cannot_access_ocr_pages(): void
     {
         $this->get(route('admin.ocr.index'))->assertRedirect(route('login'));

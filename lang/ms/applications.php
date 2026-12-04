@@ -170,7 +170,9 @@ return [
         'before' => 'Sebelum',
         'next' => 'Seterusnya',
         'submit' => 'Hantar Permohonan',
+        'save_draft' => 'Simpan Draf',
         'save_changes' => 'Simpan Perubahan',
+        'draft_hint' => 'Draf akan disimpan. Anda boleh semak dan hantar di halaman seterusnya.',
         'required_fields' => 'Sila isi semua ruangan wajib (*) sebelum meneruskan.',
     ],
 

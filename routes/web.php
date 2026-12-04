@@ -133,6 +133,7 @@ Route::middleware(['auth:web'])->prefix('app')->group(function () {
 
     Route::get('/ocr', [AdminOcrController::class, 'index'])->name('admin.ocr.index');
     Route::post('/ocr', [AdminOcrController::class, 'store'])->name('admin.ocr.store');
+    Route::get('/ocr/analytics', [AdminOcrController::class, 'analytics'])->name('admin.ocr.analytics');
     Route::get('/ocr/{ocrDocument}', [AdminOcrController::class, 'show'])->name('admin.ocr.show');
     Route::get('/ocr/{ocrDocument}/file', [AdminOcrController::class, 'file'])->name('admin.ocr.file');
     Route::post('/ocr/{ocrDocument}/retry', [AdminOcrController::class, 'retry'])->name('admin.ocr.retry');
@@ -236,6 +237,7 @@ Route::middleware(['auth:portal', 'portal.active'])->prefix('user')->name('user.
     Route::get('/letters', [PortalLetterController::class, 'index'])->name('letters.index');
 
     Route::get('/notifications', [PortalNotificationsController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [PortalNotificationsController::class, 'markAllRead'])->name('notifications.read-all');
 
     Route::get('/ai', [PortalAiController::class, 'page'])->name('ai.page');
     Route::post('/ai/chat', [PortalAiController::class, 'chat'])->name('ai.chat');

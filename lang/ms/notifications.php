@@ -12,5 +12,10 @@ return [
     ],
 
     'open' => 'Buka pautan notifikasi',
+    'mark_all_read' => 'Tandakan semua dibaca',
+
+    'messages' => [
+        'all_read' => 'Semua notifikasi telah ditandakan sebagai dibaca.',
+    ],
 
 ];

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Events\RealtimeResourceChanged;
 use App\Models\Application;
 use App\Models\HadKifayahSetting;
+use App\Models\Notification;
 use App\Models\PortalUser;
 use App\Models\ProfilAsnaf;
 use App\Services\HadAlKifayahService;
@@ -59,6 +60,24 @@ class PortalApplicationTest extends TestCase
         $this->assertEquals('bandar', $application->lokasi);
         $this->assertEquals('percuma', $application->status_rumah);
         $this->assertEquals(3, $application->household_count);
+    }
+
+    public function test_portal_user_can_mark_all_personal_notifications_as_read(): void
+    {
+        $user = PortalUser::factory()->create();
+
+        $notification = Notification::create([
+            'user_id' => $user->id,
+            'type' => 'test',
+            'title' => 'Test',
+            'body' => 'Test notification',
+        ]);
+
+        $this->actingAs($user, 'portal')
+            ->post(route('user.notifications.read-all'))
+            ->assertRedirect();
+
+        $this->assertNotNull($notification->fresh()->read_at);
     }
 
     public function test_submit_populates_maij_profile_and_application_result(): void

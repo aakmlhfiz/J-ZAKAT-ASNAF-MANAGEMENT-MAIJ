@@ -8,6 +8,15 @@
     subtitle="{{ trans_choice('notifications.subtitle', $unread, ['count' => $unread]) }}"
 />
 
+@if($unread > 0)
+    <div class="mb-4 flex justify-end">
+        <form method="POST" action="{{ route('user.notifications.read-all') }}">
+            @csrf
+            <x-app-button type="submit" variant="outline" size="sm" icon="fa-check-double">{{ __('notifications.mark_all_read') }}</x-app-button>
+        </form>
+    </div>
+@endif
+
 @if($notifications->count() === 0)
     <x-app-card>
         <x-empty-state icon="fa-bell-slash" title="{{ __('notifications.empty.title') }}" description="{{ __('notifications.empty.description') }}" />

@@ -53,6 +53,62 @@ class OcrController extends Controller
         ]);
     }
 
+    public function analytics(): View
+    {
+        $totalDocuments = OcrDocument::where('status', 'completed')->count();
+
+        $stats = OcrFieldValue::query()
+            ->selectRaw('section, field_key, count(distinct ocr_document_id) as present, sum(case when is_verified = 1 then 1 else 0 end) as manual')
+            ->where(function ($query) {
+                $query->where(function ($q) {
+                    $q->whereNotNull('value_text')
+                        ->where('value_text', '!=', '')
+                        ->where('value_text', '!=', '[]');
+                })
+                    ->orWhereNotNull('value_numeric')
+                    ->orWhereNotNull('value_date')
+                    ->orWhere(function ($q) {
+                        $q->whereNotNull('verified_value')->where('verified_value', '!=', '');
+                    });
+            })
+            ->groupBy('section', 'field_key')
+            ->get()
+            ->keyBy(fn (OcrFieldValue $row): string => $row->section.'|'.$row->field_key);
+
+        $fields = collect(OcrFormSchema::fields())->map(function (array $field) use ($stats, $totalDocuments): array {
+            $stat = $stats->get($field['section'].'|'.$field['key']);
+            $present = (int) ($stat->present ?? 0);
+            $manual = (int) ($stat->manual ?? 0);
+            $detected = max(0, $present - $manual);
+            $missing = max(0, $totalDocuments - $present);
+            $attention = $missing + $manual;
+
+            return array_merge($field, [
+                'present' => $present,
+                'detected' => $detected,
+                'manual' => $manual,
+                'missing' => $missing,
+                'attention' => $attention,
+                'missing_rate' => $totalDocuments > 0 ? round(($missing / $totalDocuments) * 100, 1) : 0,
+                'attention_rate' => $totalDocuments > 0 ? round(($attention / $totalDocuments) * 100, 1) : 0,
+            ]);
+        });
+
+        $summary = [
+            'total_documents' => $totalDocuments,
+            'total_fields' => $fields->count(),
+            'average_missing' => $fields->isEmpty() ? 0 : round((float) $fields->avg('missing_rate'), 1),
+            'needs_attention' => $fields->sum('attention'),
+        ];
+
+        return view('admin.ocr.analytics', [
+            'summary' => $summary,
+            'fields' => $fields->sortByDesc(fn (array $field): int => $field['attention'] * 1000 + $field['missing'])
+                ->take(30)
+                ->values(),
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         abort_unless(config('ocr.enabled'), 503, __('admin.ocr.messages.disabled'));

@@ -139,6 +139,25 @@ class OcrFormSchema
     }
 
     /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function fields(): array
+    {
+        $fields = [];
+
+        foreach (config('ocr_form_schema.sections', []) as $sectionKey => $section) {
+            foreach ($section['fields'] ?? [] as $field) {
+                $fields[] = array_merge($field, [
+                    'section' => $sectionKey,
+                    'page' => $section['page'] ?? self::PAGES[$sectionKey] ?? null,
+                ]);
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public static function definition(string $section, string $key): ?array

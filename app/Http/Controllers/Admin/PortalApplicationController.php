@@ -62,7 +62,11 @@ class PortalApplicationController extends Controller
         $application->load('user');
 
         if ($application->status === 'submitted') {
-            $application->update(['status' => 'under_review']);
+            $application->update([
+                'status' => 'under_review',
+                'reviewed_at' => now(),
+                'reviewed_by' => auth('web')->id(),
+            ]);
 
             NotificationService::notifyUsers(
                 [$application->user_id],

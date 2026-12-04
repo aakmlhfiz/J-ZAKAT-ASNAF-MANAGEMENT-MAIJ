@@ -19,6 +19,13 @@
         'approved', 'rejected' => 5,
         default => 0,
     };
+
+    $dates = [
+        'draft' => $application->created_at,
+        'submitted' => $application->submitted_at,
+        'under_review' => $application->reviewed_at,
+        'decision' => $application->approved_at ?? $application->rejected_at,
+    ];
 @endphp
 
 <div class="w-full">
@@ -55,6 +62,11 @@
                             {{ $step['label'] }}
                         @endif
                     </p>
+                    @if(!empty($dates[$step['key']]))
+                        <p class="mt-1 text-[9px] text-tertiary text-center leading-tight">
+                            {{ $dates[$step['key']]->locale(app()->getLocale())->translatedFormat('d M Y') }}
+                        </p>
+                    @endif
                 </div>
                 @if (! $isLast)
                     <div class="absolute top-3.5 left-1/2 right-[-50%] h-0.5 -translate-y-1/2

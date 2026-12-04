@@ -37,6 +37,7 @@
     icon="file-scan"
 >
     <x-slot:actions>
+        <x-app-button variant="outline" size="sm" icon="fa-chart-column" :href="route('admin.ocr.analytics')">{{ __('admin.ocr.analytics.link') }}</x-app-button>
         <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-pill text-[12px] font-semibold {{ $enabled ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning' }}">
             <i class="fa-solid {{ $enabled ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
             {{ $enabled ? __('admin.ocr.upload.service_active') : __('admin.ocr.upload.service_inactive') }}

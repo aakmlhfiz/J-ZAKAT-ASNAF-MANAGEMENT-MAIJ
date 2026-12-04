@@ -12,5 +12,10 @@ return [
     ],
 
     'open' => 'Open notification link',
+    'mark_all_read' => 'Mark all as read',
+
+    'messages' => [
+        'all_read' => 'All notifications have been marked as read.',
+    ],
 
 ];

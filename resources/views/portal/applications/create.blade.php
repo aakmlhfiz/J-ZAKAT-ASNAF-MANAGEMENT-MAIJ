@@ -290,9 +290,10 @@
                         <span>{{ __('applications.create.next') }}</span>
                         <i class="fa-solid fa-arrow-right text-[13px]"></i>
                     </button>
+                    <span class="text-[10px] text-tertiary max-w-[220px] leading-tight hidden sm:block" x-show="step === 2">{{ __('applications.create.draft_hint') }}</span>
                     <button type="submit" class="btn btn-primary btn-md" x-show="step === 2">
-                        <i class="fa-solid fa-paper-plane text-[13px]"></i>
-                        <span>{{ $isEdit ? __('applications.create.save_changes') : __('applications.create.submit') }}</span>
+                        <i class="fa-solid {{ $isEdit ? 'fa-floppy-disk' : 'fa-file-pen' }} text-[13px]"></i>
+                        <span>{{ $isEdit ? __('applications.create.save_changes') : __('applications.create.save_draft') }}</span>
                     </button>
                 </div>
             </div>
