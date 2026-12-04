@@ -81,6 +81,24 @@
     </div>
 @endif
 
+<div class="mb-5 flex flex-wrap items-center gap-2">
+    <span class="inline-flex items-center gap-2 px-3 py-2 rounded-pill text-[11px] font-semibold {{ $status['service_healthy'] ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger' }}">
+        <i class="fa-solid {{ $status['service_healthy'] ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
+        {{ $status['service_healthy'] ? __('admin.ocr.status.service_online') : __('admin.ocr.status.service_offline') }}
+        @if($status['engine']) &middot; {{ strtoupper($status['engine']) }} @endif
+    </span>
+    <span class="inline-flex items-center gap-2 px-3 py-2 rounded-pill text-[11px] font-semibold {{ $status['pending_jobs'] > 0 ? 'bg-warning-soft text-warning' : 'bg-muted text-tertiary' }}">
+        <i class="fa-solid fa-list-check"></i>
+        {{ $status['pending_jobs'] }} {{ __('admin.ocr.status.jobs_waiting') }}
+    </span>
+    @if($status['stalled'])
+        <span class="inline-flex items-center gap-2 px-3 py-2 rounded-pill text-[11px] font-semibold bg-warning-soft text-warning">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            {{ __('admin.ocr.status.queue_warning') }}
+        </span>
+    @endif
+</div>
+
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
     <div class="xl:col-span-5 xl:sticky xl:top-6">
         <x-app-card class="p-5" :hover="false">
@@ -131,6 +149,14 @@
                         <span class="text-[11px] font-medium text-text">{{ $schema['percent'] }}%</span>
                     </div>
                 </div>
+
+                <div class="flex flex-wrap items-center gap-2 mt-4" data-ocr-filters>
+                    <button type="button" data-ocr-filter="all" class="ocr-filter-btn px-3 py-1.5 rounded-pill border border-primary bg-primary text-white text-[11px] font-semibold transition-colors">{{ __('admin.ocr.show.filter_all') }}</button>
+                    <button type="button" data-ocr-filter="empty" class="ocr-filter-btn px-3 py-1.5 rounded-pill border border-divider bg-surface text-secondary text-[11px] font-semibold hover:border-primary/40 transition-colors">{{ __('admin.ocr.show.filter_empty') }}</button>
+                    <button type="button" data-ocr-filter="ocr" class="ocr-filter-btn px-3 py-1.5 rounded-pill border border-divider bg-surface text-secondary text-[11px] font-semibold hover:border-primary/40 transition-colors">{{ __('admin.ocr.show.filter_ocr') }}</button>
+                    <button type="button" data-ocr-filter="manual" class="ocr-filter-btn px-3 py-1.5 rounded-pill border border-divider bg-surface text-secondary text-[11px] font-semibold hover:border-primary/40 transition-colors">{{ __('admin.ocr.show.filter_manual') }}</button>
+                    <button type="button" data-ocr-filter="low" class="ocr-filter-btn px-3 py-1.5 rounded-pill border border-divider bg-surface text-secondary text-[11px] font-semibold hover:border-primary/40 transition-colors">{{ __('admin.ocr.show.filter_low') }}</button>
+                </div>
             </div>
 
             @if($sections === [])
@@ -138,13 +164,13 @@
                     <p class="text-small text-secondary">{{ __('admin.ocr.show.no_fields') }}</p>
                 </div>
             @else
-                <form method="POST" action="{{ route('admin.ocr.fields.update', $document) }}">
+                <form method="POST" action="{{ route('admin.ocr.fields.update', $document) }}" data-ocr-review-form>
                     @csrf
                     @method('PUT')
                     <div class="divide-y divide-divider">
                         @foreach($sections as $sectionKey => $section)
                             @continue(($section['fields'] ?? []) === [])
-                            <details class="group" @if($loop->first) open @endif>
+                            <details class="group" data-ocr-section @if($loop->first) open @endif>
                                 <summary class="cursor-pointer list-none select-none px-5 py-4 hover:bg-muted/40 transition-colors">
                                     <div class="flex items-center justify-between gap-3">
                                         <div class="flex items-center gap-3 min-w-0">
@@ -186,27 +212,37 @@
                                                 </thead>
                                                 <tbody>
                                                     @foreach(range(1, (int) ($section['rows'] ?? 1)) as $row)
-                                                        <tr>
+                                                        @php
+                                                            $rowFields = collect($section['fields'])->filter(fn (array $field): bool => (int) ($field['row'] ?? 0) === (int) $row);
+                                                            $rowFilled = $rowFields->filter(fn (array $field): bool => trim((string) $field['value']) !== '')->count();
+                                                            $rowSources = $rowFields->pluck('source')->filter(fn (string $source): bool => $source !== 'empty');
+                                                            $rowSource = $rowSources->contains('manual') ? 'manual' : ($rowSources->contains('ocr') ? 'ocr' : 'empty');
+                                                            $rowConfidence = $rowFields->whereNotNull('confidence')->min('confidence');
+                                                            $rowConfidence = $rowConfidence !== null ? (float) $rowConfidence * 100 : '';
+                                                        @endphp
+                                                        <tr data-ocr-row data-source="{{ $rowSource }}" data-filled="{{ $rowFilled > 0 ? '1' : '0' }}" data-confidence="{{ $rowConfidence }}">
                                                             <td class="text-[11px] text-tertiary">{{ $row }}</td>
                                                             @foreach($section['table_columns'] ?? [] as $column)
                                                                 @php
-                                                                    $field = collect($section['fields'])->firstWhere('key', 'tanggungan_'.$row.'_'.$column['key']);
+                                                                    $field = $rowFields->firstWhere('key', 'tanggungan_'.$row.'_'.$column['key']);
                                                                     if (! $field) { continue; }
                                                                     $name = "fields[$sectionKey][{$field['key']}]";
                                                                     $value = old("fields.$sectionKey.{$field['key']}", $field['value']);
                                                                     $meta = $sourceMeta[$field['source']] ?? $sourceMeta['empty'];
+                                                                    $validate = $column['key'] === 'ic' ? 'ic' : ($field['type'] === 'number' ? 'number' : null);
                                                                 @endphp
-                                                                <td class="align-top">
+                                                                <td class="align-top" data-ocr-cell data-source="{{ $field['source'] }}" data-filled="{{ trim((string) $field['value']) !== '' ? '1' : '0' }}" data-confidence="{{ $field['confidence'] !== null ? (float) $field['confidence'] * 100 : '' }}">
                                                                     @if($field['type'] === 'select')
-                                                                        <select name="{{ $name }}" class="input-base w-full text-[12px]">
+                                                                        <select name="{{ $name }}" data-ocr-input class="input-base w-full text-[12px]">
                                                                             <option value="">{{ __('admin.ocr.show.not_specified') }}</option>
                                                                             @foreach($field['options'] ?? [] as $option)
                                                                                 <option value="{{ $option }}" @selected((string) $value === (string) $option)>{{ $option }}</option>
                                                                             @endforeach
                                                                         </select>
                                                                     @else
-                                                                        <input type="{{ $field['type'] === 'number' ? 'number' : 'text' }}" step="any" name="{{ $name }}" value="{{ $value }}" class="input-base w-full text-[12px]">
+                                                                        <input type="{{ $field['type'] === 'number' ? 'number' : 'text' }}" step="any" name="{{ $name }}" value="{{ $value }}" @if($validate) data-validate="{{ $validate }}" @endif @if($validate === 'ic') inputmode="numeric" @endif data-ocr-input class="input-base w-full text-[12px]">
                                                                     @endif
+                                                                    <p class="text-[9px] text-danger mt-1 hidden" data-ocr-error></p>
                                                                     <div class="mt-1 flex items-center gap-1.5">
                                                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded-pill text-[9px] font-semibold {{ $meta['class'] }}">{{ $meta['label'] }}</span>
                                                                         @if($field['confidence'] !== null)
@@ -228,6 +264,17 @@
                                                     $value = old("fields.$sectionKey.{$field['key']}", $field['value']);
                                                     $meta = $sourceMeta[$field['source']] ?? $sourceMeta['empty'];
                                                     $fullWidth = (bool) ($field['full'] ?? false) || $field['type'] === 'textarea';
+                                                    $key = (string) $field['key'];
+                                                    $validate = match (true) {
+                                                        $key === 'ic' || str_ends_with($key, '_ic') || str_contains($key, 'no_kp') => 'ic',
+                                                        in_array($key, ['telefon_bimbit', 'telefon_rumah'], true) => 'phone',
+                                                        $key === 'poskod' => 'postcode',
+                                                        $field['type'] === 'number' => 'number',
+                                                        $field['type'] === 'date' => 'date',
+                                                        default => null,
+                                                    };
+                                                    $filled = trim((string) $field['value']) !== '';
+                                                    $confidence = $field['confidence'] !== null ? (float) $field['confidence'] * 100 : '';
                                                     $selectedValues = [];
                                                     if ($field['type'] === 'checkboxes') {
                                                         if (is_array($value)) {
@@ -238,20 +285,20 @@
                                                         }
                                                     }
                                                 @endphp
-                                                <div class="{{ $fullWidth ? 'sm:col-span-2' : '' }}">
+                                                <div class="{{ $fullWidth ? 'sm:col-span-2' : '' }}" data-ocr-field data-source="{{ $field['source'] }}" data-filled="{{ $filled ? '1' : '0' }}" data-confidence="{{ $confidence }}">
                                                     <div class="flex items-center justify-between gap-2 mb-1.5">
                                                         <label class="text-[11px] font-semibold text-text">{{ $field['label'] }}</label>
                                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded-pill text-[9px] font-semibold {{ $meta['class'] }}">{{ $meta['label'] }}</span>
                                                     </div>
 
                                                     @if($field['type'] === 'textarea')
-                                                        <textarea name="{{ $name }}" rows="2" class="input-base w-full text-[13px]">{{ $value }}</textarea>
+                                                        <textarea name="{{ $name }}" rows="2" data-ocr-input class="input-base w-full text-[13px]">{{ $value }}</textarea>
                                                     @elseif($field['type'] === 'number')
-                                                        <input type="number" step="any" name="{{ $name }}" value="{{ $value }}" class="input-base w-full text-[13px]">
+                                                        <input type="number" step="any" name="{{ $name }}" value="{{ $value }}" data-ocr-input data-validate="number" class="input-base w-full text-[13px]">
                                                     @elseif($field['type'] === 'date')
-                                                        <input type="date" name="{{ $name }}" value="{{ $value }}" class="input-base w-full text-[13px]">
+                                                        <input type="date" name="{{ $name }}" value="{{ $value }}" data-ocr-input data-validate="date" class="input-base w-full text-[13px]">
                                                     @elseif($field['type'] === 'select')
-                                                        <select name="{{ $name }}" class="input-base w-full text-[13px]">
+                                                        <select name="{{ $name }}" data-ocr-input class="input-base w-full text-[13px]">
                                                             <option value="">{{ __('admin.ocr.show.not_specified') }}</option>
                                                             @foreach($field['options'] ?? [] as $option)
                                                                 <option value="{{ $option }}" @selected((string) $value === (string) $option)>{{ $option }}</option>
@@ -281,8 +328,10 @@
                                                             @endforeach
                                                         </div>
                                                     @else
-                                                        <input type="text" name="{{ $name }}" value="{{ $value }}" class="input-base w-full text-[13px]">
+                                                        <input type="text" name="{{ $name }}" value="{{ $value }}" @if($validate) data-validate="{{ $validate }}" @endif @if(in_array($validate, ['ic', 'phone', 'postcode'], true)) inputmode="numeric" @endif data-ocr-input class="input-base w-full text-[13px]">
                                                     @endif
+
+                                                    <p class="text-[10px] text-danger mt-1 hidden" data-ocr-error></p>
 
                                                     @if($field['confidence'] !== null && $field['source'] === 'ocr')
                                                         <p class="text-[10px] text-tertiary mt-1">{{ __('admin.ocr.show.confidence_short') }}: {{ number_format((float) $field['confidence'] * 100, 0) }}%</p>
@@ -298,8 +347,15 @@
 
                     <div class="sticky bottom-0 z-10 px-5 py-4 border-t border-divider bg-surface/95 backdrop-blur">
                         <div class="flex items-center justify-between gap-3 flex-wrap">
-                            <p class="text-[11px] text-tertiary max-w-md">{{ __('admin.ocr.show.save_help') }}</p>
-                            <div class="flex items-center gap-2">
+                            <div class="max-w-md">
+                                <p class="text-[11px] text-tertiary">{{ __('admin.ocr.show.save_help') }}</p>
+                                <p id="ocr-save-status" class="text-[10px] text-tertiary mt-0.5">{{ __('admin.ocr.show.autosave_active') }}</p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" id="ocr-next-empty" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-divider bg-surface text-[11px] font-semibold text-secondary hover:border-primary/40 transition-colors">
+                                    <i class="fa-solid fa-arrow-down text-[10px]"></i>
+                                    {{ __('admin.ocr.show.next_empty') }}
+                                </button>
                                 <x-app-button type="reset" variant="ghost" size="sm" icon="fa-arrow-rotate-left">{{ __('admin.ocr.show.reset') }}</x-app-button>
                                 <x-app-button type="submit" variant="primary" size="md" icon="fa-floppy-disk">{{ __('admin.ocr.actions.save_fields') }}</x-app-button>
                             </div>
@@ -370,6 +426,287 @@
         </details>
     </x-app-card>
 @endif
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('[data-ocr-review-form]');
+
+    if (!form) {
+        return;
+    }
+
+    const statusEl = document.getElementById('ocr-save-status');
+    const filterButtons = [...document.querySelectorAll('[data-ocr-filter]')];
+    const nextButton = document.getElementById('ocr-next-empty');
+    const saveUrl = form.action;
+    const csrf = form.querySelector('input[name="_token"]')?.value || '';
+    const messages = {
+        active: @js(__('admin.ocr.show.autosave_active')),
+        saving: @js(__('admin.ocr.show.saving')),
+        saved: @js(__('admin.ocr.show.saved')),
+        saveFailed: @js(__('admin.ocr.show.save_failed')),
+        unsaved: @js(__('admin.ocr.show.unsaved')),
+        invalid: @js(__('admin.ocr.show.invalid_fields')),
+        allComplete: @js(__('admin.ocr.show.all_complete')),
+        ic: @js(__('admin.ocr.show.validation_ic')),
+        phone: @js(__('admin.ocr.show.validation_phone')),
+        postcode: @js(__('admin.ocr.show.validation_postcode')),
+        number: @js(__('admin.ocr.show.validation_number')),
+        date: @js(__('admin.ocr.show.validation_date')),
+    };
+    const tones = {
+        tertiary: 'text-tertiary',
+        primary: 'text-primary',
+        success: 'text-success',
+        warning: 'text-warning',
+        danger: 'text-danger',
+    };
+    const emptyLike = (value) => ['', '-', 'tiada', 'tidak ada', 'none'].includes(value.trim().toLowerCase());
+    const validators = {
+        ic: (value) => emptyLike(value) || value.replace(/\D/g, '').length === 12,
+        phone: (value) => emptyLike(value) || /^(?:\+?6?0)\d{8,10}$/.test(value.replace(/[\s-]/g, '')),
+        postcode: (value) => emptyLike(value) || /^\d{5}$/.test(value.trim()),
+        number: (value) => emptyLike(value) || (! Number.isNaN(Number(value)) && Number(value) >= 0),
+        date: (value) => emptyLike(value) || ! Number.isNaN(Date.parse(value)),
+    };
+    let dirty = false;
+    let saving = false;
+    let autosaveTimer = null;
+
+    const setStatus = (text, tone = 'tertiary') => {
+        if (!statusEl) {
+            return;
+        }
+
+        statusEl.textContent = text;
+        statusEl.className = 'text-[10px] mt-0.5 ' + (tones[tone] || tones.tertiary);
+    };
+
+    const validateInput = (input) => {
+        const rule = input.dataset.validate;
+
+        if (!rule || !validators[rule]) {
+            return true;
+        }
+
+        const holder = input.closest('[data-ocr-field], [data-ocr-cell]');
+        const error = holder?.querySelector('[data-ocr-error]');
+        const valid = validators[rule](input.value);
+
+        input.classList.toggle('border-danger', !valid);
+
+        if (error) {
+            error.textContent = valid ? '' : (messages[rule] || '');
+            error.classList.toggle('hidden', valid);
+        }
+
+        return valid;
+    };
+
+    const validateForm = (scrollToError = false) => {
+        let valid = true;
+        let firstInvalid = null;
+
+        form.querySelectorAll('[data-validate]').forEach((input) => {
+            if (!validateInput(input)) {
+                valid = false;
+                firstInvalid = firstInvalid || input;
+            }
+        });
+
+        if (!valid && firstInvalid && scrollToError) {
+            const section = firstInvalid.closest('details');
+
+            if (section) {
+                section.open = true;
+            }
+
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.focus({ preventScroll: true });
+        }
+
+        return valid;
+    };
+
+    const markDirty = () => {
+        dirty = true;
+        setStatus(messages.unsaved, 'warning');
+        clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(save, 2500);
+    };
+
+    const save = async () => {
+        if (!dirty || saving) {
+            return;
+        }
+
+        if (!validateForm(false)) {
+            setStatus(messages.invalid, 'warning');
+            return;
+        }
+
+        saving = true;
+        setStatus(messages.saving, 'primary');
+
+        try {
+            const response = await fetch(saveUrl, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: new FormData(form),
+                credentials: 'same-origin',
+            });
+
+            if (!response.ok) {
+                throw new Error('save failed');
+            }
+
+            const data = await response.json();
+            dirty = false;
+
+            const savedAt = data.saved_at ? new Date(data.saved_at) : new Date();
+            const time = savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            setStatus(`${messages.saved} ${time}`, 'success');
+        } catch (error) {
+            setStatus(messages.saveFailed, 'danger');
+        } finally {
+            saving = false;
+        }
+    };
+
+    const applyFilter = (filter) => {
+        filterButtons.forEach((button) => {
+            const active = button.dataset.ocrFilter === filter;
+            button.classList.toggle('bg-primary', active);
+            button.classList.toggle('text-white', active);
+            button.classList.toggle('border-primary', active);
+            button.classList.toggle('bg-surface', !active);
+            button.classList.toggle('text-secondary', !active);
+            button.classList.toggle('border-divider', !active);
+        });
+
+        document.querySelectorAll('[data-ocr-field]').forEach((field) => {
+            const confidence = parseFloat(field.dataset.confidence || '100');
+            const show = filter === 'all'
+                || (filter === 'empty' && field.dataset.filled === '0')
+                || (filter === 'ocr' && field.dataset.source === 'ocr')
+                || (filter === 'manual' && field.dataset.source === 'manual')
+                || (filter === 'low' && field.dataset.source === 'ocr' && confidence < 80);
+            field.classList.toggle('hidden', !show);
+        });
+
+        document.querySelectorAll('[data-ocr-row]').forEach((row) => {
+            const confidence = parseFloat(row.dataset.confidence || '100');
+            const show = filter === 'all'
+                || (filter === 'empty' && row.dataset.filled === '0')
+                || (filter === 'ocr' && row.dataset.source === 'ocr')
+                || (filter === 'manual' && row.dataset.source === 'manual')
+                || (filter === 'low' && row.dataset.source === 'ocr' && confidence < 80);
+            row.classList.toggle('hidden', !show);
+        });
+
+        document.querySelectorAll('[data-ocr-section]').forEach((section) => {
+            const visible = section.querySelectorAll('[data-ocr-field]:not(.hidden), [data-ocr-row]:not(.hidden)').length;
+            section.classList.toggle('hidden', visible === 0 && filter !== 'all');
+        });
+    };
+
+    form.addEventListener('input', (event) => {
+        const target = event.target;
+
+        if (!(target instanceof HTMLElement)) {
+            return;
+        }
+
+        if (target.matches('[data-validate]')) {
+            validateInput(target);
+        }
+
+        const holder = target.closest('[data-ocr-field], [data-ocr-cell]');
+
+        if (holder) {
+            const value = target.type === 'checkbox' || target.type === 'radio'
+                ? (target.checked ? target.value : '')
+                : target.value;
+            holder.dataset.filled = value.trim() !== '' ? '1' : '0';
+        }
+
+        const row = target.closest('[data-ocr-row]');
+
+        if (row) {
+            row.dataset.filled = '1';
+        }
+
+        markDirty();
+    });
+
+    form.addEventListener('change', markDirty);
+    form.addEventListener('focusout', (event) => {
+        if (event.target.matches?.('[data-validate]')) {
+            validateInput(event.target);
+        }
+    });
+    form.addEventListener('reset', () => {
+        dirty = false;
+        setStatus(messages.active, 'tertiary');
+    });
+    form.addEventListener('submit', (event) => {
+        if (!validateForm(true)) {
+            event.preventDefault();
+            setStatus(messages.invalid, 'warning');
+            return;
+        }
+
+        dirty = false;
+    });
+
+    filterButtons.forEach((button) => {
+        button.addEventListener('click', () => applyFilter(button.dataset.ocrFilter || 'all'));
+    });
+
+    nextButton?.addEventListener('click', () => {
+        applyFilter('all');
+
+        const candidate = [...form.querySelectorAll('[data-ocr-field][data-filled="0"], [data-ocr-cell][data-filled="0"]')]
+            .find((element) => !element.classList.contains('hidden'));
+
+        if (!candidate) {
+            setStatus(messages.allComplete, 'success');
+            return;
+        }
+
+        const section = candidate.closest('details');
+
+        if (section) {
+            section.open = true;
+        }
+
+        candidate.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        candidate.querySelector('input, select, textarea')?.focus({ preventScroll: true });
+    });
+
+    window.addEventListener('beforeunload', (event) => {
+        if (!dirty) {
+            return;
+        }
+
+        event.preventDefault();
+        event.returnValue = '';
+    });
+
+    setInterval(() => {
+        if (dirty) {
+            save();
+        }
+    }, 20000);
+
+    setStatus(messages.active, 'tertiary');
+});
+</script>
+@endpush
 @endsection
 
 @if(in_array($document->status, ['pending', 'processing'], true))

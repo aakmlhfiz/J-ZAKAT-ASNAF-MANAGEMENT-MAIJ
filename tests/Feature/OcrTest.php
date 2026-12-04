@@ -85,7 +85,42 @@ class OcrTest extends TestCase
             ->assertSee('Jenis Bantuan Dipohon')
             ->assertSee('Tidak dinyatakan')
             ->assertSee('Nama Pengesah')
+            ->assertSee('Autosave aktif')
+            ->assertSee('Seterusnya belum diisi')
+            ->assertSee('Keyakinan rendah')
             ->assertDontSee('admin.ocr.show.all_fields');
+    }
+
+    public function test_autosave_returns_json_response(): void
+    {
+        $admin = Admin::factory()->create();
+        $document = OcrDocument::create([
+            'admin_id' => $admin->id,
+            'original_filename' => 'test.pdf',
+            'stored_path' => 'ocr/test.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 5,
+            'status' => 'completed',
+        ]);
+
+        $this->actingAs($admin, 'web')
+            ->putJson(route('admin.ocr.fields.update', $document), [
+                'fields' => [
+                    'pemohon' => ['kesihatan' => 'Sihat'],
+                ],
+            ])
+            ->assertOk()
+            ->assertJson([
+                'saved' => true,
+                'count' => 1,
+            ]);
+
+        $this->assertDatabaseHas('ocr_field_values', [
+            'ocr_document_id' => $document->id,
+            'section' => 'pemohon',
+            'field_key' => 'kesihatan',
+            'verified_value' => 'Sihat',
+        ]);
     }
 
     public function test_admin_can_save_manual_fields_including_checkboxes(): void

@@ -47,16 +47,38 @@ class PaddleOcrClient
         ];
     }
 
-    public function healthy(): bool
+    /**
+     * @return array{healthy: bool, engine: ?string, language: ?string, tables: bool, error?: string}
+     */
+    public function healthDetails(): array
     {
         try {
-            return Http::withHeaders($this->headers())
-                ->timeout(5)
-                ->get($this->endpoint('/health'))
-                ->successful();
-        } catch (\Throwable) {
-            return false;
+            $response = Http::withHeaders($this->headers())
+                ->timeout(3)
+                ->get($this->endpoint('/health'));
+
+            $payload = $response->json();
+
+            return [
+                'healthy' => $response->successful(),
+                'engine' => is_array($payload) ? ($payload['engine'] ?? null) : null,
+                'language' => is_array($payload) ? ($payload['language'] ?? null) : null,
+                'tables' => is_array($payload) ? (bool) ($payload['tables'] ?? false) : false,
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'healthy' => false,
+                'engine' => null,
+                'language' => null,
+                'tables' => false,
+                'error' => $e->getMessage(),
+            ];
         }
+    }
+
+    public function healthy(): bool
+    {
+        return (bool) ($this->healthDetails()['healthy'] ?? false);
     }
 
     /**

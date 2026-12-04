@@ -10,7 +10,9 @@ use App\Models\ProfilAsnaf;
 use App\Services\AuditLogger;
 use App\Services\HadAlKifayahService;
 use App\Services\Ocr\OcrFormSchema;
+use App\Services\Ocr\OcrSystemStatus;
 use App\Services\RealtimeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +49,7 @@ class OcrController extends Controller
             'status' => $status,
             'totals' => $totals,
             'enabled' => (bool) config('ocr.enabled'),
+            'status' => OcrSystemStatus::snapshot(),
         ]);
     }
 
@@ -88,6 +91,7 @@ class OcrController extends Controller
             'document' => $ocrDocument,
             'enabled' => (bool) config('ocr.enabled'),
             'schema' => $schema,
+            'status' => OcrSystemStatus::snapshot(),
         ]);
     }
 
@@ -112,7 +116,7 @@ class OcrController extends Controller
         return back()->with('success', __('admin.ocr.messages.retried'));
     }
 
-    public function updateFields(Request $request, OcrDocument $ocrDocument): RedirectResponse
+    public function updateFields(Request $request, OcrDocument $ocrDocument): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'fields' => ['nullable', 'array'],
@@ -123,6 +127,7 @@ class OcrController extends Controller
         $existing = $ocrDocument->fields()->get()->keyBy(
             fn (OcrFieldValue $field): string => $field->section.'|'.$field->field_key,
         );
+        $saved = 0;
 
         foreach ($validated['fields'] ?? [] as $section => $fields) {
             if (! is_array($fields)) {
@@ -167,7 +172,18 @@ class OcrController extends Controller
                     'verified_by_admin_id' => auth('web')->id(),
                     'verified_at' => now(),
                 ])->save();
+
+                $saved++;
             }
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'saved' => true,
+                'count' => $saved,
+                'saved_at' => now()->toIso8601String(),
+                'message' => __('admin.ocr.messages.fields_saved'),
+            ]);
         }
 
         return back()->with('success', __('admin.ocr.messages.fields_saved'));

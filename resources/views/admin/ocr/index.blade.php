@@ -44,6 +44,24 @@
     </x-slot:actions>
 </x-page-header>
 
+<div class="mb-5 flex flex-wrap items-center gap-2">
+    <span class="inline-flex items-center gap-2 px-3 py-2 rounded-pill text-[11px] font-semibold {{ $status['service_healthy'] ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger' }}">
+        <i class="fa-solid {{ $status['service_healthy'] ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
+        {{ $status['service_healthy'] ? __('admin.ocr.status.service_online') : __('admin.ocr.status.service_offline') }}
+        @if($status['engine']) &middot; {{ strtoupper($status['engine']) }} @endif
+    </span>
+    <span class="inline-flex items-center gap-2 px-3 py-2 rounded-pill text-[11px] font-semibold {{ $status['pending_jobs'] > 0 ? 'bg-warning-soft text-warning' : 'bg-muted text-tertiary' }}">
+        <i class="fa-solid fa-list-check"></i>
+        {{ $status['pending_jobs'] }} {{ __('admin.ocr.status.jobs_waiting') }}
+    </span>
+    @if($status['stalled'])
+        <span class="inline-flex items-center gap-2 px-3 py-2 rounded-pill text-[11px] font-semibold bg-warning-soft text-warning">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            {{ __('admin.ocr.status.queue_warning') }}
+        </span>
+    @endif
+</div>
+
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 mb-6 stagger">
     @foreach($statCards as $card)
         @php $tone = $toneClasses[$card['tone']] ?? $toneClasses['primary']; @endphp
