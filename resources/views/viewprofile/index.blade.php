@@ -12,7 +12,7 @@
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 mb-6 stagger">
     <div class="surface p-4">
         <p class="text-eyebrow text-tertiary">{{ __('asnaf.list.stat_total') }}</p>
-        <p class="text-metric-sm text-text mt-1.5 tabular-nums">{{ number_format($items->total() ?? count($items ?? [])) }}</p>
+        <p class="text-metric-sm text-text mt-1.5 tabular-nums">{{ number_format($statusCounts['all'] ?? 0) }}</p>
     </div>
     <div class="surface p-4">
         <p class="text-eyebrow text-success">{{ __('common.status.layak') }}</p>
@@ -34,8 +34,49 @@
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary text-[13px] pointer-events-none"></i>
             <input type="search" name="search" value="{{ request('search') }}" placeholder="{{ __('asnaf.list.search_placeholder') }}" class="input-base pl-10 py-2.5 text-[13px]">
         </div>
+        @if($status)
+            <input type="hidden" name="status" value="{{ $status }}">
+        @endif
         <x-app-button type="submit" variant="secondary" size="md" icon="fa-magnifying-glass">{{ __('common.actions.search') }}</x-app-button>
     </form>
+
+    @php
+        $filterBase = array_filter(
+            request()->only(['search', 'sort', 'dir']),
+            fn ($value) => $value !== null && $value !== ''
+        );
+        $filters = [
+            '' => ['label' => __('applications.history.filter_all'), 'tone' => 'primary', 'count' => $statusCounts['all'] ?? 0],
+            \App\Services\HadAlKifayahService::STATUS_LAYAK => ['label' => __('common.status.layak'), 'tone' => 'success', 'count' => $statusCounts['layak'] ?? 0],
+            \App\Services\HadAlKifayahService::STATUS_TIDAK_LAYAK => ['label' => __('common.status.tidak_layak'), 'tone' => 'danger', 'count' => $statusCounts['tidak_layak'] ?? 0],
+            \App\Services\HadAlKifayahService::STATUS_DALAM_SEMAKAN => ['label' => __('common.status.dalam_semakan'), 'tone' => 'warning', 'count' => $statusCounts['dalam_semakan'] ?? 0],
+        ];
+    @endphp
+
+    <div class="mt-4 pt-4 border-t border-divider flex items-center gap-2 flex-wrap">
+        @foreach($filters as $value => $filter)
+            @php
+                $isActive = ($status ?? null) === ($value === '' ? null : $value);
+                $href = $value === ''
+                    ? route('viewprofile.index', $filterBase)
+                    : route('viewprofile.index', array_merge($filterBase, ['status' => $value]));
+            @endphp
+            <a href="{{ $href }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-pill text-[13px] font-semibold transition-apple {{ $isActive ? 'bg-primary text-white shadow-sm' : 'bg-muted text-text hover:bg-divider' }}">
+                @if(!$isActive)
+                    <span class="w-1.5 h-1.5 rounded-full
+                        @switch($filter['tone'])
+                            @case('success') bg-success @break
+                            @case('danger') bg-danger @break
+                            @case('warning') bg-warning @break
+                            @default bg-secondary
+                        @endswitch
+                    "></span>
+                @endif
+                <span>{{ $filter['label'] }}</span>
+                @if($filter['count'] > 0)<span class="opacity-70 tabular-nums">{{ $filter['count'] }}</span>@endif
+            </a>
+        @endforeach
+    </div>
 </x-app-card>
 
 <x-app-card padding="p-0" :hover="false">
@@ -130,7 +171,7 @@
                     </tr>
                 @empty
                     <tr><td colspan="9">
-                        <x-empty-state icon="fa-folder-open" title="{{ __('asnaf.list.empty_title') }}" :description="$search ? __('asnaf.list.empty_search') : __('asnaf.list.empty_default')">
+                        <x-empty-state icon="fa-folder-open" title="{{ __('asnaf.list.empty_title') }}" :description="($search || $status) ? __('asnaf.list.empty_search') : __('asnaf.list.empty_default')">
                             <x-slot:action>
                                 <x-app-button variant="primary" size="md" icon="fa-plus" href="{{ route('profilasnaf') }}">{{ __('asnaf.list.add') }}</x-app-button>
                             </x-slot:action>

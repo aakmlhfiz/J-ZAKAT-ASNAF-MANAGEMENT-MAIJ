@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'title' => 'Profil Asnaf',
-    'subtitle' => 'Daftar permohonan bantuan baharu',
+    'title' => 'Daftar Asnaf Baharu',
+    'subtitle' => 'Daftar profil asnaf baharu',
     'edit_title' => 'Kemaskini Profil',
     'edit_subtitle' => 'Kemaskini maklumat permohonan',
 
@@ -86,9 +86,9 @@ return [
     'list' => [
         'title' => 'Senarai Asnaf',
         'subtitle' => 'Pengurusan & carian pemohon bantuan',
-        'eyebrow' => 'Profil Asnaf',
+        'eyebrow' => 'Pengurusan Asnaf',
         'import' => 'Import CSV',
-        'add' => 'Tambah Permohonan',
+        'add' => 'Daftar Asnaf',
         'stat_total' => 'Jumlah',
         'stat_review' => 'Semakan',
         'search_placeholder' => 'Cari nama, No. IC…',

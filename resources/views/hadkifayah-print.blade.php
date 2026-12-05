@@ -94,6 +94,15 @@
         {{ __('hadkifayah.print.confidence') }}: <strong>{{ $r['confidence'] }}%</strong>
     </p>
 
+    <p>
+        {{ __('hadkifayah.print.asnaf_category') }}:
+        <strong>{{ __('hadkifayah.asnaf.'.($r['asnaf_category'] ?? 'dalam_semakan')) }}</strong>
+        @if(($r['income_ratio'] ?? null) !== null)
+            &nbsp;&nbsp;
+            {{ __('hadkifayah.print.income_ratio') }}: <strong>{{ $r['income_ratio'] }}%</strong>
+        @endif
+    </p>
+
     <h2>{{ __('hadkifayah.print.recommendation') }}</h2>
     <p style="font-size: 14px;">{{ $r['recommendation'] }}</p>
 

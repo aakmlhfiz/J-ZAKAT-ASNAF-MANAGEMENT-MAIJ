@@ -19,7 +19,7 @@ return [
         ],
         'items' => [
             'household_intelligence' => 'Analisis Isi Rumah',
-            'asnaf_profile' => 'Profil Asnaf',
+            'asnaf_profile' => 'Daftar Asnaf',
             'asnaf_list' => 'Senarai Asnaf',
             'applications' => 'Permohonan',
             'portal_applications' => 'Permohonan Portal',
@@ -88,7 +88,7 @@ return [
         'household_intelligence' => 'Analisis Isi Rumah',
         'household_search' => 'Carian Isi Rumah',
         'household_profile' => 'Profil Isi Rumah',
-        'asnaf_profile' => 'Profil Asnaf',
+        'asnaf_profile' => 'Daftar Asnaf',
         'asnaf_list' => 'Senarai Asnaf',
         'profile' => 'Profil',
         'applications' => 'Permohonan',

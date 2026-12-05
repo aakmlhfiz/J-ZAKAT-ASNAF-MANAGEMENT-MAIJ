@@ -200,6 +200,29 @@
                 </dl>
             </x-app-card>
 
+            @if($application->assistance_type || $application->assistance_frequency)
+            <x-app-card class="p-5">
+                <h3 class="text-h3 text-text mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-hand-holding-heart text-tertiary text-[14px]"></i>
+                    {{ __('applications.show.assistance_section') }}
+                </h3>
+                <dl class="space-y-3">
+                    @if($application->assistance_type)
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-small text-secondary">{{ __('applications.show.field.assistance_type') }}</dt>
+                        <dd class="text-body text-text font-medium text-right">{{ $application->assistance_type }}</dd>
+                    </div>
+                    @endif
+                    @if($application->assistance_frequency)
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-small text-secondary">{{ __('applications.show.field.frequency') }}</dt>
+                        <dd class="text-body text-text font-medium text-right">{{ __('applications.frequency.'.$application->assistance_frequency) }}</dd>
+                    </div>
+                    @endif
+                </dl>
+            </x-app-card>
+            @endif
+
             <x-app-card class="p-5">
                 <h3 class="text-h3 text-text mb-4 flex items-center gap-2">
                     <i class="fa-solid fa-people-group text-tertiary text-[14px]"></i>

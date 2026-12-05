@@ -43,7 +43,6 @@
             'asnaf' => ['label' => __('navigation.sidebar.groups.asnaf'), 'items' => [
                 ['route' => 'profilasnaf', 'icon' => 'user-plus', 'label' => __('navigation.sidebar.items.asnaf_profile')],
                 ['route' => 'viewprofile.index', 'icon' => 'id-card', 'label' => __('navigation.sidebar.items.asnaf_list')],
-                ['route' => 'history', 'icon' => 'clipboard-list', 'label' => __('navigation.sidebar.items.applications')],
                 ['route' => 'admin.portal-applications.index', 'icon' => 'file-lines', 'label' => __('navigation.sidebar.items.portal_applications')],
             ]],
             'ai' => ['label' => __('navigation.sidebar.groups.ai'), 'items' => [

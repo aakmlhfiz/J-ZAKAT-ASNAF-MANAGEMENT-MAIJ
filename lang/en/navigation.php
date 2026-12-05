@@ -19,7 +19,7 @@ return [
         ],
         'items' => [
             'household_intelligence' => 'Household Intelligence',
-            'asnaf_profile' => 'Asnaf Profile',
+            'asnaf_profile' => 'Register Asnaf',
             'asnaf_list' => 'Asnaf List',
             'applications' => 'Applications',
             'portal_applications' => 'Portal Applications',
@@ -88,7 +88,7 @@ return [
         'household_intelligence' => 'Household Intelligence',
         'household_search' => 'Household Search',
         'household_profile' => 'Household Profile',
-        'asnaf_profile' => 'Asnaf Profile',
+        'asnaf_profile' => 'Register Asnaf',
         'asnaf_list' => 'Asnaf List',
         'profile' => 'Profile',
         'applications' => 'Applications',

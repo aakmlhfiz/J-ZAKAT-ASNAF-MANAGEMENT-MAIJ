@@ -59,6 +59,8 @@ class HadAlKifayahServiceTest extends TestCase
         $this->assertFalse($result['rates_configured']);
         $this->assertEquals(0, $result['had_kifayah_total']);
         $this->assertEquals(HadAlKifayahService::STATUS_DALAM_SEMAKAN, $result['status']);
+        $this->assertEquals('dalam_semakan', $result['asnaf_category']);
+        $this->assertNull($result['income_ratio']);
     }
 
     public function test_calculate_returns_layak_when_income_below_had_kifayah(): void
@@ -75,6 +77,8 @@ class HadAlKifayahServiceTest extends TestCase
         $this->assertGreaterThan(0, $result['had_kifayah_total']);
         $this->assertLessThan(0, $result['baki']);
         $this->assertEquals(HadAlKifayahService::STATUS_LAYAK, $result['status']);
+        $this->assertEquals('fakir', $result['asnaf_category']);
+        $this->assertNotNull($result['income_ratio']);
         $this->assertArrayHasKey('breakdown', $result);
         $this->assertIsArray($result['reasoning']);
         $this->assertGreaterThanOrEqual(50, $result['confidence']);
@@ -92,6 +96,43 @@ class HadAlKifayahServiceTest extends TestCase
         $this->assertGreaterThan(0, $result['had_kifayah_total']);
         $this->assertGreaterThan(0, $result['baki']);
         $this->assertEquals(HadAlKifayahService::STATUS_TIDAK_LAYAK, $result['status']);
+        $this->assertEquals('tidak_layak', $result['asnaf_category']);
+    }
+
+    public function test_classifies_miskin_between_half_and_full_had_kifayah(): void
+    {
+        $this->configureRates();
+
+        $result = HadAlKifayahService::calculate([
+            'pendapatan_pemohon' => 800,
+            'n_dewasa' => 1,
+        ]);
+
+        $this->assertEquals(1300, $result['had_kifayah_total']);
+        $this->assertEquals(HadAlKifayahService::STATUS_LAYAK, $result['status']);
+        $this->assertEquals('miskin', $result['asnaf_category']);
+        $this->assertEquals(61.5, $result['income_ratio']);
+    }
+
+    public function test_asnaf_classification_boundaries_follow_the_official_definitions(): void
+    {
+        $this->configureRates();
+
+        $cases = [
+            ['income' => 499.99, 'expected' => 'fakir'],
+            ['income' => 500.00, 'expected' => 'miskin'],
+            ['income' => 999.99, 'expected' => 'miskin'],
+            ['income' => 1000.00, 'expected' => 'tidak_layak'],
+        ];
+
+        foreach ($cases as $case) {
+            $result = HadAlKifayahService::calculate([
+                'pendapatan_pemohon' => $case['income'],
+            ]);
+
+            $this->assertEquals(1000, $result['had_kifayah_total']);
+            $this->assertEquals($case['expected'], $result['asnaf_category']);
+        }
     }
 
     public function test_calculate_handles_defaults_for_missing_inputs(): void

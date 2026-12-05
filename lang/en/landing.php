@@ -10,7 +10,7 @@ return [
         'items' => [
             ['href' => '#utama', 'label' => 'Home'],
             ['href' => '#ciri', 'label' => 'Services'],
-            ['href' => '#statistik', 'label' => 'Statistics'],
+            ['href' => '#bantuan', 'label' => 'Assistance'],
             ['href' => '#cara', 'label' => 'How to Apply'],
             ['href' => '#faq', 'label' => 'FAQ'],
             ['href' => '#hubungi', 'label' => 'Contact'],
@@ -64,22 +64,33 @@ return [
         ],
     ],
 
-    'stats' => [
-        'eyebrow' => 'Statistics',
-        'title' => 'Live application monitoring',
-        'subtitle' => 'Data is updated from the system database — showing the current status of recorded asnaf applications.',
-        'total' => 'Total Applications',
-        'layak' => 'Eligible',
-        'tidak_layak' => 'Not Eligible',
-        'dalam_semakan' => 'Under Review',
-        'trend_title' => 'Application Trend',
-        'trend_subtitle' => 'Last 12 months',
-        'live' => 'Live',
+    'assistance' => [
+        'eyebrow' => 'Zakat Assistance',
+        'title' => 'Types of assistance available',
+        'subtitle' => 'Assistance is provided according to need and eligibility reviewed by MAIJ officers.',
+        'sara' => [
+            'title' => 'Living Support',
+            'desc' => 'Monthly support for the basic needs of eligible households.',
+        ],
+        'medical' => [
+            'title' => 'Medical & Dialysis',
+            'desc' => 'Treatment, dialysis and medical needs subject to assessment.',
+        ],
+        'education' => [
+            'title' => 'Education',
+            'desc' => 'Support for schooling and studies of asnaf children.',
+        ],
+        'housing' => [
+            'title' => 'Rent & Emergency',
+            'desc' => 'Housing and urgent needs assistance based on eligibility.',
+        ],
+        'note' => 'Every application is subject to conditions, supporting documents and MAIJ approval.',
     ],
 
     'how' => [
         'eyebrow' => 'How to Apply',
         'title' => 'Four simple steps to apply for zakat assistance',
+        'step_label' => 'Step :number',
         'start' => 'Start Application',
         'faq' => 'Frequently Asked Questions',
         'steps' => [
@@ -105,6 +116,10 @@ return [
     'faq' => [
         'eyebrow' => 'FAQ',
         'title' => 'Frequently asked questions',
+        'subtitle' => 'Quick information to help you understand the application process.',
+        'help_title' => 'Still have questions?',
+        'help_desc' => 'Contact MAIJ officers for further assistance with your application.',
+        'call' => 'Call',
         'items' => [
             'eligibility' => [
                 'q' => 'Who is eligible to apply for zakat assistance?',
@@ -126,6 +141,7 @@ return [
     ],
 
     'cta' => [
+        'eyebrow' => 'MAIJ Zakat Assistance',
         'title' => 'Start your zakat assistance application today',
         'subtitle' => 'Register an applicant account and complete your application in minutes.',
         'register' => 'Register Now',
@@ -139,6 +155,7 @@ return [
         'phone' => '07-228 2928',
         'quick_links' => 'Quick Links',
         'services' => 'Services',
+        'assistance' => 'Assistance',
         'how' => 'How to Apply',
         'faq' => 'FAQ',
         'calculate' => 'Calculate Had Kifayah',

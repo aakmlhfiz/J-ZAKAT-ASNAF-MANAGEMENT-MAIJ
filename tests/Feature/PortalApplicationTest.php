@@ -260,12 +260,35 @@ class PortalApplicationTest extends TestCase
             'status' => 'under_review',
             'submitted_at' => now(),
             'assistance_type' => 'Sara Hidup',
+            'assistance_frequency' => 'monthly',
         ]);
 
         $this->actingAs($user, 'portal')->get(route('user.applications.status'))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('Sara Hidup');
 
         $this->actingAs($user, 'portal')->get(route('user.applications.show', $application->id))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee(__('applications.show.assistance_section'))
+            ->assertSee('Sara Hidup')
+            ->assertSee(__('applications.frequency.monthly'));
+    }
+
+    public function test_create_page_groups_assistance_types(): void
+    {
+        $user = PortalUser::factory()->create();
+
+        $this->actingAs($user, 'portal')
+            ->get(route('user.applications.create'))
+            ->assertOk()
+            ->assertSee(__('applications.create.summary_title'))
+            ->assertSee(__('applications.create.section_personal'))
+            ->assertSee(__('applications.create.review_title'))
+            ->assertSee('<optgroup label="Sara Hidup">', false)
+            ->assertSee('<optgroup label="Perubatan &amp; Dialisis">', false)
+            ->assertSee('<optgroup label="Pendidikan">', false)
+            ->assertSee('<optgroup label="Sewa Rumah &amp; Kecemasan">', false)
+            ->assertSee('<option value="Perubatan">Perubatan</option>', false)
+            ->assertSee('<option value="Dialisis">Dialisis</option>', false);
     }
 }

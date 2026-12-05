@@ -97,9 +97,18 @@ return [
         'calculating' => 'Calculating…',
         'empty' => 'Enter information to see the analysis.',
         'status' => 'Status',
+        'asnaf_category' => 'Asnaf Classification',
+        'income_ratio' => 'Income Ratio',
         'confidence' => 'AI Confidence',
         'recommendation' => 'AI Recommendation',
         'reasoning' => 'AI Reasoning',
+    ],
+
+    'asnaf' => [
+        'fakir' => 'Fakir',
+        'miskin' => 'Miskin',
+        'tidak_layak' => 'Not Eligible',
+        'dalam_semakan' => 'Under Review',
     ],
 
     'settings' => [
@@ -188,6 +197,8 @@ return [
         'threshold_total' => 'Total Had Kifayah (C)',
         'difference' => 'Difference (A − C)',
         'status' => 'Status',
+        'asnaf_category' => 'Asnaf Classification',
+        'income_ratio' => 'Income Ratio',
         'confidence' => 'AI Confidence',
         'recommendation' => 'Recommendation',
         'reasoning' => 'Assessment Reasoning',

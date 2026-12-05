@@ -159,6 +159,36 @@
                     : @js(__('common.status.tidak_layak'));
             },
 
+            get asnafCategory() {
+                return this.result?.asnaf_category || 'dalam_semakan';
+            },
+
+            get asnafLabel() {
+                const labels = {
+                    fakir: @js(__('hadkifayah.asnaf.fakir')),
+                    miskin: @js(__('hadkifayah.asnaf.miskin')),
+                    tidak_layak: @js(__('hadkifayah.asnaf.tidak_layak')),
+                    dalam_semakan: @js(__('hadkifayah.asnaf.dalam_semakan')),
+                };
+
+                return labels[this.asnafCategory] || labels.dalam_semakan;
+            },
+
+            get asnafBadgeClass() {
+                return {
+                    fakir: 'badge-danger',
+                    miskin: 'badge-warning',
+                    tidak_layak: 'badge-muted',
+                    dalam_semakan: 'badge-warning',
+                }[this.asnafCategory] || 'badge-muted';
+            },
+
+            get incomeRatioLabel() {
+                return this.result && this.result.income_ratio !== null
+                    ? Number(this.result.income_ratio).toFixed(1) + '%'
+                    : '—';
+            },
+
             get dependantUnit() {
                 return this.totalTanggungan === 1
                     ? @js(__('hadkifayah.needs.person_one'))
@@ -396,6 +426,19 @@
                         <x-status-badge status="primary" x-bind:status="statusVariant">
                             <span x-text="statusLabel"></span>
                         </x-status-badge>
+                    </div>
+
+                    <div x-show="!loading && result && result.rates_configured" x-cloak class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-eyebrow text-tertiary mb-1.5">{{ __('hadkifayah.assessment.asnaf_category') }}</p>
+                            <span class="badge" :class="asnafBadgeClass">
+                                <span x-text="asnafLabel"></span>
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-eyebrow text-tertiary mb-1.5">{{ __('hadkifayah.assessment.income_ratio') }}</p>
+                            <p class="text-body text-text font-semibold tabular-nums" x-text="incomeRatioLabel"></p>
+                        </div>
                     </div>
 
                     <div>

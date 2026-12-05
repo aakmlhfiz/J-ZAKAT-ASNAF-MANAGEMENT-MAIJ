@@ -6,6 +6,8 @@ use App\Models\AssistanceHistory;
 use App\Models\Household;
 use App\Models\HouseholdMember;
 use App\Models\PortalUser;
+use App\Services\HadAlKifayahService;
+use Database\Seeders\HadKifayahSettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -83,6 +85,44 @@ class PortalHouseholdTest extends TestCase
         $this->actingAs($user, 'portal')->get(route('user.household.assistance'))
             ->assertOk()
             ->assertSee('Sara Hidup');
+    }
+
+    public function test_hadkifayah_page_shows_user_friendly_explainer_and_official_rates(): void
+    {
+        $this->seed(HadKifayahSettingSeeder::class);
+        HadAlKifayahService::bustCache();
+
+        $user = PortalUser::factory()->create(['ic_no' => '900101011234']);
+
+        $this->actingAs($user, 'portal')->get(route('user.hadkifayah'))
+            ->assertOk()
+            ->assertSee(__('portal_household.hadkifayah.explainer.title'))
+            ->assertSee(__('portal_household.hadkifayah.explainer.rates_title'))
+            ->assertSee('831.25')
+            ->assertSee('1,706.25')
+            ->assertDontSee('portal_household.hadkifayah.explainer.');
+    }
+
+    public function test_hadkifayah_calculation_shows_fakir_miskin_classification(): void
+    {
+        $this->seed(HadKifayahSettingSeeder::class);
+        HadAlKifayahService::bustCache();
+
+        $user = PortalUser::factory()->create(['ic_no' => '900101011234']);
+
+        $this->actingAs($user, 'portal')
+            ->post(route('user.hadkifayah.calculate'), [
+                'pendapatan_pemohon' => 1200,
+                'lokasi' => 'bandar',
+                'status_rumah' => 'percuma',
+                'n_isteri_suami' => 1,
+                'n_remaja' => 1,
+                'n_kanak_rendah' => 1,
+            ])
+            ->assertOk()
+            ->assertSee(__('portal_household.hadkifayah.result.classification'))
+            ->assertSee(__('portal_household.hadkifayah.asnaf.miskin'))
+            ->assertSee('70.3%');
     }
 
     public function test_finance_page_requires_household_for_summary(): void

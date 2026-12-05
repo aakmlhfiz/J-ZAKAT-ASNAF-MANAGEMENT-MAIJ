@@ -178,7 +178,7 @@ class HadAlKifayahService
      * Input supports the new MAIJ keys and the legacy keys so existing callers
      * (portal calculator and AI tools) continue to work during migration.
      *
-     * @return array{pendapatan_total:float, had_kifayah_total:float, baki:float, status:string, confidence:int, recommendation:string, reasoning:array<int,string>, breakdown:array<int,array{key:string,label:string,count:int,nilai:float,subtotal:float}>, rates_configured:bool, lokasi:string, status_rumah:string, kos_perubatan:float, jumlah_nilai_perubatan:?float, bantuan_perubatan:float}
+     * @return array{pendapatan_total:float, had_kifayah_total:float, baki:float, status:string, asnaf_category:string, income_ratio:?float, confidence:int, recommendation:string, reasoning:array<int,string>, breakdown:array<int,array{key:string,label:string,count:int,nilai:float,subtotal:float}>, rates_configured:bool, lokasi:string, status_rumah:string, kos_perubatan:float, jumlah_nilai_perubatan:?float, bantuan_perubatan:float}
      */
     public static function calculate(array $input): array
     {
@@ -244,6 +244,17 @@ class HadAlKifayahService
         $ratesConfigured = self::ratesConfigured($lokasi, $statusRumah, $counts);
         $baki = $pendapatanTotal - $hadKifayahTotal;
 
+        $incomeRatio = $hadKifayahTotal > 0 ? $pendapatanTotal / $hadKifayahTotal : null;
+        $asnafCategory = 'dalam_semakan';
+
+        if ($ratesConfigured && $incomeRatio !== null) {
+            $asnafCategory = match (true) {
+                $incomeRatio < 0.5 => 'fakir',
+                $incomeRatio < 1.0 => 'miskin',
+                default => 'tidak_layak',
+            };
+        }
+
         $kosPerubatan = max(0.0, (float) ($input['kos_sebut_harga_perubatan'] ?? $input['perubatan_input'] ?? 0));
         $jumlahNilaiPerubatan = ($ratesConfigured && $kosPerubatan > 0)
             ? round($pendapatanTotal - $hadKifayahTotal - $kosPerubatan, 2)
@@ -299,6 +310,8 @@ class HadAlKifayahService
             'had_kifayah_total' => round($hadKifayahTotal, 2),
             'baki' => round($baki, 2),
             'status' => $status,
+            'asnaf_category' => $asnafCategory,
+            'income_ratio' => $incomeRatio !== null ? round($incomeRatio * 100, 1) : null,
             'confidence' => $confidence,
             'recommendation' => $recommendation,
             'reasoning' => $reasoning,

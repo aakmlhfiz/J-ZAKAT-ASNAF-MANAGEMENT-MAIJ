@@ -53,4 +53,18 @@ class AssistanceHistory extends Model
             'Emergency' => 'Emergency',
         ];
     }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public static function groupedJenisBantuanOptions(): array
+    {
+        return [
+            'Sara Hidup' => ['Sara Hidup'],
+            'Perubatan & Dialisis' => ['Perubatan', 'Dialisis'],
+            'Pendidikan' => ['IPT', 'Sekolah'],
+            'Sewa Rumah & Kecemasan' => ['Sewa Rumah', 'Emergency'],
+            'Lain-lain' => ['Berdikari', 'Peralatan'],
+        ];
+    }
 }

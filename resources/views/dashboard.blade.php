@@ -28,19 +28,19 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 stagger">
     <x-stat-card :label="__('dashboard.stats.total')" :value="number_format($stats['total'] ?? 0)"
         :trend="$stats['total_trend']" :trend-up="!str_starts_with($stats['total_trend'] ?? '', '-')" :trend-label="$stats['total_trend'] ? __('dashboard.this_month') : null"
-        icon="users" icon-bg="bg-primary-soft" icon-color="text-primary" :href="route('history')" accent="primary"
+        icon="users" icon-bg="bg-primary-soft" icon-color="text-primary" :href="route('viewprofile.index')" accent="primary"
         :sparkline="$stats['total_sparkline']" />
     <x-stat-card :label="__('dashboard.stats.eligible')" :value="number_format($stats['layak'] ?? 0)"
         :trend="$stats['layak_trend']" :trend-up="!str_starts_with($stats['layak_trend'] ?? '', '-')" :trend-label="$stats['layak_trend'] ? __('dashboard.this_month') : null"
-        icon="circle-check" icon-bg="bg-success-soft" icon-color="text-success" :href="route('history', ['status' => 'Layak'])" accent="success"
+        icon="circle-check" icon-bg="bg-success-soft" icon-color="text-success" :href="route('viewprofile.index', ['status' => 'Layak'])" accent="success"
         :sparkline="$stats['layak_sparkline']" />
     <x-stat-card :label="__('dashboard.stats.not_eligible')" :value="number_format($stats['tidak_layak'] ?? 0)"
         :trend="$stats['tidak_layak_trend']" :trend-up="!str_starts_with($stats['tidak_layak_trend'] ?? '', '-')" :trend-label="$stats['tidak_layak_trend'] ? __('dashboard.this_month') : null"
-        icon="circle-x" icon-bg="bg-danger-soft" icon-color="text-danger" :href="route('history', ['status' => 'Tidak Layak'])" accent="danger"
+        icon="circle-x" icon-bg="bg-danger-soft" icon-color="text-danger" :href="route('viewprofile.index', ['status' => 'Tidak Layak'])" accent="danger"
         :sparkline="$stats['tidak_layak_sparkline']" />
     <x-stat-card :label="__('dashboard.stats.under_review')" :value="number_format($stats['dalam_semakan'] ?? 0)"
         :trend="$stats['dalam_semakan_trend']" :trend-up="!str_starts_with($stats['dalam_semakan_trend'] ?? '', '-')" :trend-label="$stats['dalam_semakan_trend'] ? __('dashboard.this_month') : null"
-        icon="clock" icon-bg="bg-warning-soft" icon-color="text-warning" :href="route('history', ['status' => 'Dalam Semakan'])" accent="warning"
+        icon="clock" icon-bg="bg-warning-soft" icon-color="text-warning" :href="route('viewprofile.index', ['status' => 'Dalam Semakan'])" accent="warning"
         :sparkline="$stats['dalam_semakan_sparkline']" />
 </div>
 
@@ -140,7 +140,7 @@
                 <h2 class="text-h3 text-text">{{ __('dashboard.activity.title') }}</h2>
                 <p class="text-small text-secondary mt-1">{{ __('dashboard.activity.subtitle') }}</p>
             </div>
-            <a href="{{ route('history') }}" class="text-small text-primary font-medium hover:underline">{{ __('dashboard.activity.view_all') }}</a>
+            <a href="{{ route('viewprofile.index') }}" class="text-small text-primary font-medium hover:underline">{{ __('dashboard.activity.view_all') }}</a>
         </div>
         @if($recent->isEmpty())
             <x-empty-state icon="clock" :title="__('dashboard.activity.empty_title')" :description="__('dashboard.activity.empty_desc')" />

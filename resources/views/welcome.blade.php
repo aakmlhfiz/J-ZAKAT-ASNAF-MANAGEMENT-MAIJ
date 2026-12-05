@@ -1,8 +1,4 @@
-{{--
-    Public landing page — J-ZAKAT
-    Data passed from the `/` route via WelcomePreviewService::getAll():
-      $stats (total, layak, tidak_layak, dalam_semakan), $chartLabels, $chartValues, $aiPick
---}}
+{{-- Public landing page — J-ZAKAT --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
@@ -71,7 +67,7 @@
 
     <main>
     {{-- HERO --}}
-    <section class="landing-hero border-b border-[#E2E8F0]">
+    <section id="utama" class="landing-hero border-b border-[#E2E8F0]">
         <div class="landing-pattern islamic-pattern--navy" aria-hidden="true"></div>
         <div class="landing-glow landing-glow--navy" aria-hidden="true"></div>
         <div class="landing-glow landing-glow--gold" aria-hidden="true"></div>
@@ -82,12 +78,15 @@
                     <x-icon name="landmark" :size="13" /> {{ __('landing.hero.badge') }}
                 </span>
 
-                <h1 class="mt-5 text-[32px] leading-[1.12] sm:text-[38px] lg:text-[44px] font-semibold tracking-[-0.025em] text-[#1F2937]">
+                <h1 class="mt-5 text-[36px] leading-[1.08] sm:text-[44px] lg:text-[52px] font-semibold tracking-[-0.035em] text-[#1F2937] text-balance">
                     J-ZAKAT —
-                    <span class="text-[#15345B]">{{ __('landing.hero.title') }}</span>
+                    <span class="relative inline-block text-[#15345B]">
+                        {{ __('landing.hero.title') }}
+                        <span class="absolute -bottom-1 left-0 h-[3px] w-16 rounded-full bg-[#B45309]/80" aria-hidden="true"></span>
+                    </span>
                 </h1>
 
-                <p class="mt-5 text-[15px] leading-relaxed text-[#5B6B7F] max-w-xl">
+                <p class="mt-6 text-[15px] leading-[1.75] text-[#5B6B7F] max-w-xl">
                     {{ __('landing.hero.lead_before') }}
                     <span class="text-[#334155] font-medium">{{ __('landing.hero.organisation') }}</span>
                     {{ __('landing.hero.lead_after') }}
@@ -102,22 +101,39 @@
                     </a>
                 </div>
 
-                <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-[#5B6B7F]">
-                    <span class="inline-flex items-center gap-1.5"><x-icon name="shield-check" :size="15" class="text-[#15803D]" /> {{ __('landing.hero.trust.secure') }}</span>
-                    <span class="inline-flex items-center gap-1.5"><x-icon name="activity" :size="15" class="text-[#245B91]" /> {{ __('landing.hero.trust.assessment') }}</span>
-                    <span class="inline-flex items-center gap-1.5"><x-icon name="eye" :size="15" class="text-[#245B91]" /> {{ __('landing.hero.trust.audit') }}</span>
+                <div class="mt-6 flex flex-wrap items-center gap-2 text-[11.5px] text-[#5B6B7F]">
+                    <span class="landing-trust-chip"><x-icon name="shield-check" :size="14" class="text-[#15803D]" /> {{ __('landing.hero.trust.secure') }}</span>
+                    <span class="landing-trust-chip"><x-icon name="activity" :size="14" class="text-[#245B91]" /> {{ __('landing.hero.trust.assessment') }}</span>
+                    <span class="landing-trust-chip"><x-icon name="eye" :size="14" class="text-[#245B91]" /> {{ __('landing.hero.trust.audit') }}</span>
                 </div>
             </div>
 
             <div class="animate-fade-in min-w-0">
-                <div class="relative">
-                    <div class="landing-arch h-[300px] sm:h-[380px] lg:h-[440px]">
+                <div class="relative mx-auto max-w-[540px] lg:ml-auto">
+                    <div class="landing-arch-frame" aria-hidden="true"></div>
+
+                    <div class="landing-arch h-[300px] sm:h-[380px] lg:h-[460px]">
                         <img src="{{ asset('images/masjid-day.jpg') }}" alt="Masjid Sultan Abu Bakar, Johor Bahru" fetchpriority="high">
+                        <div class="landing-arch-caption">
+                            <span class="landing-arch-caption__eyebrow">MAIJ</span>
+                            <span class="landing-arch-caption__title">Masjid Sultan Abu Bakar</span>
+                        </div>
                     </div>
 
+                    <div class="absolute -bottom-4 -left-3 z-20 rounded-[10px] border border-[#D5E3F1] bg-white/95 px-3.5 py-2.5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] backdrop-blur sm:-left-5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#EAF1F8] text-[#245B91]">
+                                <x-icon name="shield-check" :size="15" />
+                            </span>
+                            <div>
+                                <p class="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#5B6B7F]">{{ __('landing.hero.badge') }}</p>
+                                <p class="text-[12px] font-semibold text-[#15345B]">{{ __('landing.hero.organisation') }}</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="mt-4 flex items-center justify-between gap-4 text-[11.5px] text-[#5B6B7F]">
+                <div class="mt-7 flex items-center justify-between gap-4 text-[11.5px] text-[#5B6B7F]">
                     <span>{{ __('landing.hero.organisation') }}</span>
                     <span>Johor Bahru</span>
                 </div>
@@ -130,9 +146,9 @@
         <div class="landing-pattern islamic-pattern--navy" aria-hidden="true"></div>
         <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-8">
             <div class="max-w-2xl">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#245B91]">{{ __('landing.features.eyebrow') }}</p>
-                <h2 class="mt-2 text-[26px] sm:text-[30px] font-semibold tracking-[-0.02em] text-[#1F2937] leading-tight">{{ __('landing.features.title') }}</h2>
-                <p class="mt-3 text-[14.5px] text-[#5B6B7F]">{{ __('landing.features.subtitle') }}</p>
+                <p class="landing-kicker">{{ __('landing.features.eyebrow') }}</p>
+                <h2 class="mt-3 text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-[#1F2937] leading-tight text-balance">{{ __('landing.features.title') }}</h2>
+                <p class="mt-3 max-w-xl text-[14.5px] leading-relaxed text-[#5B6B7F]">{{ __('landing.features.subtitle') }}</p>
             </div>
 
             @php
@@ -143,16 +159,61 @@
                     ['icon' => 'chart-line', 'title' => __('landing.features.tracking.title'), 'desc' => __('landing.features.tracking.desc')],
                 ];
             @endphp
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+            <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
                 @foreach($features as $feature)
-                    <div class="border border-[#E2E8F0] rounded-[10px] bg-white p-5">
-                        <div class="w-9 h-9 rounded-[8px] bg-[#EAF1F8] text-[#245B91] flex items-center justify-center">
-                            <x-icon :name="$feature['icon']" :size="19" />
+                    <div class="landing-feature-card group relative overflow-hidden {{ $loop->first ? 'lg:col-span-5' : ($loop->iteration === 2 ? 'lg:col-span-7' : 'lg:col-span-6') }}">
+                        <span class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#15345B] via-[#245B91] to-[#B45309] opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true"></span>
+                        <span class="pointer-events-none absolute -bottom-3 right-1 text-[64px] font-bold leading-none text-[#EEF4F9] transition-colors duration-300 group-hover:text-[#E4EEF7]" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                        <div class="relative">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-[9px] bg-gradient-to-br from-[#EAF1F8] to-[#DCEAF6] text-[#245B91] ring-1 ring-[#D5E3F1] transition-transform duration-300 group-hover:-translate-y-0.5">
+                                <x-icon :name="$feature['icon']" :size="20" />
+                            </div>
+                            <h3 class="mt-5 text-[16px] font-semibold text-[#1F2937]">{{ $feature['title'] }}</h3>
+                            <p class="mt-2 max-w-md text-[13px] leading-relaxed text-[#5B6B7F]">{{ $feature['desc'] }}</p>
                         </div>
-                        <h3 class="mt-4 text-[15px] font-semibold text-[#1F2937]">{{ $feature['title'] }}</h3>
-                        <p class="mt-1.5 text-[13px] leading-relaxed text-[#5B6B7F]">{{ $feature['desc'] }}</p>
                     </div>
                 @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ASSISTANCE --}}
+    <section id="bantuan" class="relative overflow-hidden border-b border-[#E2E8F0] bg-white py-16 md:py-20">
+        <div class="landing-pattern islamic-pattern--navy opacity-[0.02]" aria-hidden="true"></div>
+        <div class="relative z-10 mx-auto max-w-7xl px-5 md:px-8">
+            <div class="max-w-2xl">
+                <p class="landing-kicker">{{ __('landing.assistance.eyebrow') }}</p>
+                <h2 class="mt-3 text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-[#1F2937] leading-tight text-balance">{{ __('landing.assistance.title') }}</h2>
+                <p class="mt-3 max-w-xl text-[14.5px] leading-relaxed text-[#5B6B7F]">{{ __('landing.assistance.subtitle') }}</p>
+            </div>
+
+            @php
+                $assistance = [
+                    ['icon' => 'banknote', 'title' => __('landing.assistance.sara.title'), 'desc' => __('landing.assistance.sara.desc'), 'tone' => 'bg-[#EAF1F8] text-[#245B91]'],
+                    ['icon' => 'heart-pulse', 'title' => __('landing.assistance.medical.title'), 'desc' => __('landing.assistance.medical.desc'), 'tone' => 'bg-[#FDF2F2] text-[#B42318]'],
+                    ['icon' => 'graduation-cap', 'title' => __('landing.assistance.education.title'), 'desc' => __('landing.assistance.education.desc'), 'tone' => 'bg-[#FFF7ED] text-[#B45309]'],
+                    ['icon' => 'house', 'title' => __('landing.assistance.housing.title'), 'desc' => __('landing.assistance.housing.desc'), 'tone' => 'bg-[#EDF7F0] text-[#15803D]'],
+                ];
+            @endphp
+
+            <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach($assistance as $item)
+                    <div class="landing-assistance-card group">
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="flex h-11 w-11 items-center justify-center rounded-[9px] {{ $item['tone'] }} ring-1 ring-black/[0.03]">
+                                <x-icon :name="$item['icon']" :size="20" />
+                            </span>
+                            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#D5E3F1] transition-colors duration-300 group-hover:bg-[#B45309]" aria-hidden="true"></span>
+                        </div>
+                        <h3 class="mt-5 text-[15.5px] font-semibold text-[#1F2937]">{{ $item['title'] }}</h3>
+                        <p class="mt-2 text-[12.5px] leading-relaxed text-[#5B6B7F]">{{ $item['desc'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="mt-6 flex items-start gap-2.5 rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-[11.5px] leading-relaxed text-[#5B6B7F]">
+                <x-icon name="info" :size="15" class="mt-0.5 shrink-0 text-[#245B91]" />
+                <span>{{ __('landing.assistance.note') }}</span>
             </div>
         </div>
     </section>
@@ -161,26 +222,40 @@
     <section id="cara" class="bg-[#F5F7FA] py-16 md:py-20 border-y border-[#E2E8F0]">
         <div class="max-w-7xl mx-auto px-5 md:px-8">
             <div class="max-w-2xl">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#245B91]">{{ __('landing.how.eyebrow') }}</p>
-                <h2 class="mt-2 text-[26px] sm:text-[30px] font-semibold tracking-[-0.02em] text-[#1F2937] leading-tight">{{ __('landing.how.title') }}</h2>
+                <p class="landing-kicker">{{ __('landing.how.eyebrow') }}</p>
+                <h2 class="mt-3 text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-[#1F2937] leading-tight text-balance">{{ __('landing.how.title') }}</h2>
             </div>
 
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-10">
-                @foreach([
-                    ['title' => __('landing.how.steps.register.title'), 'desc' => __('landing.how.steps.register.desc')],
-                    ['title' => __('landing.how.steps.complete.title'), 'desc' => __('landing.how.steps.complete.desc')],
-                    ['title' => __('landing.how.steps.review.title'), 'desc' => __('landing.how.steps.review.desc')],
-                    ['title' => __('landing.how.steps.result.title'), 'desc' => __('landing.how.steps.result.desc')],
-                ] as $index => $step)
-                    <div class="relative">
-                        <div class="w-8 h-8 rounded-full bg-[#15345B] text-white flex items-center justify-center text-[12px] font-semibold">{{ $index + 1 }}</div>
-                        <h3 class="mt-4 text-[15px] font-semibold text-[#1F2937]">{{ $step['title'] }}</h3>
-                        <p class="mt-1.5 text-[13px] leading-relaxed text-[#5B6B7F]">{{ $step['desc'] }}</p>
-                    </div>
-                @endforeach
+            @php
+                $steps = [
+                    ['icon' => 'user-plus', 'title' => __('landing.how.steps.register.title'), 'desc' => __('landing.how.steps.register.desc')],
+                    ['icon' => 'file-plus', 'title' => __('landing.how.steps.complete.title'), 'desc' => __('landing.how.steps.complete.desc')],
+                    ['icon' => 'clipboard-check', 'title' => __('landing.how.steps.review.title'), 'desc' => __('landing.how.steps.review.desc')],
+                    ['icon' => 'mail', 'title' => __('landing.how.steps.result.title'), 'desc' => __('landing.how.steps.result.desc')],
+                ];
+            @endphp
+
+            <div class="relative mt-12">
+                <div class="absolute bottom-8 left-[21px] top-8 w-px bg-gradient-to-b from-[#C9D8E7] via-[#C9D8E7] to-transparent lg:hidden" aria-hidden="true"></div>
+                <div class="absolute left-[12.5%] right-[12.5%] top-[22px] hidden h-px bg-gradient-to-r from-transparent via-[#C9D8E7] to-transparent lg:block" aria-hidden="true"></div>
+
+                <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+                    @foreach($steps as $index => $step)
+                        <div class="relative flex gap-4 lg:block">
+                            <div class="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#15345B] text-white shadow-[0_8px_20px_-12px_rgba(21,52,91,0.8)] ring-4 ring-[#F5F7FA]">
+                                <x-icon :name="$step['icon']" :size="18" />
+                            </div>
+                            <div class="pt-0.5 lg:pt-5">
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#B45309]">{{ __('landing.how.step_label', ['number' => str_pad($index + 1, 2, '0', STR_PAD_LEFT)]) }}</p>
+                                <h3 class="mt-2 text-[15px] font-semibold text-[#1F2937]">{{ $step['title'] }}</h3>
+                                <p class="mt-1.5 text-[13px] leading-relaxed text-[#5B6B7F]">{{ $step['desc'] }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
             </div>
 
-            <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <div class="mt-10 flex flex-col sm:flex-row gap-3">
                 <a href="{{ route('user.register') }}" class="btn btn-lg btn-gradient"><x-icon name="hand-heart" :size="18" /> {{ __('landing.how.start') }}</a>
                 <a href="#faq" class="btn btn-lg btn-glass"><x-icon name="circle-help" :size="18" /> {{ __('landing.how.faq') }}</a>
             </div>
@@ -188,42 +263,66 @@
     </section>
 
     {{-- FAQ --}}
-    <section id="faq" class="bg-white py-16 md:py-20">
-        <div class="max-w-3xl mx-auto px-5 md:px-8">
-            <div>
-                <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#245B91]">{{ __('landing.faq.eyebrow') }}</p>
-                <h2 class="mt-2 text-[26px] sm:text-[30px] font-semibold tracking-[-0.02em] text-[#1F2937] leading-tight">{{ __('landing.faq.title') }}</h2>
-            </div>
+    <section id="faq" class="relative overflow-hidden bg-white py-16 md:py-20">
+        <div class="landing-pattern islamic-pattern--navy opacity-[0.02]" aria-hidden="true"></div>
+        <div class="relative z-10 mx-auto max-w-7xl px-5 md:px-8">
+            <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+                <div class="self-start lg:sticky lg:top-24">
+                    <p class="landing-kicker">{{ __('landing.faq.eyebrow') }}</p>
+                    <h2 class="mt-3 max-w-md text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-[#1F2937] leading-tight text-balance">{{ __('landing.faq.title') }}</h2>
+                    <p class="mt-3 max-w-sm text-[14px] leading-relaxed text-[#5B6B7F]">{{ __('landing.faq.subtitle') }}</p>
 
-            <div class="mt-8 space-y-3">
-                @foreach([
-                    ['q' => __('landing.faq.items.eligibility.q'), 'a' => __('landing.faq.items.eligibility.a')],
-                    ['q' => __('landing.faq.items.documents.q'), 'a' => __('landing.faq.items.documents.a')],
-                    ['q' => __('landing.faq.items.kifayah.q'), 'a' => __('landing.faq.items.kifayah.a')],
-                    ['q' => __('landing.faq.items.duration.q'), 'a' => __('landing.faq.items.duration.a')],
-                ] as $faq)
-                    <details class="border border-[#E2E8F0] rounded-[8px] bg-white group">
-                        <summary class="flex items-center justify-between gap-4 px-4 py-3.5 cursor-pointer list-none">
-                            <span class="text-[14px] font-medium text-[#1F2937]">{{ $faq['q'] }}</span>
-                            <x-icon name="chevron-down" :size="17" class="text-[#5B6B7F] shrink-0 transition-transform duration-200 group-open:rotate-180" />
-                        </summary>
-                        <div class="px-4 pb-4 text-[13.5px] leading-relaxed text-[#5B6B7F]">{{ $faq['a'] }}</div>
-                    </details>
-                @endforeach
+                    <div class="mt-7 rounded-[12px] border border-[#D5E3F1] bg-[#F8FAFC] p-5">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-[9px] bg-white text-[#245B91] ring-1 ring-[#D5E3F1]">
+                            <x-icon name="phone" :size="18" />
+                        </div>
+                        <h3 class="mt-4 text-[15px] font-semibold text-[#1F2937]">{{ __('landing.faq.help_title') }}</h3>
+                        <p class="mt-1.5 text-[12.5px] leading-relaxed text-[#5B6B7F]">{{ __('landing.faq.help_desc') }}</p>
+                        <a href="tel:072282928" class="mt-4 inline-flex items-center gap-2 text-[13px] font-semibold text-[#245B91] transition-colors hover:text-[#15345B]">
+                            <x-icon name="phone" :size="14" />
+                            {{ __('landing.faq.call') }} {{ __('landing.footer.phone') }}
+                        </a>
+                        <div class="mt-3 flex items-start gap-2 border-t border-[#E2E8F0] pt-3 text-[11px] leading-relaxed text-[#5B6B7F]">
+                            <x-icon name="map-pin" :size="14" class="mt-0.5 shrink-0 text-[#245B91]" />
+                            <span>{!! __('landing.footer.address') !!}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    @foreach([
+                        ['q' => __('landing.faq.items.eligibility.q'), 'a' => __('landing.faq.items.eligibility.a')],
+                        ['q' => __('landing.faq.items.documents.q'), 'a' => __('landing.faq.items.documents.a')],
+                        ['q' => __('landing.faq.items.kifayah.q'), 'a' => __('landing.faq.items.kifayah.a')],
+                        ['q' => __('landing.faq.items.duration.q'), 'a' => __('landing.faq.items.duration.a')],
+                    ] as $faq)
+                        <details class="landing-faq-item group">
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4">
+                                <span class="text-[14px] font-medium text-[#1F2937]">{{ $faq['q'] }}</span>
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF1F8] text-[#245B91] transition-transform duration-200 group-open:rotate-180">
+                                    <x-icon name="chevron-down" :size="15" />
+                                </span>
+                            </summary>
+                            <div class="px-5 pb-5 text-[13.5px] leading-relaxed text-[#5B6B7F]">{{ $faq['a'] }}</div>
+                        </details>
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>
 
     {{-- CTA --}}
-    <section class="landing-cta py-12 md:py-14">
+    <section class="landing-cta py-16 md:py-20">
         <div class="landing-pattern islamic-pattern opacity-10" aria-hidden="true"></div>
-        <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div class="max-w-xl">
-                <h2 class="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-white leading-tight">{{ __('landing.cta.title') }}</h2>
-                <p class="mt-2 text-[14px] text-white/70">{{ __('landing.cta.subtitle') }}</p>
+        <div class="landing-cta-arch" aria-hidden="true"></div>
+        <div class="relative z-10 mx-auto flex max-w-7xl flex-col gap-8 px-5 md:flex-row md:items-center md:justify-between md:px-8">
+            <div class="max-w-2xl">
+                <p class="landing-kicker landing-kicker--light">{{ __('landing.cta.eyebrow') }}</p>
+                <h2 class="mt-3 text-[28px] sm:text-[36px] font-semibold tracking-[-0.03em] text-white leading-tight text-balance">{{ __('landing.cta.title') }}</h2>
+                <p class="mt-3 max-w-xl text-[14px] leading-relaxed text-white/70">{{ __('landing.cta.subtitle') }}</p>
             </div>
-            <div class="flex flex-col sm:flex-row gap-3 shrink-0">
-                <a href="{{ route('user.register') }}" class="btn btn-lg bg-white text-[#15345B] hover:bg-[#F1F5F9]"><x-icon name="hand-heart" :size="18" /> {{ __('landing.cta.register') }}</a>
+            <div class="flex shrink-0 flex-col gap-3 sm:flex-row">
+                <a href="{{ route('user.register') }}" class="btn btn-lg bg-white text-[#15345B] shadow-[0_16px_32px_-20px_rgba(0,0,0,0.65)] hover:bg-[#F1F5F9]"><x-icon name="hand-heart" :size="18" /> {{ __('landing.cta.register') }}</a>
                 <a href="{{ route('user.login') }}" class="btn btn-lg border border-white/25 text-white hover:bg-white/10"><x-icon name="log-in" :size="18" /> {{ __('landing.cta.login') }}</a>
             </div>
         </div>
@@ -232,7 +331,7 @@
     </main>
 
     {{-- FOOTER --}}
-    <footer id="hubungi" class="bg-white border-t border-[#E2E8F0]">
+    <footer id="hubungi" class="landing-footer border-t border-[#E2E8F0] bg-white">
         <div class="max-w-7xl mx-auto px-5 md:px-8 py-12">
             <div class="grid md:grid-cols-4 gap-8">
                 <div class="md:col-span-2">
@@ -260,6 +359,7 @@
                     <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#5B6B7F] mb-3">{{ __('landing.footer.quick_links') }}</h3>
                     <ul class="space-y-2 text-[13px]">
                         <li><a href="#ciri" class="text-[#5B6B7F] hover:text-[#15345B]">{{ __('landing.footer.services') }}</a></li>
+                        <li><a href="#bantuan" class="text-[#5B6B7F] hover:text-[#15345B]">{{ __('landing.footer.assistance') }}</a></li>
                         <li><a href="#cara" class="text-[#5B6B7F] hover:text-[#15345B]">{{ __('landing.footer.how') }}</a></li>
                         <li><a href="#faq" class="text-[#5B6B7F] hover:text-[#15345B]">{{ __('landing.footer.faq') }}</a></li>
                         <li><a href="{{ route('user.hadkifayah') }}" class="text-[#5B6B7F] hover:text-[#15345B]">{{ __('landing.footer.calculate') }}</a></li>

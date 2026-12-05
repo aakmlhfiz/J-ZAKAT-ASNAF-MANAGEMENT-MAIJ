@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'title' => 'Asnaf Profile',
-    'subtitle' => 'Register a new assistance application',
+    'title' => 'Register New Asnaf',
+    'subtitle' => 'Register a new asnaf profile',
     'edit_title' => 'Update Profile',
     'edit_subtitle' => 'Update application details',
 
@@ -86,9 +86,9 @@ return [
     'list' => [
         'title' => 'Asnaf List',
         'subtitle' => 'Manage and search assistance applicants',
-        'eyebrow' => 'Asnaf Profile',
+        'eyebrow' => 'Asnaf Management',
         'import' => 'Import CSV',
-        'add' => 'Add Application',
+        'add' => 'Register Asnaf',
         'stat_total' => 'Total',
         'stat_review' => 'Review',
         'search_placeholder' => 'Search name, IC No.…',

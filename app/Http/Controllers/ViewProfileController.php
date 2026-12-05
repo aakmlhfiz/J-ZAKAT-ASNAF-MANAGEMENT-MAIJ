@@ -18,12 +18,25 @@ class ViewProfileController extends Controller
     public function index(Request $request)
     {
         $query = ProfilAsnaf::query();
+        $search = trim((string) $request->query('search', ''));
 
-        if ($search = trim((string) $request->query('search', ''))) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
                     ->orWhere('ic', 'like', "%{$search}%");
             });
+        }
+
+        $statusOptions = [
+            HadAlKifayahService::STATUS_LAYAK,
+            HadAlKifayahService::STATUS_TIDAK_LAYAK,
+            HadAlKifayahService::STATUS_DALAM_SEMAKAN,
+        ];
+        $status = $request->query('status');
+        $status = in_array($status, $statusOptions, true) ? $status : null;
+
+        if ($status !== null) {
+            $query->where('status_kelayakan', $status);
         }
 
         $allowed = ['nama', 'ic', 'pendapatan', 'had_kifayah', 'status_kelayakan', 'created_at'];
@@ -33,14 +46,16 @@ class ViewProfileController extends Controller
         $items = $query->orderBy($sort, $dir)->paginate(15)->withQueryString();
 
         $statusCounts = [
+            'all' => ProfilAsnaf::count(),
             'layak' => ProfilAsnaf::where('status_kelayakan', HadAlKifayahService::STATUS_LAYAK)->count(),
             'tidak_layak' => ProfilAsnaf::where('status_kelayakan', HadAlKifayahService::STATUS_TIDAK_LAYAK)->count(),
-            'dalam_semakan' => ProfilAsnaf::where('status_kelayakan', 'Dalam Semakan')->count(),
+            'dalam_semakan' => ProfilAsnaf::where('status_kelayakan', HadAlKifayahService::STATUS_DALAM_SEMAKAN)->count(),
         ];
 
         return view('viewprofile.index', [
             'items' => $items,
             'search' => $search,
+            'status' => $status,
             'sort' => $sort,
             'dir' => $dir,
             'statusCounts' => $statusCounts,

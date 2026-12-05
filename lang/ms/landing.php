@@ -10,7 +10,7 @@ return [
         'items' => [
             ['href' => '#utama', 'label' => 'Home'],
             ['href' => '#ciri', 'label' => 'Perkhidmatan'],
-            ['href' => '#statistik', 'label' => 'Statistik'],
+            ['href' => '#bantuan', 'label' => 'Bantuan'],
             ['href' => '#cara', 'label' => 'Cara Mohon'],
             ['href' => '#faq', 'label' => 'FAQ'],
             ['href' => '#hubungi', 'label' => 'Hubungi'],
@@ -64,22 +64,33 @@ return [
         ],
     ],
 
-    'stats' => [
-        'eyebrow' => 'Statistik',
-        'title' => 'Pemantauan permohonan secara langsung',
-        'subtitle' => 'Data dikemas kini daripada pangkalan data sistem — menunjukkan status semasa permohonan asnaf yang direkodkan.',
-        'total' => 'Jumlah Permohonan',
-        'layak' => 'Layak',
-        'tidak_layak' => 'Tidak Layak',
-        'dalam_semakan' => 'Dalam Semakan',
-        'trend_title' => 'Trend Permohonan',
-        'trend_subtitle' => '12 bulan terakhir',
-        'live' => 'Langsung',
+    'assistance' => [
+        'eyebrow' => 'Bantuan Zakat',
+        'title' => 'Jenis bantuan yang disediakan',
+        'subtitle' => 'Bantuan disalurkan mengikut keperluan dan kelayakan yang disemak oleh pegawai MAIJ.',
+        'sara' => [
+            'title' => 'Sara Hidup',
+            'desc' => 'Sokongan bulanan untuk keperluan asas isi rumah yang layak.',
+        ],
+        'medical' => [
+            'title' => 'Perubatan & Dialisis',
+            'desc' => 'Bantuan rawatan, dialisis dan keperluan perubatan tertakluk penilaian.',
+        ],
+        'education' => [
+            'title' => 'Pendidikan',
+            'desc' => 'Sokongan persekolahan dan pengajian bagi anak-anak asnaf.',
+        ],
+        'housing' => [
+            'title' => 'Sewa Rumah & Kecemasan',
+            'desc' => 'Bantuan kediaman dan keperluan mendesak mengikut kelayakan.',
+        ],
+        'note' => 'Setiap permohonan tertakluk kepada syarat, dokumen sokongan dan kelulusan MAIJ.',
     ],
 
     'how' => [
         'eyebrow' => 'Cara Memohon',
         'title' => 'Empat langkah mudah untuk memohon bantuan zakat',
+        'step_label' => 'Langkah :number',
         'start' => 'Mulakan Permohonan',
         'faq' => 'Soalan Lazim',
         'steps' => [
@@ -105,6 +116,10 @@ return [
     'faq' => [
         'eyebrow' => 'Soalan Lazim',
         'title' => 'Pertanyaan yang kerap diajukan',
+        'subtitle' => 'Maklumat ringkas untuk membantu anda memahami proses permohonan.',
+        'help_title' => 'Masih ada soalan?',
+        'help_desc' => 'Hubungi pegawai MAIJ untuk bantuan lanjut berkenaan permohonan anda.',
+        'call' => 'Hubungi',
         'items' => [
             'eligibility' => [
                 'q' => 'Siapa yang layak memohon bantuan zakat?',
@@ -126,6 +141,7 @@ return [
     ],
 
     'cta' => [
+        'eyebrow' => 'Bantuan Zakat MAIJ',
         'title' => 'Mulakan permohonan bantuan zakat anda hari ini',
         'subtitle' => 'Daftar akaun pemohon dan lengkapkan permohonan dalam beberapa minit.',
         'register' => 'Daftar Sekarang',
@@ -139,6 +155,7 @@ return [
         'phone' => '07-228 2928',
         'quick_links' => 'Pautan Pantas',
         'services' => 'Perkhidmatan',
+        'assistance' => 'Bantuan',
         'how' => 'Cara Mohon',
         'faq' => 'Soalan Lazim',
         'calculate' => 'Kira Had Kifayah',

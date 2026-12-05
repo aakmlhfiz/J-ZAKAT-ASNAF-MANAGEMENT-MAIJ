@@ -42,9 +42,9 @@ class ApplicationController extends Controller
     {
         $user = auth('portal')->user();
         $states = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'WP Kuala Lumpur', 'WP Labuan', 'WP Putrajaya'];
-        $assistanceTypes = AssistanceHistory::jenisBantuanOptions();
+        $assistanceGroups = AssistanceHistory::groupedJenisBantuanOptions();
 
-        return view('portal.applications.create', compact('user', 'states', 'assistanceTypes'));
+        return view('portal.applications.create', compact('user', 'states', 'assistanceGroups'));
     }
 
     public function store(Request $request)
@@ -86,9 +86,9 @@ class ApplicationController extends Controller
         }
 
         $states = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'WP Kuala Lumpur', 'WP Labuan', 'WP Putrajaya'];
-        $assistanceTypes = AssistanceHistory::jenisBantuanOptions();
+        $assistanceGroups = AssistanceHistory::groupedJenisBantuanOptions();
 
-        return view('portal.applications.create', compact('user', 'application', 'states', 'assistanceTypes'));
+        return view('portal.applications.create', compact('user', 'application', 'states', 'assistanceGroups'));
     }
 
     public function update(Request $request, $id)

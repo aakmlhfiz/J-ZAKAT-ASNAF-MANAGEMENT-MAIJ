@@ -17,7 +17,6 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HadKifayahController;
 use App\Http\Controllers\HadKifayahSettingController;
-use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MoneyAuditController;
@@ -37,13 +36,10 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ViewProfileController;
-use App\Services\WelcomePreviewService;
 use Illuminate\Support\Facades\Route;
 
 // Home
-Route::get('/', function () {
-    return view('welcome', app(WelcomePreviewService::class)->getAll());
-})->name('welcome');
+Route::get('/', fn () => view('welcome'))->name('welcome');
 
 // Locale switch (public, persists to session and the authenticated user when available)
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
@@ -129,7 +125,7 @@ Route::middleware(['auth:web'])->prefix('app')->group(function () {
     Route::delete('/profilasnaf/{ic}', [ProfilAsnafController::class, 'destroy'])->name('profilasnaf.destroy');
     Route::post('/profilasnaf/bulk-delete', [ProfilAsnafController::class, 'bulkDestroy'])->name('profilasnaf.bulk-destroy');
 
-    Route::get('/history', [HistoryController::class, 'index'])->name('history');
+    Route::get('/history', fn () => redirect()->route('viewprofile.index', request()->only(['status', 'search'])))->name('history');
 
     Route::get('/ocr', [AdminOcrController::class, 'index'])->name('admin.ocr.index');
     Route::post('/ocr', [AdminOcrController::class, 'store'])->name('admin.ocr.store');

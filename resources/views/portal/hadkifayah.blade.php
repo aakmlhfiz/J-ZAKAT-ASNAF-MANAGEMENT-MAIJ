@@ -5,14 +5,14 @@
 @section('content')
 @php $user = auth('portal')->user(); @endphp
 
-<div class="max-w-3xl">
+<div class="w-full">
     <div class="mb-6">
         <h1 class="text-title text-text">{{ __('portal_household.hadkifayah.title') }}</h1>
         <p class="text-body text-secondary mt-1">{{ __('portal_household.hadkifayah.subtitle') }}</p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
-        <div class="lg:col-span-3">
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start">
+        <div class="min-w-0">
             <x-app-card class="p-5">
                 <h3 class="text-h3 text-text mb-4 flex items-center gap-2">
                     <i class="fa-solid fa-calculator text-tertiary text-[14px]"></i>
@@ -20,7 +20,7 @@
                 </h3>
                 <form method="POST" action="{{ route('user.hadkifayah.calculate') }}">
                     @csrf
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                         <div>
                             <label class="block text-small font-medium text-text mb-1.5">{{ __('portal_household.hadkifayah.fields.applicant_income') }} <span class="text-danger">*</span></label>
                             <input type="number" name="pendapatan_pemohon" required min="0" step="0.01"
@@ -65,7 +65,7 @@
                     </div>
 
                     <p class="text-small text-secondary mt-5 mb-3">{{ __('portal_household.hadkifayah.fields.dependants') }}</p>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
                         @php
                         $tanggunganFields = [
                             'n_isteri_suami' => __('portal_household.hadkifayah.fields.n_isteri_suami'),
@@ -102,7 +102,7 @@
             </x-app-card>
         </div>
 
-        <div class="lg:col-span-2">
+        <div class="min-w-0 lg:sticky lg:top-24 lg:self-start">
             @if(isset($result))
             <x-app-card class="p-5">
                 <h3 class="text-h3 text-text mb-4 flex items-center gap-2">
@@ -139,6 +139,24 @@
                                 {{ $result['baki'] >= 0 ? '+' : '' }}RM {{ number_format($result['baki'], 2) }}
                             </span>
                         </div>
+                        <p class="text-[10px] leading-relaxed text-tertiary">{{ __('portal_household.hadkifayah.result.balance_note') }}</p>
+
+                        @if(($result['asnaf_category'] ?? 'dalam_semakan') !== 'dalam_semakan')
+                            <div class="pt-2 border-t border-divider flex items-center justify-between gap-3">
+                                <span class="text-small text-secondary">{{ __('portal_household.hadkifayah.result.classification') }}</span>
+                                <span class="badge {{ match($result['asnaf_category']) { 'fakir' => 'badge-danger', 'miskin' => 'badge-warning', default => 'badge-muted' } }}">
+                                    {{ __('portal_household.hadkifayah.asnaf.'.$result['asnaf_category']) }}
+                                </span>
+                            </div>
+                        @endif
+
+                        @if(($result['income_ratio'] ?? null) !== null)
+                            <div class="flex justify-between">
+                                <span class="text-small text-secondary">{{ __('portal_household.hadkifayah.result.income_ratio') }}</span>
+                                <span class="text-small font-semibold text-text">{{ __('portal_household.hadkifayah.result.ratio_value', ['value' => $result['income_ratio']]) }}</span>
+                            </div>
+                        @endif
+
                         @if(($result['kos_perubatan'] ?? 0) > 0)
                             <div class="pt-2 border-t border-divider space-y-2">
                                 <div class="flex justify-between">
@@ -184,5 +202,7 @@
             @endif
         </div>
     </div>
+
+    <x-hadkifayah-explainer />
 </div>
 @endsection

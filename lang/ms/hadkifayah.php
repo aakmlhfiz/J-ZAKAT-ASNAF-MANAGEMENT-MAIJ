@@ -97,9 +97,18 @@ return [
         'calculating' => 'Mengira…',
         'empty' => 'Masukkan maklumat untuk melihat analisis.',
         'status' => 'Status',
+        'asnaf_category' => 'Klasifikasi Asnaf',
+        'income_ratio' => 'Nisbah Pendapatan',
         'confidence' => 'Keyakinan AI',
         'recommendation' => 'Cadangan AI',
         'reasoning' => 'Sebab Penilaian AI',
+    ],
+
+    'asnaf' => [
+        'fakir' => 'Fakir',
+        'miskin' => 'Miskin',
+        'tidak_layak' => 'Tidak Layak',
+        'dalam_semakan' => 'Dalam Semakan',
     ],
 
     'settings' => [
@@ -188,6 +197,8 @@ return [
         'threshold_total' => 'Jumlah Had Kifayah (C)',
         'difference' => 'Perbezaan (A − C)',
         'status' => 'Status',
+        'asnaf_category' => 'Klasifikasi Asnaf',
+        'income_ratio' => 'Nisbah Pendapatan',
         'confidence' => 'Keyakinan AI',
         'recommendation' => 'Cadangan',
         'reasoning' => 'Sebab Penilaian',

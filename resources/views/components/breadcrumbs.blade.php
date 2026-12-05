@@ -6,7 +6,6 @@
         'viewprofile.index' => [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.asnaf_list'), 'href' => null]],
         'viewprofile.legacy' => [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.asnaf_list'), 'href' => null]],
         'viewprofile'       => [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.asnaf_list'), 'href' => route('viewprofile.index')], ['label' => __('navigation.breadcrumbs.profile'), 'href' => null]],
-        'history'           => [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.applications'), 'href' => null]],
         'admin.portal-applications.index' => [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.portal_applications'), 'href' => null]],
         'admin.portal-applications.show' => [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.portal_applications'), 'href' => route('admin.portal-applications.index')], ['label' => __('navigation.breadcrumbs.details'), 'href' => null]],
         'household.dashboard' => [['label' => $home, 'href' => null], ['label' => __('navigation.breadcrumbs.household_intelligence'), 'href' => null]],
