@@ -1778,38 +1778,6 @@ button:focus-visible, a:focus-visible { outline-offset: 3px; }
     object-fit: cover;
 }
 
-.landing-stats-panel {
-    border: 1px solid rgba(226, 232, 240, 0.85);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.84);
-    box-shadow: 0 24px 60px -42px rgba(15, 23, 42, 0.38);
-    -webkit-backdrop-filter: blur(18px) saturate(1.15);
-    backdrop-filter: blur(18px) saturate(1.15);
-}
-
-.hero-mini-stats {
-    position: relative;
-}
-
-@media (min-width: 640px) {
-    .hero-mini-stats {
-        position: absolute;
-        right: 1.25rem;
-        bottom: 1rem;
-        left: 1.25rem;
-    }
-}
-
-.landing-stat-tile {
-    border-radius: 12px;
-    transition: background-color var(--duration-base) var(--ease-apple), transform var(--duration-base) var(--ease-apple);
-}
-
-.landing-stat-tile:hover {
-    background: rgba(234, 241, 248, 0.65);
-    transform: translateY(-2px);
-}
-
 .landing-section-soft {
     background:
         radial-gradient(60% 80% at 8% 0%, rgba(36, 91, 145, 0.07), transparent 55%),

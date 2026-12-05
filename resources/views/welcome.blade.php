@@ -71,7 +71,7 @@
 
     <main>
     {{-- HERO --}}
-    <section class="landing-hero border-b border-[#E2E8F0] pb-10 md:pb-14">
+    <section class="landing-hero border-b border-[#E2E8F0]">
         <div class="landing-pattern islamic-pattern--navy" aria-hidden="true"></div>
         <div class="landing-glow landing-glow--navy" aria-hidden="true"></div>
         <div class="landing-glow landing-glow--gold" aria-hidden="true"></div>
@@ -115,18 +115,6 @@
                         <img src="{{ asset('images/masjid-day.jpg') }}" alt="Masjid Sultan Abu Bakar, Johor Bahru" fetchpriority="high">
                     </div>
 
-                    <div class="landing-stats-panel hero-mini-stats mt-3 grid grid-cols-3 gap-2 p-3">
-                        @foreach([
-                            ['label' => __('landing.stats.layak'), 'value' => (int) ($stats['layak'] ?? 0), 'color' => 'text-[#15803D]'],
-                            ['label' => __('landing.stats.tidak_layak'), 'value' => (int) ($stats['tidak_layak'] ?? 0), 'color' => 'text-[#DC2626]'],
-                            ['label' => __('landing.stats.dalam_semakan'), 'value' => (int) ($stats['dalam_semakan'] ?? 0), 'color' => 'text-[#B45309]'],
-                        ] as $miniStat)
-                            <div class="landing-stat-tile px-2 py-2 text-center">
-                                <p class="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#5B6B7F]">{{ $miniStat['label'] }}</p>
-                                <p class="mt-0.5 text-[20px] font-semibold tabular-nums {{ $miniStat['color'] }}">{{ number_format($miniStat['value']) }}</p>
-                            </div>
-                        @endforeach
-                    </div>
                 </div>
 
                 <div class="mt-4 flex items-center justify-between gap-4 text-[11.5px] text-[#5B6B7F]">
