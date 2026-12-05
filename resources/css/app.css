@@ -1706,6 +1706,146 @@ button:focus-visible, a:focus-visible { outline-offset: 3px; }
 .dark .app-table thead th,
 .dark .app-table tbody td { border-color: var(--color-divider); }
 
+/* ============================================================
+   Landing — Royal Arch
+   ============================================================ */
+
+.landing-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(120% 120% at 8% 0%, rgba(36, 91, 145, 0.14), transparent 55%),
+        radial-gradient(90% 100% at 96% 18%, rgba(180, 83, 9, 0.10), transparent 60%),
+        linear-gradient(180deg, #F8FAFC 0%, #EDF4FA 54%, #F5F7FA 100%);
+}
+
+.landing-pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-repeat: repeat;
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent 88%);
+    mask-image: linear-gradient(to bottom, black, transparent 88%);
+}
+
+.landing-glow {
+    position: absolute;
+    z-index: -1;
+    border-radius: 9999px;
+    pointer-events: none;
+    filter: blur(80px);
+}
+
+.landing-glow--navy {
+    width: 30rem;
+    height: 30rem;
+    top: -15rem;
+    left: -10rem;
+    background: rgba(36, 91, 145, 0.18);
+}
+
+.landing-glow--gold {
+    width: 24rem;
+    height: 24rem;
+    right: -8rem;
+    bottom: -12rem;
+    background: rgba(180, 83, 9, 0.12);
+}
+
+.landing-arch {
+    position: relative;
+    overflow: hidden;
+    border-radius: 50% 50% 14px 14px / 30% 30% 14px 14px;
+    border: 1px solid rgba(21, 52, 91, 0.14);
+    background: #E8EFF7;
+    box-shadow: 0 32px 70px -48px rgba(15, 23, 42, 0.55);
+}
+
+.landing-arch::after {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(180, 83, 9, 0.32);
+    border-radius: 50% 50% 10px 10px / 30% 30% 10px 10px;
+    pointer-events: none;
+}
+
+.landing-arch img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.landing-stats-panel {
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.84);
+    box-shadow: 0 24px 60px -42px rgba(15, 23, 42, 0.38);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    backdrop-filter: blur(18px) saturate(1.15);
+}
+
+.hero-mini-stats {
+    position: relative;
+}
+
+@media (min-width: 640px) {
+    .hero-mini-stats {
+        position: absolute;
+        right: 1.25rem;
+        bottom: 1rem;
+        left: 1.25rem;
+    }
+}
+
+.landing-stat-tile {
+    border-radius: 12px;
+    transition: background-color var(--duration-base) var(--ease-apple), transform var(--duration-base) var(--ease-apple);
+}
+
+.landing-stat-tile:hover {
+    background: rgba(234, 241, 248, 0.65);
+    transform: translateY(-2px);
+}
+
+.landing-section-soft {
+    background:
+        radial-gradient(60% 80% at 8% 0%, rgba(36, 91, 145, 0.07), transparent 55%),
+        linear-gradient(180deg, #FFFFFF 0%, #F7FAFD 100%);
+}
+
+.landing-cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(80% 120% at 10% 0%, rgba(36, 91, 145, 0.55), transparent 55%),
+        #15345B;
+}
+
+.landing-cta .landing-pattern {
+    opacity: 0.09;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.landing-section-soft .landing-pattern {
+    opacity: 0.03;
+}
+
+@media (max-width: 640px) {
+    .landing-arch {
+        border-radius: 50% 50% 12px 12px / 18% 18% 12px 12px;
+    }
+
+    .landing-arch::after {
+        inset: 7px;
+        border-radius: 50% 50% 8px 8px / 18% 18% 8px 8px;
+    }
+}
+
 .dark .btn-primary,
 .dark .btn-gradient { background-color: #245B91; color: #FFFFFF; }
 .dark .btn-primary:hover:not(:disabled),

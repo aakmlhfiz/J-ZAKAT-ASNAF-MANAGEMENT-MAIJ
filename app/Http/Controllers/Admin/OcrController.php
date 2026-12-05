@@ -58,7 +58,7 @@ class OcrController extends Controller
         $totalDocuments = OcrDocument::where('status', 'completed')->count();
 
         $stats = OcrFieldValue::query()
-            ->selectRaw('section, field_key, count(distinct ocr_document_id) as present, sum(case when is_verified = 1 then 1 else 0 end) as manual')
+            ->selectRaw('section, field_key, count(distinct ocr_document_id) as present, sum(case when is_verified = 1 then 1 else 0 end) as manual_count')
             ->where(function ($query) {
                 $query->where(function ($q) {
                     $q->whereNotNull('value_text')
@@ -78,7 +78,7 @@ class OcrController extends Controller
         $fields = collect(OcrFormSchema::fields())->map(function (array $field) use ($stats, $totalDocuments): array {
             $stat = $stats->get($field['section'].'|'.$field['key']);
             $present = (int) ($stat->present ?? 0);
-            $manual = (int) ($stat->manual ?? 0);
+            $manual = (int) ($stat->manual_count ?? 0);
             $detected = max(0, $present - $manual);
             $missing = max(0, $totalDocuments - $present);
             $attention = $missing + $manual;

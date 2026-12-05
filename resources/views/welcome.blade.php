@@ -15,10 +15,10 @@
     <style>[x-cloak] { display: none !important; }</style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#F5F7FA] text-[#1F2937] antialiased">
+<body class="min-h-screen bg-[#F5F7FA] text-[#1F2937] antialiased overflow-x-hidden">
 
 <div x-data="{ mobileNav: false }" class="relative">
-    <header class="sticky top-0 z-40 bg-white border-b border-[#E2E8F0]">
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#E2E8F0]">
         <div class="max-w-7xl mx-auto px-5 md:px-8">
             <div class="flex items-center justify-between h-16 md:h-[68px]">
                 <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0">
@@ -71,10 +71,14 @@
 
     <main>
     {{-- HERO --}}
-    <section class="bg-white border-b border-[#E2E8F0]">
-        <div class="max-w-7xl mx-auto px-5 md:px-8 py-12 md:py-16 grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 items-center">
-            <div class="animate-fade-in">
-                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] text-[11px] font-semibold tracking-wide uppercase bg-[#EAF1F8] text-[#245B91] border border-[#D5E3F1]">
+    <section class="landing-hero border-b border-[#E2E8F0] pb-10 md:pb-14">
+        <div class="landing-pattern islamic-pattern--navy" aria-hidden="true"></div>
+        <div class="landing-glow landing-glow--navy" aria-hidden="true"></div>
+        <div class="landing-glow landing-glow--gold" aria-hidden="true"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-8 py-12 md:py-16 grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 items-center">
+            <div class="animate-fade-in min-w-0">
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] text-[11px] font-semibold tracking-wide uppercase bg-white/70 text-[#245B91] border border-[#D5E3F1] shadow-sm backdrop-blur">
                     <x-icon name="landmark" :size="13" /> {{ __('landing.hero.badge') }}
                 </span>
 
@@ -105,9 +109,27 @@
                 </div>
             </div>
 
-            <div class="animate-fade-in">
-                <img src="{{ asset('images/masjid-day.jpg') }}" alt="Masjid Sultan Abu Bakar, Johor Bahru" class="w-full h-[280px] md:h-[360px] object-cover rounded-[12px] border border-[#E2E8F0]">
-                <div class="mt-3 flex items-center justify-between gap-4 text-[11.5px] text-[#5B6B7F]">
+            <div class="animate-fade-in min-w-0">
+                <div class="relative">
+                    <div class="landing-arch h-[300px] sm:h-[380px] lg:h-[440px]">
+                        <img src="{{ asset('images/masjid-day.jpg') }}" alt="Masjid Sultan Abu Bakar, Johor Bahru" fetchpriority="high">
+                    </div>
+
+                    <div class="landing-stats-panel hero-mini-stats mt-3 grid grid-cols-3 gap-2 p-3">
+                        @foreach([
+                            ['label' => __('landing.stats.layak'), 'value' => (int) ($stats['layak'] ?? 0), 'color' => 'text-[#15803D]'],
+                            ['label' => __('landing.stats.tidak_layak'), 'value' => (int) ($stats['tidak_layak'] ?? 0), 'color' => 'text-[#DC2626]'],
+                            ['label' => __('landing.stats.dalam_semakan'), 'value' => (int) ($stats['dalam_semakan'] ?? 0), 'color' => 'text-[#B45309]'],
+                        ] as $miniStat)
+                            <div class="landing-stat-tile px-2 py-2 text-center">
+                                <p class="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#5B6B7F]">{{ $miniStat['label'] }}</p>
+                                <p class="mt-0.5 text-[20px] font-semibold tabular-nums {{ $miniStat['color'] }}">{{ number_format($miniStat['value']) }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="mt-4 flex items-center justify-between gap-4 text-[11.5px] text-[#5B6B7F]">
                     <span>{{ __('landing.hero.organisation') }}</span>
                     <span>Johor Bahru</span>
                 </div>
@@ -116,18 +138,23 @@
     </section>
 
     {{-- REAL OPERATIONAL STATISTICS --}}
-    <section class="bg-[#F5F7FA] border-b border-[#E2E8F0]">
-        <div class="max-w-7xl mx-auto px-5 md:px-8 py-8">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+    <section class="relative bg-[#F5F7FA] border-b border-[#E2E8F0]">
+        <div class="max-w-7xl mx-auto px-5 md:px-8 pb-8 -mt-8 md:-mt-10">
+            <div class="landing-stats-panel grid grid-cols-2 lg:grid-cols-4 gap-2 p-3 md:p-4">
                 @foreach([
-                    ['label' => __('landing.stats.total'), 'value' => (int) ($stats['total'] ?? 0), 'color' => 'text-[#15345B]'],
-                    ['label' => __('landing.stats.layak'), 'value' => (int) ($stats['layak'] ?? 0), 'color' => 'text-[#15803D]'],
-                    ['label' => __('landing.stats.tidak_layak'), 'value' => (int) ($stats['tidak_layak'] ?? 0), 'color' => 'text-[#DC2626]'],
-                    ['label' => __('landing.stats.dalam_semakan'), 'value' => (int) ($stats['dalam_semakan'] ?? 0), 'color' => 'text-[#B45309]'],
+                    ['label' => __('landing.stats.total'), 'value' => (int) ($stats['total'] ?? 0), 'color' => 'text-[#15345B]', 'icon' => 'folder-open'],
+                    ['label' => __('landing.stats.layak'), 'value' => (int) ($stats['layak'] ?? 0), 'color' => 'text-[#15803D]', 'icon' => 'circle-check'],
+                    ['label' => __('landing.stats.tidak_layak'), 'value' => (int) ($stats['tidak_layak'] ?? 0), 'color' => 'text-[#DC2626]', 'icon' => 'circle-xmark'],
+                    ['label' => __('landing.stats.dalam_semakan'), 'value' => (int) ($stats['dalam_semakan'] ?? 0), 'color' => 'text-[#B45309]', 'icon' => 'clock'],
                 ] as $stat)
-                    <div class="border-l-2 border-[#D5E3F1] pl-4">
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5B6B7F]">{{ $stat['label'] }}</p>
-                        <p class="mt-1.5 text-[28px] font-semibold tabular-nums {{ $stat['color'] }}">{{ number_format($stat['value']) }}</p>
+                    <div class="landing-stat-tile flex items-center gap-3 px-3 py-3">
+                        <span class="w-9 h-9 rounded-[8px] bg-[#EAF1F8] flex items-center justify-center shrink-0 {{ $stat['color'] }}">
+                            <x-icon :name="$stat['icon']" :size="16" />
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5B6B7F] leading-tight">{{ $stat['label'] }}</p>
+                            <p class="mt-0.5 text-[24px] font-semibold tabular-nums {{ $stat['color'] }}">{{ number_format($stat['value']) }}</p>
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -135,8 +162,9 @@
     </section>
 
     {{-- SERVICES --}}
-    <section id="ciri" class="bg-white py-16 md:py-20">
-        <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <section id="ciri" class="landing-section-soft relative overflow-hidden py-16 md:py-20">
+        <div class="landing-pattern islamic-pattern--navy" aria-hidden="true"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-8">
             <div class="max-w-2xl">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#245B91]">{{ __('landing.features.eyebrow') }}</p>
                 <h2 class="mt-2 text-[26px] sm:text-[30px] font-semibold tracking-[-0.02em] text-[#1F2937] leading-tight">{{ __('landing.features.title') }}</h2>
@@ -223,8 +251,9 @@
     </section>
 
     {{-- CTA --}}
-    <section class="bg-[#15345B] py-12 md:py-14">
-        <div class="max-w-7xl mx-auto px-5 md:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <section class="landing-cta py-12 md:py-14">
+        <div class="landing-pattern islamic-pattern opacity-10" aria-hidden="true"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div class="max-w-xl">
                 <h2 class="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-white leading-tight">{{ __('landing.cta.title') }}</h2>
                 <p class="mt-2 text-[14px] text-white/70">{{ __('landing.cta.subtitle') }}</p>
