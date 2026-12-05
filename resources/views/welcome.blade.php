@@ -137,30 +137,6 @@
         </div>
     </section>
 
-    {{-- REAL OPERATIONAL STATISTICS --}}
-    <section class="relative bg-[#F5F7FA] border-b border-[#E2E8F0]">
-        <div class="max-w-7xl mx-auto px-5 md:px-8 pb-8 -mt-8 md:-mt-10">
-            <div class="landing-stats-panel grid grid-cols-2 lg:grid-cols-4 gap-2 p-3 md:p-4">
-                @foreach([
-                    ['label' => __('landing.stats.total'), 'value' => (int) ($stats['total'] ?? 0), 'color' => 'text-[#15345B]', 'icon' => 'folder-open'],
-                    ['label' => __('landing.stats.layak'), 'value' => (int) ($stats['layak'] ?? 0), 'color' => 'text-[#15803D]', 'icon' => 'circle-check'],
-                    ['label' => __('landing.stats.tidak_layak'), 'value' => (int) ($stats['tidak_layak'] ?? 0), 'color' => 'text-[#DC2626]', 'icon' => 'circle-xmark'],
-                    ['label' => __('landing.stats.dalam_semakan'), 'value' => (int) ($stats['dalam_semakan'] ?? 0), 'color' => 'text-[#B45309]', 'icon' => 'clock'],
-                ] as $stat)
-                    <div class="landing-stat-tile flex items-center gap-3 px-3 py-3">
-                        <span class="w-9 h-9 rounded-[8px] bg-[#EAF1F8] flex items-center justify-center shrink-0 {{ $stat['color'] }}">
-                            <x-icon :name="$stat['icon']" :size="16" />
-                        </span>
-                        <div class="min-w-0">
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5B6B7F] leading-tight">{{ $stat['label'] }}</p>
-                            <p class="mt-0.5 text-[24px] font-semibold tabular-nums {{ $stat['color'] }}">{{ number_format($stat['value']) }}</p>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
     {{-- SERVICES --}}
     <section id="ciri" class="landing-section-soft relative overflow-hidden py-16 md:py-20">
         <div class="landing-pattern islamic-pattern--navy" aria-hidden="true"></div>
