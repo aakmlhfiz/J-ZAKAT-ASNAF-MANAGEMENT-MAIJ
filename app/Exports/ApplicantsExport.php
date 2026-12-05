@@ -3,13 +3,14 @@
 namespace App\Exports;
 
 use App\Models\ProfilAsnaf;
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class ApplicantsExport implements WithMultipleSheets
+class ApplicantsExport implements Export, WithMultipleSheets
 {
     public function sheets(): array
     {
@@ -27,7 +28,7 @@ class ApplicantsSummarySheet implements FromCollection, WithHeadings, WithTitle
         return 'Ringkasan Bulanan';
     }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         $rows = collect();
         for ($i = 11; $i >= 0; $i--) {
@@ -62,7 +63,7 @@ class ApplicantsFullListSheet implements FromCollection, WithHeadings, WithMappi
         return 'Senarai Penuh';
     }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         return ProfilAsnaf::latest()->get();
     }
