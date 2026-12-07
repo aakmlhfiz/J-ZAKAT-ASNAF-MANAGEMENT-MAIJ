@@ -147,6 +147,7 @@ Nota:
 - `MAIL_FROM_ADDRESS` mesti sepadan dengan domain atau akaun SMTP yang dibenarkan.
 - E-mel sistem sekarang dihantar secara synchronous. Jika jumlah e-mel meningkat, queue-kan mailable dan jalankan `php artisan queue:work`.
 - Jika `MAIL_MAILER=log`, `mail:test` hanya menulis mesej ke log dan tidak menghantar ke inbox.
+- E-mel memaparkan IC dalam bentuk mask (`******-**-5555`). Surat PDF rasmi masih menyimpan IC penuh untuk tujuan pengesahan.
 
 ### Bahasa / Language
 

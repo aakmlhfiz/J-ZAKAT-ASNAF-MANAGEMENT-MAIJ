@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\Application;
 use App\Models\PortalUser;
+use App\Support\IcMasker;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -35,7 +36,7 @@ class ApplicationSubmittedMail extends Mailable
             view: 'emails.application-submitted',
             with: [
                 'applicantName' => $this->application->full_name ?? $this->portalUser->name,
-                'applicantIc' => $this->application->ic_no ?? $this->portalUser->ic_no,
+                'applicantIc' => IcMasker::mask($this->application->ic_no ?? $this->portalUser->ic_no),
                 'application' => $this->application,
             ],
         );

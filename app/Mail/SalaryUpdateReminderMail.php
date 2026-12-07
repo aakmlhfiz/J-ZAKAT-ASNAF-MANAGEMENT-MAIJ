@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Application;
+use App\Support\IcMasker;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -36,7 +37,7 @@ class SalaryUpdateReminderMail extends Mailable
             view: 'emails.salary-update-reminder',
             with: [
                 'nama' => $this->application->full_name,
-                'ic' => $this->application->ic_no,
+                'ic' => IcMasker::mask($this->application->ic_no),
                 'months' => $this->months,
                 'loginUrl' => config('app.url').'/user/profile',
             ],

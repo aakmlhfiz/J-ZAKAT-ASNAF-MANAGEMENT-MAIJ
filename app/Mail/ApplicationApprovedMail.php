@@ -48,7 +48,7 @@ class ApplicationApprovedMail extends Mailable
     {
         return [
             Attachment::fromPath(Storage::disk('local')->path($this->letterPath))
-                ->as('Surat-Kelulusan-MAIJ-'.$this->profil->ic.'.pdf')
+                ->as('Surat-Kelulusan-MAIJ.pdf')
                 ->withMime('application/pdf'),
         ];
     }

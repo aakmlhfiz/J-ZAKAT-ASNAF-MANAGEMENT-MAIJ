@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\PortalUser;
+use App\Support\IcMasker;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -33,7 +34,7 @@ class PortalUserWelcomeMail extends Mailable
             with: [
                 'name' => $this->portalUser->name,
                 'email' => $this->portalUser->email,
-                'ic' => $this->portalUser->ic_no,
+                'ic' => IcMasker::mask($this->portalUser->ic_no),
                 'loginUrl' => url(route('user.login', [], false)),
             ],
         );

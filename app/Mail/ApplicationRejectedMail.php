@@ -48,7 +48,7 @@ class ApplicationRejectedMail extends Mailable
     {
         return [
             Attachment::fromPath(Storage::disk('local')->path($this->letterPath))
-                ->as('Notis-Penolakan-MAIJ-'.$this->profil->ic.'.pdf')
+                ->as('Notis-Penolakan-MAIJ.pdf')
                 ->withMime('application/pdf'),
         ];
     }

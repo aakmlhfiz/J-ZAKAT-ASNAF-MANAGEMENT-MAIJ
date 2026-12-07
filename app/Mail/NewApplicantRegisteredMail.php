@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\PortalUser;
+use App\Support\IcMasker;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -33,7 +34,7 @@ class NewApplicantRegisteredMail extends Mailable
             view: 'emails.new-applicant-registered',
             with: [
                 'name' => $this->portalUser->name,
-                'ic' => $this->portalUser->ic_no,
+                'ic' => IcMasker::mask($this->portalUser->ic_no),
                 'email' => $this->portalUser->email,
                 'phone' => $this->portalUser->phone,
             ],
