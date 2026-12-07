@@ -108,10 +108,44 @@ php artisan pail
 | `REVERB_APP_ID`/`KEY`/`SECRET` | Kredensial Reverb | dijana automatik |
 | `AI_PROVIDER` | `mock` / `groq` / `openai` / `gemini` / `ollama` | `mock` |
 | `AI_GROQ_API_KEY` | API key Groq untuk pembantu AI | - |
-| `MAIL_MAILER` | `smtp` / `log` / `array` | `smtp` |
+| `MAIL_MAILER` | `smtp` / `log` / `array` | `log` |
 | `FIREBASE_*` | Kredensial Firebase Auth | — |
 
 Lihat `.env.example` untuk senarai penuh.
+
+### Konfigurasi SMTP
+
+SMTP boleh dikonfigurasi secara interaktif:
+
+```bash
+php artisan mail:configure
+```
+
+Guna `--dry-run` untuk melihat nilai baharu tanpa menulis `.env`:
+
+```bash
+php artisan mail:configure --dry-run
+```
+
+Pilihan yang disokong:
+
+- **Local development**: `MAIL_MAILER=log` — e-mel ditulis ke `storage/logs/laravel.log`.
+- **Demo Gmail**: aktifkan 2FA, jana App Password, kemudian pilih `smtp`, host `smtp.gmail.com`, port `587`, scheme `null`.
+- **Production**: gunakan SMTP domain rasmi atau provider transaksional. Konfigurasikan SPF, DKIM dan DMARC.
+
+Selepas konfigurasi, uji penghantaran:
+
+```bash
+php artisan mail:test your-email@example.com
+```
+
+Nota:
+
+- Jangan simpan password SMTP dalam Git. `.env` tidak boleh di-commit.
+- Untuk Gmail App Password, masukkan 16 aksara tanpa ruang.
+- `MAIL_FROM_ADDRESS` mesti sepadan dengan domain atau akaun SMTP yang dibenarkan.
+- E-mel sistem sekarang dihantar secara synchronous. Jika jumlah e-mel meningkat, queue-kan mailable dan jalankan `php artisan queue:work`.
+- Jika `MAIL_MAILER=log`, `mail:test` hanya menulis mesej ke log dan tidak menghantar ke inbox.
 
 ### Bahasa / Language
 
