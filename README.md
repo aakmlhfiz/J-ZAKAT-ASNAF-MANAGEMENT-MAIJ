@@ -143,6 +143,7 @@ Nota:
 
 - Jangan simpan password SMTP dalam Git. `.env` tidak boleh di-commit.
 - Untuk Gmail App Password, masukkan 16 aksara tanpa ruang.
+- Jika Gmail membalas `534-5.7.9 Application-specific password required`, password yang dimasukkan bukan App Password. Jana App Password di `https://myaccount.google.com/apppasswords` dan masukkan semula.
 - `MAIL_FROM_ADDRESS` mesti sepadan dengan domain atau akaun SMTP yang dibenarkan.
 - E-mel sistem sekarang dihantar secara synchronous. Jika jumlah e-mel meningkat, queue-kan mailable dan jalankan `php artisan queue:work`.
 - Jika `MAIL_MAILER=log`, `mail:test` hanya menulis mesej ke log dan tidak menghantar ke inbox.
