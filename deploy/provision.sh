@@ -97,11 +97,18 @@ if [[ -z "$PHP_VER" ]]; then
 fi
 log "Using PHP $PHP_VER"
 
-apt-get -y install \
-    "php${PHP_VER}-fpm" "php${PHP_VER}-cli" "php${PHP_VER}-common" "php${PHP_VER}-opcache" \
-    "php${PHP_VER}-mysql" "php${PHP_VER}-mbstring" "php${PHP_VER}-xml" "php${PHP_VER}-curl" \
-    "php${PHP_VER}-gd" "php${PHP_VER}-zip" "php${PHP_VER}-bcmath" "php${PHP_VER}-intl" \
-    "php${PHP_VER}-sqlite3"
+# Only install the extensions this distro actually packages. Native Ubuntu 26.04
+# ships 8.5 with opcache built in and no php8.5-opcache package at all, while
+# the Ondrej PPA does provide it; probing keeps both paths working.
+PHP_PKGS=()
+for ext in fpm cli common opcache mysql mbstring xml curl gd zip bcmath intl sqlite3; do
+    if apt-cache show "php${PHP_VER}-${ext}" >/dev/null 2>&1; then
+        PHP_PKGS+=("php${PHP_VER}-${ext}")
+    else
+        warn "php${PHP_VER}-${ext} is not packaged here; skipping it"
+    fi
+done
+apt-get -y install "${PHP_PKGS[@]}"
 
 PHP_BIN="$(command -v "php${PHP_VER}" || command -v php)"
 PHP_SOCK="/run/php/php${PHP_VER}-fpm.sock"
