@@ -68,8 +68,9 @@
     <main>
     {{-- HERO --}}
     <section id="utama" class="landing-hero border-b border-[#E2E8F0]">
-        <div class="landing-pattern islamic-pattern--navy" aria-hidden="true"></div>
+        <div class="landing-grid" aria-hidden="true"></div>
         <div class="landing-glow landing-glow--navy" aria-hidden="true"></div>
+        <div class="landing-glow landing-glow--cyan" aria-hidden="true"></div>
         <div class="landing-glow landing-glow--gold" aria-hidden="true"></div>
 
         <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-8 py-12 md:py-16 grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 items-center">
@@ -109,7 +110,7 @@
             </div>
 
             <div class="animate-fade-in min-w-0">
-                <div class="relative mx-auto max-w-[540px] lg:ml-auto">
+                <div class="landing-arch-wrap relative mx-auto max-w-[540px] lg:ml-auto">
                     <div class="landing-arch-frame" aria-hidden="true"></div>
 
                     <div class="landing-arch h-[300px] sm:h-[380px] lg:h-[460px]">
@@ -120,7 +121,7 @@
                         </div>
                     </div>
 
-                    <div class="absolute -bottom-4 -left-3 z-20 rounded-[10px] border border-[#D5E3F1] bg-white/95 px-3.5 py-2.5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] backdrop-blur sm:-left-5">
+                    <div class="landing-float-badge absolute -bottom-4 -left-3 z-20 rounded-[10px] border border-[#D5E3F1] bg-white/95 px-3.5 py-2.5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] backdrop-blur sm:-left-5">
                         <div class="flex items-center gap-2.5">
                             <span class="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#EAF1F8] text-[#245B91]">
                                 <x-icon name="shield-check" :size="15" />
@@ -143,7 +144,7 @@
 
     {{-- SERVICES --}}
     <section id="ciri" class="landing-section-soft relative overflow-hidden py-16 md:py-20">
-        <div class="landing-pattern islamic-pattern--navy" aria-hidden="true"></div>
+        <div class="landing-grid landing-grid--soft" aria-hidden="true"></div>
         <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-8">
             <div class="max-w-2xl">
                 <p class="landing-kicker">{{ __('landing.features.eyebrow') }}</p>

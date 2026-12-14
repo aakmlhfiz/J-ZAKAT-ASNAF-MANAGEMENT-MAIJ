@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#070D1A">
+    <meta name="theme-color" content="#F5F7FA">
     <meta name="description" content="{{ __('auth.register.portal.title') }} — J-ZAKAT">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __('auth.register.portal.title') }} — J-ZAKAT</title>
@@ -25,6 +25,12 @@
     @include('auth._split-aside', ['context' => 'portal'])
 
     <main class="auth-panel">
+        <div class="auth-ambient" aria-hidden="true">
+            <span class="auth-ambient__blob auth-ambient__blob--a"></span>
+            <span class="auth-ambient__blob auth-ambient__blob--b"></span>
+            <span class="auth-ambient__blob auth-ambient__blob--c"></span>
+            <span class="auth-ambient__sheen"></span>
+        </div>
         @include('auth._auth-topbar')
 
         <div class="auth-panel__content">

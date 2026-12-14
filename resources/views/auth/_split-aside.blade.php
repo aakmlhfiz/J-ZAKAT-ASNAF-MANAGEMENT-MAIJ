@@ -4,6 +4,7 @@
 @endphp
 
 <aside class="auth-visual" aria-hidden="true">
+    <div class="auth-visual__bg" aria-hidden="true"></div>
     <div class="auth-visual__inner">
         <a href="{{ url('/') }}" class="auth-visual__brand" tabindex="-1">
             <span class="auth-logo">
