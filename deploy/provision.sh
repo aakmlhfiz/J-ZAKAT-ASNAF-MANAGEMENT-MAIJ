@@ -210,7 +210,7 @@ chmod 600 /etc/j-zakat-db.cnf
 log "Checking out the application"
 if [[ ! -f "$APP_DIR/artisan" ]]; then
     if [[ -z "$(ls -A "$APP_DIR" 2>/dev/null)" ]]; then
-        if ! runuser -u "$APP_USER" -H -- git clone "$REPO_URL" "$APP_DIR"; then
+        if ! sudo -u "$APP_USER" -H -- git clone "$REPO_URL" "$APP_DIR"; then
             if [[ -f "$BOOTSTRAP_ROOT/artisan" ]]; then
                 warn "git clone failed (private repository?). Copying the bootstrap checkout instead."
                 rsync -a --exclude='.git' --exclude='node_modules' --exclude='vendor' --exclude='.env' \
@@ -454,7 +454,7 @@ if [[ "$SSL_OK" -eq 0 && "$DEPLOY_OK" -eq 1 ]]; then
     sed -i "s|^APP_URL=.*|APP_URL=http://${DOMAIN}|" "$APP_DIR/.env"
     chown "$APP_USER":www-data "$APP_DIR/.env"
     chmod 640 "$APP_DIR/.env"
-    runuser -u "$APP_USER" -H -- "$PHP_BIN" "$APP_DIR/artisan" config:cache >/dev/null
+    sudo -u "$APP_USER" -H -- "$PHP_BIN" "$APP_DIR/artisan" config:cache >/dev/null
     warn "Site configured for HTTP. Re-run certbot after fixing DNS:"
     warn "  certbot --nginx -d ${DOMAIN} -d www.${DOMAIN} --redirect -m ${ADMIN_EMAIL} --agree-tos --no-eff-email"
 fi
@@ -475,7 +475,7 @@ if [[ "$WITH_OCR" -eq 1 && -d "$APP_DIR/ocr-service" && ${#COMPOSE_CMD[@]} -gt 0
     sed -i 's/^OCR_ENABLED=false/OCR_ENABLED=true/' "$APP_DIR/.env"
     chown "$APP_USER":www-data "$APP_DIR/.env"
     chmod 640 "$APP_DIR/.env"
-    runuser -u "$APP_USER" -H -- "$PHP_BIN" "$APP_DIR/artisan" config:cache >/dev/null
+    sudo -u "$APP_USER" -H -- "$PHP_BIN" "$APP_DIR/artisan" config:cache >/dev/null
     supervisorctl restart j-zakat-queue:* >/dev/null 2>&1 || true
 fi
 

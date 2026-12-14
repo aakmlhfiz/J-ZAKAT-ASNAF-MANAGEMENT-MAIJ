@@ -31,7 +31,7 @@ fi
 
 cd "$APP_DIR"
 
-as_app() { runuser -u "$APP_USER" -H -- "$@"; }
+as_app() { sudo -u "$APP_USER" -H -- "$@"; }
 art()    { as_app "$PHP_BIN" artisan "$@"; }
 
 MAINT=0
