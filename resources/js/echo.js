@@ -12,6 +12,7 @@ window.Echo = new Echo({
     wsPort: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_REVERB_PORT) || 8080,
     wssPort: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_REVERB_PORT) || 8080,
     forceTLS: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_REVERB_SCHEME) === 'https',
+    wsPath: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_REVERB_PATH) || '',
     enabledTransports: ['ws', 'wss'],
     authEndpoint: '/broadcasting/auth',
     auth: {

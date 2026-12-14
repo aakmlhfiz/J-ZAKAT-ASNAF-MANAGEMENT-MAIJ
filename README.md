@@ -71,6 +71,20 @@ php artisan serve
 
 Buka `http://127.0.0.1:8000` dalam pelayar.
 
+## Pengeluaran (VPS)
+
+Panduan penuh untuk Ubuntu + Nginx + MySQL + Reverb + OCR ada di [`deploy/README.md`](deploy/README.md). Ringkasnya, selepas repository di-push:
+
+```bash
+sudo bash deploy/provision.sh your-domain.com admin@example.com
+```
+
+Skrip ini memasang PHP 8.4/8.5, Nginx, MySQL, Supervisor, Certbot dan Docker, menyediakan pangkalan data, `.env`, SSL, queue worker, scheduler dan backup. Kemas kini seterusnya:
+
+```bash
+sudo bash deploy/deploy.sh
+```
+
 ## Akaun Lalai
 
 Selepas `php artisan migrate --seed`:

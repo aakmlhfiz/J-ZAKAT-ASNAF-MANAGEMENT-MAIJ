@@ -4,7 +4,8 @@ services:
     container_name: j-zakat-paddleocr
     restart: unless-stopped
     ports:
-      - "8001:8001"
+      # Keep OCR internal: the Laravel queue talks to 127.0.0.1:8001.
+      - "127.0.0.1:8001:8001"
     environment:
       OCR_SERVICE_TOKEN: ${OCR_SERVICE_TOKEN:-}
       OCR_MAX_MB: ${OCR_MAX_MB:-20}
