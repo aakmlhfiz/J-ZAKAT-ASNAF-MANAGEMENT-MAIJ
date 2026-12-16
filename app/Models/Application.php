@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class Application extends Model
 {
@@ -69,9 +70,44 @@ class Application extends Model
     {
         static::creating(function (Application $app) {
             if (empty($app->application_no)) {
-                $count = static::count() + 1;
-                $app->application_no = 'APP-'.date('Y').'-'.str_pad($count, 4, '0', STR_PAD_LEFT);
+                $app->application_no = static::generateApplicationNumber();
             }
         });
+    }
+
+    public static function generateApplicationNumber(?int $year = null): string
+    {
+        $year ??= (int) date('Y');
+        $prefix = 'APP-'.$year.'-';
+
+        $max = static::query()
+            ->where('application_no', 'like', $prefix.'%')
+            ->pluck('application_no')
+            ->reduce(function (int $carry, string $number) use ($prefix): int {
+                $suffix = substr($number, strlen($prefix));
+
+                return ctype_digit($suffix) ? max($carry, (int) $suffix) : $carry;
+            }, 0);
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Create an application, retrying with a freshly generated number if a
+     * concurrent request claims the same sequence value.
+     */
+    public static function createWithNextNumber(array $attributes, int $maxAttempts = 5): self
+    {
+        unset($attributes['application_no']);
+
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return static::query()->create($attributes);
+            } catch (UniqueConstraintViolationException $e) {
+                if ($attempt >= $maxAttempts || ! str_contains($e->getMessage(), 'application_no')) {
+                    throw $e;
+                }
+            }
+        }
     }
 }

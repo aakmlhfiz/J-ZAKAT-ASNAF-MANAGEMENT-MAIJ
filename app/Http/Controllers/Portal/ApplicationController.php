@@ -64,7 +64,7 @@ class ApplicationController extends Controller
         $validated['ic_document'] = $this->storeUpload($request, 'ic_document');
         $validated['salary_document'] = $this->storeUpload($request, 'salary_document');
 
-        $application = Application::create($validated);
+        $application = Application::createWithNextNumber($validated);
 
         RealtimeService::application('created', $application->id, $user->id, [
             'status' => $application->status,

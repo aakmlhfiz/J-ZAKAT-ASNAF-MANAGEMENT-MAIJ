@@ -62,6 +62,49 @@ class PortalApplicationTest extends TestCase
         $this->assertEquals(3, $application->household_count);
     }
 
+    public function test_store_generates_next_application_number_after_gaps(): void
+    {
+        $user = PortalUser::factory()->create();
+        $year = date('Y');
+
+        foreach (['0003', '0004'] as $sequence) {
+            Application::create([
+                'user_id' => $user->id,
+                'application_no' => "APP-{$year}-{$sequence}",
+                'full_name' => 'Existing Applicant',
+                'ic_no' => '900101011234',
+                'phone' => '0123456789',
+                'email' => $user->email,
+                'status' => 'draft',
+            ]);
+        }
+
+        $this->actingAs($user, 'portal')->post(route('user.applications.store'), [
+            'full_name' => 'Ali Bin Abu',
+            'ic_no' => '900101011234',
+            'phone' => '0123456789',
+            'email' => $user->email,
+            'lokasi' => 'bandar',
+            'status_rumah' => 'percuma',
+            'n_isteri_suami' => 0,
+            'n_ibu_bapa' => 0,
+            'n_dewasa_tidak_bekerja' => 0,
+            'n_dewasa_bekerja_tanggung' => 0,
+            'n_ipt' => 0,
+            'n_remaja' => 0,
+            'n_kanak_rendah' => 0,
+            'n_kanak_tadika' => 0,
+            'n_kanak_tidak_bersekolah' => 0,
+            'n_kanak_bawah_5' => 0,
+            'monthly_income' => 1500,
+        ])->assertRedirect();
+
+        $application = Application::latest('id')->first();
+
+        $this->assertSame("APP-{$year}-0005", $application->application_no);
+        $this->assertSame('draft', $application->status);
+    }
+
     public function test_portal_user_can_mark_all_personal_notifications_as_read(): void
     {
         $user = PortalUser::factory()->create();

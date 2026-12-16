@@ -50,6 +50,19 @@ class PortalHouseholdTest extends TestCase
             ->assertSee('2');
     }
 
+    public function test_household_id_uses_highest_existing_number_including_trashed(): void
+    {
+        $year = date('Y');
+
+        Household::create(['household_id' => "HR-{$year}-0003"]);
+        $deleted = Household::create(['household_id' => "HR-{$year}-0004"]);
+        $deleted->delete();
+
+        $household = Household::create([]);
+
+        $this->assertSame("HR-{$year}-0005", $household->household_id);
+    }
+
     public function test_household_page_empty_state_without_household(): void
     {
         $user = PortalUser::factory()->create(['ic_no' => '900101011234']);

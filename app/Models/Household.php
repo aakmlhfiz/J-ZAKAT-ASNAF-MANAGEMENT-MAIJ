@@ -86,9 +86,25 @@ class Household extends Model
     {
         static::creating(function (Household $h) {
             if (empty($h->household_id)) {
-                $count = static::count() + 1;
-                $h->household_id = 'HR-'.date('Y').'-'.str_pad($count, 4, '0', STR_PAD_LEFT);
+                $h->household_id = static::generateHouseholdId();
             }
         });
+    }
+
+    public static function generateHouseholdId(?int $year = null): string
+    {
+        $year ??= (int) date('Y');
+        $prefix = 'HR-'.$year.'-';
+
+        $max = static::withTrashed()
+            ->where('household_id', 'like', $prefix.'%')
+            ->pluck('household_id')
+            ->reduce(function (int $carry, string $id) use ($prefix): int {
+                $suffix = substr($id, strlen($prefix));
+
+                return ctype_digit($suffix) ? max($carry, (int) $suffix) : $carry;
+            }, 0);
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
     }
 }
